@@ -47,7 +47,6 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
   if (!allowed(req)) return res.status(403).json({ error: 'forbidden' });
-  if (!process.env.ANTHROPIC_API_KEY) return res.status(503).json({ error: 'no_model' });
   if (!String(req.headers['content-type'] || '').includes('application/json')) return res.status(415).json({ error: 'json only' });
 
   const text = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
@@ -87,6 +86,8 @@ export default async function handler(req, res) {
   } catch (err) {
     if (err instanceof Anthropic.RateLimitError) return res.status(429).json({ error: 'busy' });
     if (err instanceof Anthropic.AuthenticationError) return res.status(503).json({ error: 'no_model' });
+    // No credentials at all (no key, no signed-in profile): the client throws before any request.
+    if (!(err instanceof Anthropic.APIError) && /api.?key|auth|credential/i.test(String(err?.message))) return res.status(503).json({ error: 'no_model' });
     console.error('extract failed', err?.status, err?.error?.error?.type || err?.message);
     return res.status(502).json({ error: 'failed' });
   }
