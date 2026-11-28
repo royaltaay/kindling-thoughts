@@ -1,9 +1,8 @@
-# Spill
+# Kindling Thoughts
 
-Talk a brain dump, keep the key phrases, write the rest yourself.
+Talk a brain dump. Kindling pulls out the themes and ideas you kept circling. Then you write the piece yourself, in your own words, and each idea ticks off as you cover it.
 
-- **Spill**: press the mic (Chrome or Safari) or type. Short phrases, lifted word for word from what you said, stack top to bottom.
-- **Write**: draft in your own words. Use a phrase and a line connects it to the text and ticks it off. Click a dot to tick one off by hand.
+- **Spill**: press the mic (Chrome or Safari) or type. Themes, named one level up from what you said, stack top to bottom with the specific ideas under them.
+- **Write**: draft in your own words. Write about an idea or theme and it's underlined, ticked off and linked back to the list.
 
-No build step. Serve the folder: `python3 -m http.server 5190`, then open http://localhost:5190.
-Notes are saved in the browser's local storage. Phrase picking is a local heuristic in `extract.js`.
+Static page plus one Vercel function (`api/extract.js`) that calls Claude. Run locally with `vercel dev --listen 5190`; it uses `ANTHROPIC_API_KEY` or your `ant auth login` sign-in. Notes are saved in the browser's local storage.

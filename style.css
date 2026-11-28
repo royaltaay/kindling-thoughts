@@ -53,6 +53,9 @@ textarea:focus-visible, .label:focus-visible, .add input:focus-visible { outline
   padding: 0 var(--gutter); background: var(--paper);
 }
 .wordmark { font-weight: 700; font-size: var(--fs-l); letter-spacing: -.03em; }
+.wordmark { white-space: nowrap; }
+/* On a phone the header is tight: the wordmark shortens to "kindling" rather than wrapping. */
+@media (max-width: 420px) { .wm-rest { display: none; } }
 .actions { display: flex; justify-content: flex-end; align-items: center; gap: 4px; margin-right: -12px; }
 .quiet { padding: 8px 12px; border-radius: 999px; font-size: var(--fs-s); color: var(--soft); transition: color var(--t-fast), background var(--t-fast); }
 .quiet.armed { color: var(--ink); background: var(--wash); font-weight: 600; }
