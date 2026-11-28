@@ -147,7 +147,7 @@ function renderPhrases(added = false) {
   const groups = ordered();
   el.list.classList.toggle('grouped', groups.some((g) => g.theme));
   el.list.innerHTML = groups.map((g) => (g.theme
-    ? `<li class="theme ${rendered.has(g.theme.id) ? 'settled' : ''}" data-theme="${g.theme.id}" style="view-transition-name:${g.theme.id}"><span class="theme-name">${esc(g.theme.name)}</span><span class="theme-count"></span></li>`
+    ? `<li class="theme ${rendered.has(g.theme.id) ? 'settled' : ''}" data-theme="${g.theme.id}" data-id="${g.theme.id}" style="view-transition-name:${g.theme.id}"><span class="theme-name">${esc(g.theme.name)}</span><span class="theme-count"></span></li>`
     : '') + g.ideas.map(idea).join('')).join('');
   state.themes.forEach((t) => rendered.add(t.id));
   state.phrases.forEach((p) => rendered.add(p.id));
@@ -159,15 +159,8 @@ function renderPhrases(added = false) {
 // How much you said about each idea: its label and cues counted across everything you said.
 // Ideas you kept returning to get .w3, passing ones .w1. If nothing stands out yet, all stay big.
 function weigh() {
-  const said = state.transcript;
-  const counts = state.phrases.map((p) => {
-    let n = 0;
-    for (const k of [p.key, ...(p.cues || [])]) {
-      const re = new RegExp(reFor(k).source, 'giu');
-      n += (said.match(re) || []).length;
-    }
-    return n;
-  });
+  const toks = tokens(state.transcript);
+  const counts = state.phrases.map((p) => [p.key, ...(p.cues || [])].reduce((n, k) => n + findAll(toks, k).length, 0));
   const max = Math.max(0, ...counts);
   state.phrases.forEach((p, i) => {
     const li = el.list.querySelector(`[data-id="${p.id}"]`); if (!li) return;
@@ -222,28 +215,54 @@ el.add.addEventListener('submit', (e) => {
 });
 
 /* ---------- matching the draft against phrases ---------- */
-const reFor = (key) => new RegExp(
-  '(?<![\\p{L}\\p{N}])' + key.split(' ').map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/'/g, "['’]")).join('[^\\p{L}\\p{N}]+') + '(?![\\p{L}\\p{N}])', 'iu');
+/* ---------- matching what you wrote against ideas and themes ----------
+   Forgiving on purpose: word forms are folded (teach / teaching, product / products, simple / simplicity),
+   small words are skipped, and a word or two may sit between the ones that matter ("teach our product"). */
+const SMALL = new Set('a an the of to and or but for in on at with by is are was be been it its this that these those our your my their as from into so'.split(' '));
+const stem = (w) => w.toLowerCase().replace(/’/g, "'").replace(/'s$/, '')
+  .replace(/ies$/, 'y').replace(/(es|s)$/, '')                       // plural first: settings -> setting
+  .replace(/(ing|ed|ly|ity|ness|ment|ful)$/, '').replace(/e$/, '');   // then the ending: setting -> sett
+const same = (a, b) => a === b || (a.length >= 4 && b.length >= 4 && (a.startsWith(b) || b.startsWith(a)) && Math.min(a.length, b.length) >= 5);
+function tokens(text) {
+  const out = [], re = /[\p{L}\p{N}]+(?:['’][\p{L}]+)*/gu; let m;
+  while ((m = re.exec(text))) out.push({ s: m.index, e: m.index + m[0].length, w: stem(m[0]) });
+  return out;
+}
+const wordsOf = (key) => { const all = key.split(' ').filter(Boolean); const big = all.filter((w) => !SMALL.has(w)); return (big.length ? big : all).map(stem); };
+// Every place a key shows up in the text, as [start, end] spans.
+function findAll(toks, key) {
+  const want = wordsOf(key), out = [];
+  if (!want.length) return out;
+  for (let i = 0; i < toks.length; i++) {
+    if (!same(toks[i].w, want[0])) continue;
+    let j = i, ok = true;
+    for (let k = 1; k < want.length && ok; k++) {
+      ok = false;
+      for (let t = j + 1; t <= Math.min(j + 3, toks.length - 1); t++) if (same(toks[t].w, want[k])) { j = t; ok = true; break; }
+    }
+    if (ok) out.push({ s: toks[i].s, e: toks[j].e });
+  }
+  return out;
+}
 
 let usedBefore = new Set();
 function sync() {
   const text = state.draft;
-  const hits = [];
-  for (const p of state.phrases) {
-    let best = null;
-    for (const k of [p.key, ...(p.cues || [])]) {
-      const m = reFor(k).exec(text);
-      if (m && (!best || m.index < best.index)) best = m;
-    }
-    if (best) hits.push({ id: p.id, color: hue(p), s: best.index, e: best.index + best[0].length });
+  // Every spot any idea or theme shows up; then each takes its earliest spot nobody else has.
+  const toks = tokens(text), cands = [];
+  for (const p of state.phrases) for (const k of [p.key, ...(p.cues || [])]) for (const m of findAll(toks, k)) cands.push({ id: p.id, color: hue(p), ...m, idea: 1 });
+  for (const t of state.themes) for (const m of findAll(toks, t.key)) cands.push({ id: t.id, color: 'var(--accent, var(--ink))', ...m, idea: 0 });
+  cands.sort((a, b) => a.s - b.s || b.idea - a.idea || (b.e - b.s) - (a.e - a.s));
+  const taken = [], matched = new Set();
+  for (const c of cands) {
+    if (matched.has(c.id) || taken.some((t) => c.s < t.e && t.s < c.e)) continue;
+    taken.push(c); matched.add(c.id);
   }
-  hits.sort((a, b) => a.s - b.s);
+  taken.sort((a, b) => a.s - b.s);
   let html = '', at = 0;
-  const matched = new Set();
-  for (const h of hits) {
-    if (h.s < at) continue;
-    html += esc(text.slice(at, h.s)) + `<mark data-id="${h.id}" style="--c:${h.color}">${esc(text.slice(h.s, h.e))}</mark>`;
-    at = h.e; matched.add(h.id);
+  for (const h of taken) {
+    html += esc(text.slice(at, h.s)) + `<mark data-id="${h.id}" class="${h.idea ? '' : 'of-theme'}" style="--c:${h.color}">${esc(text.slice(h.s, h.e))}</mark>`;
+    at = h.e;
   }
   el.mirror.innerHTML = html + esc(text.slice(at)) + ' ';
 
@@ -262,6 +281,7 @@ function sync() {
     const mine = state.phrases.filter((p) => p.theme === h.dataset.theme), done = mine.filter((p) => usedBefore.has(p.id)).length;
     h.querySelector('.theme-count').textContent = `${done}/${mine.length}`;
     h.classList.toggle('done', mine.length > 0 && done === mine.length);
+    h.classList.toggle('touched', matched.has(h.dataset.theme));
   }
   const total = state.phrases.length, all = total > 0 && used === total;
   el.count.textContent = total ? (all ? `All ${total} used` : `${used} of ${total} used`) : '';
@@ -288,7 +308,7 @@ function drawLines() {
     for (const mark of el.mirror.querySelectorAll('mark')) {
       const li = el.list.querySelector(`[data-id="${mark.dataset.id}"]`), to = mark.getClientRects()[0];
       if (!li || !to) continue;
-      const from = li.querySelector('.label').getBoundingClientRect(), cy = from.top + from.height / 2;
+      const from = li.querySelector('.label, .theme-name').getBoundingClientRect(), cy = from.top + from.height / 2;
       if (cy < rail.top - 4 || cy > rail.bottom + 4) continue;
       const row = Math.round(to.top), n = rows.get(row) || 0;
       rows.set(row, n + 1);
@@ -333,7 +353,7 @@ el.draft.addEventListener('pointermove', (e) => {
   });
 });
 el.draft.addEventListener('pointerleave', () => hot(null));
-el.list.addEventListener('pointerover', (e) => { const li = e.target.closest('.phrase'); if (li && state.mode === 'write') hot(li.dataset.id); });
+el.list.addEventListener('pointerover', (e) => { const li = e.target.closest('.phrase, .theme'); if (li && state.mode === 'write') hot(li.dataset.id); });
 el.list.addEventListener('pointerleave', () => hot(null));
 // While you type, the lines step back; they return once you pause.
 let typingT;
