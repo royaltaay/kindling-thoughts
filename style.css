@@ -180,6 +180,8 @@ body.linking .lines .link.hot { opacity: 1; }
 .lines .link.on .ln { stroke-dashoffset: 0; }
 .lines .end { fill: currentColor; }
 .mirror mark { transition: box-shadow var(--t) var(--ease), background var(--t) var(--ease); }
+.phrase .label { transition: opacity var(--t) var(--ease), background var(--t-fast); }
+body.linking .phrase.hot .label { opacity: 1; background: var(--wash); }
 body[data-mode="spill"] .lines { display: none; }
 
 /* ---------- mic and dock ---------- */

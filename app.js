@@ -273,8 +273,24 @@ function drawLines() {
 function hot(id) {
   for (const g of paths.values()) g.classList.toggle('hot', g.dataset.id === id);
   for (const m of el.mirror.querySelectorAll('mark')) m.classList.toggle('hot', m.dataset.id === id);
+  for (const li of el.list.children) li.classList.toggle('hot', li.dataset.id === id);
   document.body.classList.toggle('linking', !!id);
 }
+// And the other way: pointing at underlined words in the draft finds their idea.
+// The draft's textarea sits over the highlight layer, so hit-test the marks by position.
+let hoverQueued = null;
+el.draft.addEventListener('pointermove', (e) => {
+  if (hoverQueued || e.pointerType !== 'mouse') return;
+  hoverQueued = requestAnimationFrame(() => {
+    hoverQueued = null;
+    let id = null;
+    for (const m of el.mirror.querySelectorAll('mark')) {
+      for (const r of m.getClientRects()) if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) id = m.dataset.id;
+    }
+    hot(id);
+  });
+});
+el.draft.addEventListener('pointerleave', () => hot(null));
 el.list.addEventListener('pointerover', (e) => { const li = e.target.closest('.phrase'); if (li && state.mode === 'write') hot(li.dataset.id); });
 el.list.addEventListener('pointerleave', () => hot(null));
 // While you type, the lines step back; they return once you pause.
