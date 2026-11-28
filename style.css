@@ -260,6 +260,19 @@ body[data-mode="write"] .dock { display: none; }
 ::view-transition-group(*) { animation-duration: var(--t-slow); animation-timing-function: var(--ease); }
 ::view-transition-old(*), ::view-transition-new(*) { animation-duration: var(--t); animation-timing-function: var(--ease); }
 ::view-transition-old(root) { animation-duration: var(--t-out); }
+/* The panes hand off rather than crossfade: what you said lifts away first, then the draft rises in
+   once the ideas are already on their way to the rail. */
+.pane-spill { view-transition-name: said; }
+.pane-write { view-transition-name: draft; }
+::view-transition-old(said) { animation: pane-out var(--t-out) var(--ease) both; }
+::view-transition-new(said) { animation: pane-in var(--t) var(--ease) both; animation-delay: 160ms; }
+::view-transition-old(draft) { animation: pane-out var(--t-out) var(--ease) both; }
+::view-transition-new(draft) { animation: pane-in var(--t-slow) var(--ease) both; animation-delay: 220ms; }
+@keyframes pane-out { to { opacity: 0; transform: translateY(-10px); } }
+@keyframes pane-in { from { opacity: 0; transform: translateY(14px); } }
+/* The automatic move after you finish talking takes its time, so you see where everything goes. */
+html.auto-advance::view-transition-group(*) { animation-duration: 640ms; }
+html.auto-advance::view-transition-new(draft) { animation-duration: 560ms; animation-delay: 320ms; }
 
 /* ---------- phone: the same rules in an app shell ----------
    Mode switch and mic move to a bottom dock, what you said becomes a sheet,
@@ -526,4 +539,5 @@ body[data-mode="write"] [data-look="poster"] .theme-count, [data-look="poster"] 
   .said-mirror mark.fresh { animation: appear var(--t) var(--ease) both; }
   .lines .ln { transition: none; stroke-dashoffset: 0; }
   ::view-transition-group(*) { animation: none; }
+  ::view-transition-old(said), ::view-transition-new(said), ::view-transition-old(draft), ::view-transition-new(draft) { animation-name: appear; }
 }

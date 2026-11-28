@@ -450,8 +450,8 @@ async function afterTalk() {
   status('picker', 'Now write it your way.');
   advT = setTimeout(() => {
     if (!wantAdvance || listening || state.mode !== 'spill') return;
-    wantAdvance = false; status('picker', ''); go('write');
-    if (!phone.matches) setTimeout(() => el.draft.focus({ preventScroll: true }), 600);
+    wantAdvance = false; status('picker', ''); go('write', true);
+    if (!phone.matches) setTimeout(() => el.draft.focus({ preventScroll: true }), 900);   // once everything has landed
   }, still.matches ? 900 : 1900);
 }
 
@@ -566,11 +566,12 @@ function setMode(mode) {
   sync(); save();
 }
 // Switching modes, each phrase travels to its new place; lines draw once everything has landed.
-function go(mode) {
+function go(mode, auto = false) {
   if (mode === state.mode) return;
+  document.documentElement.classList.toggle('auto-advance', auto);
   if (!document.startViewTransition) return setMode(mode);
   travelling = true;
-  const done = () => { travelling = false; queueLines(); };
+  const done = () => { travelling = false; document.documentElement.classList.remove('auto-advance'); queueLines(); };
   quiet(document.startViewTransition(() => setMode(mode))).finished.then(done, done);
 }
 document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => go(b.dataset.go)));
