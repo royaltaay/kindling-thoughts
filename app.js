@@ -18,7 +18,7 @@ const el = {
   rail: $('rail'), list: $('phrases'), transcript: $('transcript'), interim: $('interim'),
   draft: $('draft'), mirror: $('mirror'), lines: $('lines'), mic: $('mic'), status: $('status'),
   count: $('count'), tally: $('tally'), sample: $('sample'), add: $('add'), addInput: $('addInput'),
-  copy: $('copy'), reset: $('reset'), sheet: $('sheet'), grab: $('grab'), peek: $('peek'), body: $('sheetBody'),
+  copy: $('copy'), reset: $('reset'), said: $('saidMirror'), sheet: $('sheet'), grab: $('grab'), peek: $('peek'), body: $('sheetBody'),
   stage: document.querySelector('.stage'),
 };
 
@@ -91,7 +91,7 @@ async function pullModel() {
   const text = state.transcript.trim();
   if (!text || text === asked) return;
   if (inFlight) { again = true; return; }
-  inFlight = true; asked = text; status('picker', 'Picking phrases…');
+  inFlight = true; asked = text; status('picker', 'Picking out your ideas…');
   try {
     const r = await fetch('/api/extract', {
       method: 'POST', headers: { 'content-type': 'application/json' },
@@ -151,13 +151,40 @@ function renderPhrases(added = false) {
     : '') + g.ideas.map(idea).join('')).join('');
   state.themes.forEach((t) => rendered.add(t.id));
   state.phrases.forEach((p) => rendered.add(p.id));
-  weigh(); refreshBlank();
+  weigh(); refreshBlank(); paintSaid();
   const last = el.list.lastElementChild;
   if (added && last && state.mode === 'spill') last.scrollIntoView({ block: 'nearest', behavior: still.matches ? 'auto' : 'smooth' });
 }
 
 // How much you said about each idea: its label and cues counted across everything you said.
 // Ideas you kept returning to get .w3, passing ones .w1. If nothing stands out yet, all stay big.
+// What you said, with the words each idea was drawn from tinted. Ideas new since the last paint sweep in.
+const painted = new Set();
+function paintSaid() {
+  // Each idea tints at most its two strongest spans (its own label first, then its longest cues), so the
+  // tint points at the source without painting half the paragraph.
+  const text = state.transcript, toks = tokens(text), taken = [];
+  const overlaps = (c) => taken.some((t) => c.s < t.e && t.s < c.e);
+  for (const p of state.phrases) {
+    const keys = [p.key, ...[...(p.cues || [])].sort((a, b) => b.split(' ').length - a.split(' ').length)];
+    let n = 0;
+    for (const k of keys) {
+      for (const m of findAll(toks, k)) if (n < 2 && !overlaps(m)) { taken.push({ id: p.id, ...m }); n++; }
+      if (n >= 2) break;
+    }
+  }
+  taken.sort((a, b) => a.s - b.s);
+  const order = state.phrases.map((p) => p.id).filter((id) => !painted.has(id));   // new ideas, in list order
+  let html = '', at = 0;
+  for (const t of taken) {
+    const fresh = order.indexOf(t.id);
+    html += esc(text.slice(at, t.s)) + `<mark data-id="${t.id}"${fresh >= 0 ? ` class="fresh" style="--d:${fresh * 140}ms"` : ''}>${esc(text.slice(t.s, t.e))}</mark>`;
+    at = t.e;
+  }
+  el.said.innerHTML = html + esc(text.slice(at)) + ' ';
+  state.phrases.forEach((p) => painted.add(p.id));
+}
+
 function weigh() {
   const toks = tokens(state.transcript);
   const counts = state.phrases.map((p) => [p.key, ...(p.cues || [])].reduce((n, k) => n + findAll(toks, k).length, 0));
@@ -335,6 +362,7 @@ function drawLines() {
 function hot(id) {
   for (const g of paths.values()) g.classList.toggle('hot', g.dataset.id === id);
   for (const m of el.mirror.querySelectorAll('mark')) m.classList.toggle('hot', m.dataset.id === id);
+  for (const m of el.said.querySelectorAll('mark')) m.classList.toggle('hot', m.dataset.id === id);
   for (const li of el.list.children) li.classList.toggle('hot', li.dataset.id === id);
   document.body.classList.toggle('linking', !!id);
 }
@@ -353,7 +381,7 @@ el.draft.addEventListener('pointermove', (e) => {
   });
 });
 el.draft.addEventListener('pointerleave', () => hot(null));
-el.list.addEventListener('pointerover', (e) => { const li = e.target.closest('.phrase, .theme'); if (li && state.mode === 'write') hot(li.dataset.id); });
+el.list.addEventListener('pointerover', (e) => { const li = e.target.closest('.phrase, .theme'); if (li) hot(li.dataset.id); });
 el.list.addEventListener('pointerleave', () => hot(null));
 // While you type, the lines step back; they return once you pause.
 let typingT;
@@ -382,7 +410,8 @@ function showPeek() {
   el.peek.classList.toggle('is-empty', !tail);
 }
 el.transcript.addEventListener('input', () => {
-  state.transcript = el.transcript.value; grow(el.transcript); showPeek(); refreshBlank(); weigh();
+  state.transcript = el.transcript.value; grow(el.transcript); showPeek(); refreshBlank(); weigh(); paintSaid();
+  cancelAdvance();
   clearTimeout(typeT); typeT = setTimeout(() => pull(model === 'off' ? false : /[.!?\n]\s*$/.test(state.transcript), 1200), 450); save();
 });
 el.transcript.addEventListener('blur', () => { typing = false; refreshBlank(); pull(true); });
@@ -391,7 +420,7 @@ el.transcript.addEventListener('paste', () => setTimeout(() => pull(true), 0));
 function say(text) {
   const t = text.trim(); if (!t) return;
   state.transcript = (state.transcript.trimEnd() ? state.transcript.trimEnd() + '\n' : '') + t;
-  el.transcript.value = state.transcript; grow(el.transcript); showPeek(); refreshBlank(); weigh();
+  el.transcript.value = state.transcript; grow(el.transcript); showPeek(); refreshBlank(); weigh(); paintSaid();
   pull(true);
 }
 
@@ -402,8 +431,29 @@ $('typeIt').addEventListener('click', () => {
   el.transcript.focus();
 });
 el.sample.addEventListener('click', () => {
-  SAMPLE.split('\n').forEach((line, i) => setTimeout(() => say(line), i * 650));
+  const lines = SAMPLE.split('\n');
+  lines.forEach((line, i) => setTimeout(() => say(line), i * 650));
+  setTimeout(afterTalk, lines.length * 650);
 });
+
+/* ---------- talk, then write ----------
+   When you finish talking (stop the mic, or the sample ends), the last ideas are picked, their words
+   sweep in, and the page moves you on to Write. Typing in what you said, or talking again, cancels it. */
+let wantAdvance = false, advT;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function cancelAdvance() { wantAdvance = false; clearTimeout(advT); }
+async function afterTalk() {
+  wantAdvance = true; clearTimeout(pullT);
+  if (model === 'off') pullLocal(true); else await pullModel();
+  while (inFlight) await sleep(250);
+  if (!wantAdvance || state.mode !== 'spill' || !state.phrases.length) return;
+  status('picker', 'Now write it your way.');
+  advT = setTimeout(() => {
+    if (!wantAdvance || listening || state.mode !== 'spill') return;
+    wantAdvance = false; status('picker', ''); go('write');
+    if (!phone.matches) setTimeout(() => el.draft.focus({ preventScroll: true }), 600);
+  }, still.matches ? 900 : 1900);
+}
 
 /* ---------- voice ---------- */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -423,7 +473,8 @@ if (!SR) {
   status('mic', 'Voice needs Chrome or Safari.');
 } else {
   el.mic.addEventListener('click', () => {
-    if (listening) { setListening(false); rec?.stop(); status('mic', ''); return; }
+    if (listening) { setListening(false); rec?.stop(); status('mic', ''); afterTalk(); return; }
+    cancelAdvance();
     rec = new SR();
     rec.continuous = true; rec.interimResults = true; rec.lang = navigator.language || 'en-US';
     rec.onresult = (e) => {
@@ -558,11 +609,11 @@ el.reset.addEventListener('click', () => {
   clearTimeout(armed); el.reset.classList.remove('armed'); el.reset.textContent = 'New note';
   if (listening) el.mic.click();
   state = { transcript: '', draft: '', phrases: [], themes: [], removed: [], mode: 'spill', seq: 0, tseq: 0 };
-  rendered.clear(); usedBefore = new Set(); asked = ''; typing = false; msg.mic = ''; status('picker', '');
+  rendered.clear(); painted.clear(); cancelAdvance(); usedBefore = new Set(); asked = ''; typing = false; msg.mic = ''; status('picker', '');
   el.transcript.value = ''; el.draft.value = '';
   setMode('spill'); showPeek();
 });
 
 el.transcript.value = state.transcript; el.draft.value = state.draft;
-state.phrases.forEach((p) => rendered.add(p.id));
+state.phrases.forEach((p) => { rendered.add(p.id); painted.add(p.id); });   // nothing sweeps in on reload
 setMode(state.mode); showPeek();

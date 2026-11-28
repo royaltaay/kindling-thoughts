@@ -147,7 +147,7 @@ textarea::placeholder { color: var(--faint); }
 /* The status line sits above what you said and stays in view however long that gets. */
 .grab { position: sticky; top: var(--bar); z-index: 1; margin-top: -20px; padding-top: 20px; min-height: 48px; background: var(--paper); }
 .grabber, .peek { display: none; }
-#transcript, .interim, .peek { font-size: var(--fs); line-height: 1.6; }
+#transcript, .said-mirror, .interim, .peek { font-size: var(--fs); line-height: 1.6; }
 #transcript { color: var(--soft); min-height: 3.2em; }
 .interim { color: var(--faint); min-height: 1.6em; }
 .status { font-size: var(--fs-s); line-height: 1.4; color: var(--soft); }
@@ -165,6 +165,25 @@ textarea::placeholder { color: var(--faint); }
   background: color-mix(in srgb, var(--c) 12%, transparent);
   box-shadow: inset 0 -2px 0 var(--c);
 }
+
+/* ---------- where each idea came from ----------
+   What you said keeps a faint tint, in the accent, over the words each idea was drawn from.
+   When an idea lands, its words sweep in, left to right, one after another. */
+.said-wrap { position: relative; }
+.said-wrap #transcript { position: relative; }
+.said-mirror {
+  position: absolute; inset: 0; pointer-events: none; color: transparent;
+  white-space: pre-wrap; overflow-wrap: break-word;
+}
+.said-mirror mark {
+  color: transparent; border-radius: 2px; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  background: linear-gradient(var(--tint), var(--tint)) no-repeat left / 100% 100%;
+  --tint: color-mix(in srgb, var(--accent, var(--ink)) 14%, transparent);
+  transition: --tint var(--t) var(--ease);
+}
+.said-mirror mark.fresh { animation: sweep var(--t-slow) var(--ease) both; animation-delay: var(--d, 0ms); }
+@keyframes sweep { from { background-size: 0% 100%; } }
+.said-mirror mark.hot { --tint: color-mix(in srgb, var(--accent, var(--ink)) 30%, transparent); }
 
 /* ---------- connectors ---------- */
 .lines { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 3; }
@@ -441,7 +460,7 @@ body[data-mode="write"] .dock { display: none; }
 [data-look="poster"] .phrase.w1 { padding: 9px 0 10px; }
 [data-look="poster"] .phrase:first-child { border-top: 5px solid var(--ink); }
 [data-look="poster"] .dot { font-size: .75rem; font-weight: 700; width: 18px; }
-[data-look="poster"] #transcript, [data-look="poster"] .peek, [data-look="poster"] .interim { font-family: var(--prose); font-size: 1.0625rem; line-height: 1.55; }
+[data-look="poster"] #transcript, [data-look="poster"] .said-mirror, [data-look="poster"] .peek, [data-look="poster"] .interim { font-family: var(--prose); font-size: 1.0625rem; line-height: 1.55; }
 [data-look="poster"] #draft, [data-look="poster"] .mirror { font-family: var(--prose); font-size: var(--fs-prose); line-height: 1.65; letter-spacing: 0; }
 [data-look="poster"] .mirror mark { box-shadow: inset 0 -1px 0 var(--accent); }
 [data-look="poster"] .mirror mark.hot { box-shadow: inset 0 -2px 0 var(--accent); }
@@ -504,6 +523,7 @@ body[data-mode="write"] [data-look="poster"] .theme-count, [data-look="poster"] 
   .phrase.pop .dot, .mic[aria-pressed="true"]::before, .mic[aria-pressed="true"]::after { animation: none; }
   .phrase.leaving, .dot svg, .phrase.used .dot svg, .mic svg, .dock-mid > *, .mic, .mic:active, body[data-mode="write"] .phrase:active { transform: none !important; }
   .pane-spill, .mode::after { transition: none; }
+  .said-mirror mark.fresh { animation: appear var(--t) var(--ease) both; }
   .lines .ln { transition: none; stroke-dashoffset: 0; }
   ::view-transition-group(*) { animation: none; }
 }
