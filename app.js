@@ -22,8 +22,9 @@ const el = {
   stage: document.querySelector('.stage'),
 };
 
-let state = { transcript: '', draft: '', phrases: [], removed: [], mode: 'spill', seq: 0 };
+let state = { transcript: '', draft: '', phrases: [], themes: [], removed: [], mode: 'spill', seq: 0, tseq: 0 };
 try { state = { ...state, ...JSON.parse(localStorage.getItem(STORE) || '{}') }; } catch {}
+state.themes ||= []; state.tseq ||= 0;
 
 let saveT;
 const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch {} }, 250); };
@@ -49,12 +50,21 @@ function refreshBlank(now = false) {
 }
 
 /* ---------- phrases ---------- */
+// Ideas read as notes, not sentences: start lower-case unless the first word is I or an acronym.
+const tidy = (t) => { t = t.trim(); const w = t.split(/\s/)[0]; return /^(I|I'[a-z]+|[A-Z0-9]{2,})$/.test(w) ? t : t[0].toLowerCase() + t.slice(1); };
+// A theme is the subject a group of ideas sits under, named one level up from what was said.
+function themeFor(name) {
+  const key = keyOf(name); if (!key) return null;
+  let t = state.themes.find((x) => x.key === key);
+  if (!t) { t = { id: 't' + state.tseq++, name: tidy(name), key }; state.themes.push(t); }
+  return t.id;
+}
 // A phrase is an idea on the page: its label, plus cues (from the model) that count as covering it in the draft.
-function addPhrase(text, manual = false, cues = []) {
+function addPhrase(text, manual = false, cues = [], theme = null) {
   const key = keyOf(text);
   if (!key || state.phrases.some((p) => p.key === key)) return false;
   if (!manual && state.removed.includes(key)) return false;
-  state.phrases.push({ id: 'p' + state.seq, text: text.trim(), key, cues: cues.map(keyOf).filter((c) => c && c !== key), ticked: false });
+  state.phrases.push({ id: 'p' + state.seq, text: tidy(text), key, cues: cues.map(keyOf).filter((c) => c && c !== key), theme, ticked: false });
   state.seq++; buzz();
   return true;
 }
@@ -70,6 +80,13 @@ function pullLocal(includeTail) {
 // otherwise, or if a call fails, the local picker in extract.js covers it.
 let model = 'unknown';          // 'unknown' | 'on' | 'off'
 let asked = '', inFlight = false, again = false, pullT;
+// What's on the page, grouped the way the model should see it.
+function pageNow() {
+  const out = state.themes.map((t) => ({ name: t.name, ideas: state.phrases.filter((p) => p.theme === t.id).map((p) => p.text) }));
+  const loose = state.phrases.filter((p) => !p.theme).map((p) => p.text);
+  if (loose.length) out.push({ name: '', ideas: loose });
+  return out.filter((t) => t.ideas.length);
+}
 async function pullModel() {
   const text = state.transcript.trim();
   if (!text || text === asked) return;
@@ -78,15 +95,18 @@ async function pullModel() {
   try {
     const r = await fetch('/api/extract', {
       method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ text: text.slice(-12000), have: state.phrases.map((p) => p.text) }),
+      body: JSON.stringify({ text: text.slice(-12000), page: pageNow() }),
     });
     if ([503, 404, 405, 501, 403].includes(r.status)) throw Object.assign(new Error('off'), { off: true });
     if (r.status === 429) { asked = ''; status('picker', 'Busy. Phrases will catch up in a moment.'); return; }
     if (!r.ok) throw new Error('failed');
-    const { ideas = [] } = await r.json();
+    const { themes = [] } = await r.json();
     model = 'on'; status('picker', '');
     let added = 0;
-    for (const i of ideas) if (addPhrase(i.label, false, i.cues || [])) added++;
+    for (const t of themes) {
+      const tid = themeFor(t.name);
+      for (const i of t.ideas || []) if (addPhrase(i.label, false, i.cues || [], tid)) added++;
+    }
     if (added) { renderPhrases(true); sync(); }
     save();
   } catch (e) {
@@ -105,14 +125,31 @@ function pull(includeTail, wait = 900) {
 }
 
 const rendered = new Set();
+// Ideas sit under their themes, themes in the order they came up; ideas with no theme come last.
+function ordered() {
+  const out = [];
+  for (const t of state.themes) {
+    const ideas = state.phrases.filter((p) => p.theme === t.id);
+    if (ideas.length) out.push({ theme: t, ideas });
+  }
+  const loose = state.phrases.filter((p) => !p.theme || !state.themes.some((t) => t.id === p.theme));
+  if (loose.length) out.push({ theme: null, ideas: loose });
+  return out;
+}
 function renderPhrases(added = false) {
   const editable = state.mode === 'spill';      // Spill edits phrases, Write places them
-  el.list.innerHTML = state.phrases.map((p) => `
+  const idea = (p) => `
     <li class="phrase ${rendered.has(p.id) ? 'settled' : ''}" data-id="${p.id}" style="--c:${hue(p)}; view-transition-name:${p.id}">
       <button class="dot" aria-label="Mark as covered"><svg viewBox="0 0 10 10"><path d="M1.5 5.2l2.3 2.3 4.7-5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <span class="label" ${editable ? 'contenteditable="plaintext-only" spellcheck="false"' : 'role="button" tabindex="0"'}>${esc(p.text)}</span>
       <button class="remove" aria-label="Remove phrase">×</button>
-    </li>`).join('');
+    </li>`;
+  const groups = ordered();
+  el.list.classList.toggle('grouped', groups.some((g) => g.theme));
+  el.list.innerHTML = groups.map((g) => (g.theme
+    ? `<li class="theme ${rendered.has(g.theme.id) ? 'settled' : ''}" data-theme="${g.theme.id}" style="view-transition-name:${g.theme.id}"><span class="theme-name">${esc(g.theme.name)}</span><span class="theme-count"></span></li>`
+    : '') + g.ideas.map(idea).join('')).join('');
+  state.themes.forEach((t) => rendered.add(t.id));
   state.phrases.forEach((p) => rendered.add(p.id));
   weigh(); refreshBlank();
   const last = el.list.lastElementChild;
@@ -221,6 +258,11 @@ function sync() {
     li.querySelector('.dot').setAttribute('aria-pressed', on);
   }
   usedBefore = new Set([...matched, ...state.phrases.filter((p) => p.ticked).map((p) => p.id)]);
+  for (const h of el.list.querySelectorAll('.theme')) {
+    const mine = state.phrases.filter((p) => p.theme === h.dataset.theme), done = mine.filter((p) => usedBefore.has(p.id)).length;
+    h.querySelector('.theme-count').textContent = `${done}/${mine.length}`;
+    h.classList.toggle('done', mine.length > 0 && done === mine.length);
+  }
   const total = state.phrases.length, all = total > 0 && used === total;
   el.count.textContent = total ? (all ? `All ${total} used` : `${used} of ${total} used`) : '';
   el.tally.textContent = total ? `${used}/${total}` : '';
@@ -476,7 +518,7 @@ el.reset.addEventListener('click', () => {
   }
   clearTimeout(armed); el.reset.classList.remove('armed'); el.reset.textContent = 'New note';
   if (listening) el.mic.click();
-  state = { transcript: '', draft: '', phrases: [], removed: [], mode: 'spill', seq: 0 };
+  state = { transcript: '', draft: '', phrases: [], themes: [], removed: [], mode: 'spill', seq: 0, tseq: 0 };
   rendered.clear(); usedBefore = new Set(); asked = ''; typing = false; msg.mic = ''; status('picker', '');
   el.transcript.value = ''; el.draft.value = '';
   setMode('spill'); showPeek();
