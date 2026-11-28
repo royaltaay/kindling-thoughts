@@ -229,47 +229,60 @@ function sync() {
 }
 
 /* ---------- connector lines ----------
-   A line leaves its phrase, crosses the gutter, runs under the text line and hooks up to its words.
-   Phrases that land on the same text line each get their own lane, so no two runs sit on top of each other. */
+   Lines live in the gutter and never touch your prose. Each one leaves its idea, crosses the gutter,
+   and ends in a small dot at the margin, level with the text line where you covered it; the underline
+   in the draft says which words. They stay hairline-quiet, step back further while you type, and
+   come forward only for the idea under your pointer. */
 const paths = new Map();
 let linesQueued = false;
 function queueLines() { if (!linesQueued) { linesQueued = true; requestAnimationFrame(() => { linesQueued = false; drawLines(); }); } }
+const svg = (tag, cls) => { const n = document.createElementNS('http://www.w3.org/2000/svg', tag); if (cls) n.setAttribute('class', cls); return n; };
 function drawLines() {
   if (travelling) return;                         // geometry is mid-flight during a mode switch
   const live = new Set();
-  if (state.mode === 'write' && !phone.matches) {  // on a phone the colour match carries it
-    const rail = el.rail.getBoundingClientRect(), gutter = el.draft.getBoundingClientRect().left - 14;
-    const ends = [];
+  if (state.mode === 'write' && !phone.matches) {  // on a phone the underline carries it
+    const rail = el.rail.getBoundingClientRect(), margin = el.draft.getBoundingClientRect().left - 12;
+    const rows = new Map();                        // text line -> how many dots already sit at its margin
     for (const mark of el.mirror.querySelectorAll('mark')) {
       const li = el.list.querySelector(`[data-id="${mark.dataset.id}"]`), to = mark.getClientRects()[0];
       if (!li || !to) continue;
       const from = li.querySelector('.label').getBoundingClientRect(), cy = from.top + from.height / 2;
       if (cy < rail.top - 4 || cy > rail.bottom + 4) continue;
-      ends.push({ id: mark.dataset.id, color: mark.style.getPropertyValue('--c'), sx: from.right + 8, cy, to });
-    }
-    const lanes = new Map();                       // text line -> how many runs it already carries
-    ends.sort((a, b) => a.to.left - b.to.left);
-    for (const e of ends) {
-      const row = Math.round(e.to.bottom), lane = lanes.get(row) || 0;
-      lanes.set(row, lane + 1);
-      const y = e.to.bottom + 2 + Math.min(lane, 3) * 3, gx = Math.min(e.to.left, gutter), k = (gx - e.sx) * 0.55;
-      const d = `M${e.sx},${e.cy} C${e.sx + k},${e.cy} ${gx - k},${y} ${gx},${y} L${e.to.left + 1},${y} L${e.to.left + 1},${e.to.bottom - 1}`;
-      let path = paths.get(e.id);
-      if (!path) {
-        path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        path.setAttribute('pathLength', '1');
-        el.lines.appendChild(path); paths.set(e.id, path);
-        requestAnimationFrame(() => requestAnimationFrame(() => path.classList.add('on')));
+      const row = Math.round(to.top), n = rows.get(row) || 0;
+      rows.set(row, n + 1);
+      const sx = from.right + 10, ex = margin - n * 7, ey = to.top + to.height / 2, k = Math.max(16, (ex - sx) * 0.5);
+      let g = paths.get(mark.dataset.id);
+      if (!g) {
+        g = svg('g', 'link'); g.dataset.id = mark.dataset.id;
+        const ln = svg('path', 'ln'); ln.setAttribute('pathLength', '1');
+        g.append(ln, svg('circle', 'end'));
+        el.lines.appendChild(g); paths.set(mark.dataset.id, g);
+        requestAnimationFrame(() => requestAnimationFrame(() => g.classList.add('on')));
       }
-      path.setAttribute('d', d); path.style.stroke = e.color;
-      live.add(e.id);
+      g.firstChild.setAttribute('d', `M${sx},${cy} C${sx + k},${cy} ${ex - k},${ey} ${ex},${ey}`);
+      const dot = g.lastChild; dot.setAttribute('cx', ex); dot.setAttribute('cy', ey); dot.setAttribute('r', 2.5);
+      live.add(mark.dataset.id);
     }
   }
-  for (const [id, path] of paths) if (!live.has(id)) {
-    paths.delete(id); path.classList.add('off');   // fades, then goes
-    setTimeout(() => path.remove(), T_OUT + 20);
+  for (const [id, g] of paths) if (!live.has(id)) {
+    paths.delete(id); g.classList.add('off');      // fades, then goes
+    setTimeout(() => g.remove(), T_OUT + 20);
   }
 }
+// The idea under the pointer brings its line and its words forward.
+function hot(id) {
+  for (const g of paths.values()) g.classList.toggle('hot', g.dataset.id === id);
+  for (const m of el.mirror.querySelectorAll('mark')) m.classList.toggle('hot', m.dataset.id === id);
+  document.body.classList.toggle('linking', !!id);
+}
+el.list.addEventListener('pointerover', (e) => { const li = e.target.closest('.phrase'); if (li && state.mode === 'write') hot(li.dataset.id); });
+el.list.addEventListener('pointerleave', () => hot(null));
+// While you type, the lines step back; they return once you pause.
+let typingT;
+el.draft.addEventListener('input', () => {
+  document.body.classList.add('writing');
+  clearTimeout(typingT); typingT = setTimeout(() => document.body.classList.remove('writing'), 1200);
+});
 let lastW = innerWidth;
 addEventListener('scroll', queueLines, { passive: true });
 addEventListener('resize', () => {

@@ -165,13 +165,21 @@ textarea::placeholder { color: var(--faint); }
 
 /* ---------- connectors ---------- */
 .lines { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 3; }
-.lines path {
-  fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; opacity: .6;
-  stroke-dasharray: 1; stroke-dashoffset: 1;
-  transition: stroke-dashoffset var(--t-slow) var(--ease), opacity var(--t-out) var(--ease);
+/* Hairlines at rest, quieter while you type, full strength only for the idea you point at. */
+.lines { transition: opacity var(--t-slow) var(--ease); }
+body.writing .lines { opacity: .35; transition-duration: var(--t); }
+.lines .link { color: var(--c, var(--accent, var(--ink))); opacity: 0; transition: opacity var(--t) var(--ease); }
+.lines .link.on { opacity: .45; }
+.lines .link.off { opacity: 0; transition-duration: var(--t-out); }
+body.linking .lines .link.on { opacity: .15; }
+body.linking .lines .link.hot { opacity: 1; }
+.lines .ln {
+  fill: none; stroke: currentColor; stroke-width: 1; stroke-linecap: round;
+  stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset var(--t-slow) var(--ease);
 }
-.lines path.on { stroke-dashoffset: 0; }
-.lines path.off { opacity: 0; }
+.lines .link.on .ln { stroke-dashoffset: 0; }
+.lines .end { fill: currentColor; }
+.mirror mark { transition: box-shadow var(--t) var(--ease), background var(--t) var(--ease); }
 body[data-mode="spill"] .lines { display: none; }
 
 /* ---------- mic and dock ---------- */
@@ -367,7 +375,8 @@ body[data-mode="write"] .dock { display: none; }
 :is([data-look="bierut"], [data-look="poster"]) #transcript, :is([data-look="bierut"], [data-look="poster"]) .peek { color: var(--ink); }
 :is([data-look="bierut"], [data-look="poster"]) #draft, :is([data-look="bierut"], [data-look="poster"]) .mirror { line-height: 1.5; letter-spacing: -.012em; }
 :is([data-look="bierut"], [data-look="poster"]) .mirror mark { background: none; border-radius: 0; box-shadow: inset 0 -3px 0 var(--accent); }
-:is([data-look="bierut"], [data-look="poster"]) .lines path { stroke: var(--accent) !important; opacity: 1; stroke-width: 1.5; }
+:is([data-look="bierut"], [data-look="poster"]) .lines .link { color: var(--accent); }
+:is([data-look="bierut"], [data-look="poster"]) .mirror mark.hot { background: color-mix(in srgb, var(--accent) 10%, transparent); }
 :is([data-look="bierut"], [data-look="poster"]) .mic { background: var(--accent); box-shadow: none; }
 :is([data-look="bierut"], [data-look="poster"]) .mic[aria-pressed="true"]::before, :is([data-look="bierut"], [data-look="poster"]) .mic[aria-pressed="true"]::after { border-color: var(--accent); }
 @media (max-width: 760px) {
@@ -412,7 +421,8 @@ body[data-mode="write"] .dock { display: none; }
 [data-look="poster"] .dot { font-size: .75rem; font-weight: 700; width: 18px; }
 [data-look="poster"] #transcript, [data-look="poster"] .peek, [data-look="poster"] .interim { font-family: var(--prose); font-size: 1.0625rem; line-height: 1.55; }
 [data-look="poster"] #draft, [data-look="poster"] .mirror { font-family: var(--prose); font-size: var(--fs-prose); line-height: 1.65; letter-spacing: 0; }
-[data-look="poster"] .mirror mark { box-shadow: inset 0 -2px 0 var(--accent); }
+[data-look="poster"] .mirror mark { box-shadow: inset 0 -1px 0 var(--accent); }
+[data-look="poster"] .mirror mark.hot { box-shadow: inset 0 -2px 0 var(--accent); }
 [data-look="poster"] .status { font-weight: 500; }
 [data-look="poster"] ::selection { background: color-mix(in srgb, var(--accent) 18%, transparent); }
 /* Writing: ideas become a quiet, even list; size only matters while you're gathering. */
@@ -440,6 +450,6 @@ body[data-mode="write"] .dock { display: none; }
   .phrase.pop .dot, .mic[aria-pressed="true"]::before, .mic[aria-pressed="true"]::after { animation: none; }
   .phrase.leaving, .dot svg, .phrase.used .dot svg, .mic svg, .dock-mid > *, .mic, .mic:active, body[data-mode="write"] .phrase:active { transform: none !important; }
   .pane-spill, .mode::after { transition: none; }
-  .lines path { transition: opacity var(--t-out) var(--ease); }
+  .lines .ln { transition: none; stroke-dashoffset: 0; }
   ::view-transition-group(*) { animation: none; }
 }
