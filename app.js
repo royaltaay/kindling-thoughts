@@ -1,0 +1,458 @@
+import { extract, keyOf } from './extract.js';
+
+// Phrase colours live in style.css as --p0..--p5, so each look can restate them.
+const hue = (p) => `var(--p${parseInt(p.id.slice(1), 10) % 6})`;
+const STORE = 'spill.v1';
+const T_OUT = 170;                                   // matches --t-out in style.css
+const phone = matchMedia('(max-width: 760px)');      // matches the phone block in style.css
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const buzz = (ms = 8) => { try { if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(ms); } catch {} };
+const SAMPLE = `Okay so the thing I keep coming back to is that our onboarding is too long. People sign up excited and then we make them fill out like six screens before they see anything real.
+I think the first win has to happen in under a minute. Show them the thing working with fake data if we have to.
+The other piece is that nobody reads the tooltips. We wrote all this helper copy and it just gets dismissed, so the product has to teach by doing, not by telling.
+And honestly I'd rather cut features than explain them. If a setting needs a paragraph to justify it then maybe it shouldn't be a setting.
+The last thing is the empty states. Right now a blank dashboard feels like a dead end, and it should feel like an invitation.`;
+
+const $ = (id) => document.getElementById(id);
+const el = {
+  rail: $('rail'), list: $('phrases'), transcript: $('transcript'), interim: $('interim'),
+  draft: $('draft'), mirror: $('mirror'), lines: $('lines'), mic: $('mic'), status: $('status'),
+  count: $('count'), tally: $('tally'), sample: $('sample'), add: $('add'), addInput: $('addInput'),
+  copy: $('copy'), reset: $('reset'), sheet: $('sheet'), grab: $('grab'), peek: $('peek'), body: $('sheetBody'),
+  stage: document.querySelector('.stage'),
+};
+
+let state = { transcript: '', draft: '', phrases: [], removed: [], mode: 'spill', seq: 0 };
+try { state = { ...state, ...JSON.parse(localStorage.getItem(STORE) || '{}') }; } catch {}
+
+let saveT;
+const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch {} }, 250); };
+const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+const grow = (ta) => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
+
+/* ---------- status: one line, next to what you said ---------- */
+const msg = { mic: '', picker: '' };
+function status(kind, text) { msg[kind] = text; el.status.textContent = msg.mic || msg.picker; refreshBlank(); }
+
+// A transition the browser skips (tab hidden, another one starting) still applies its change; don't report it as an error.
+const quiet = (vt) => { vt.ready.catch(() => {}); vt.updateCallbackDone.catch(() => {}); vt.finished.catch(() => {}); return vt; };
+
+/* ---------- the blank note ----------
+   Nothing said, typed or picked yet: show the poster instead of an empty workspace. */
+let typing = false, listening = false, blank = null, travelling = false;
+function refreshBlank(now = false) {
+  const b = state.mode === 'spill' && !typing && !listening && !msg.mic && !state.transcript.trim() && !state.phrases.length;
+  if (b === blank) return;
+  const first = blank === null; blank = b;
+  const apply = () => document.body.classList.toggle('blank', b);
+  if (now || first || travelling || !document.startViewTransition) apply(); else quiet(document.startViewTransition(apply));
+}
+
+/* ---------- phrases ---------- */
+// A phrase is an idea on the page: its label, plus cues (from the model) that count as covering it in the draft.
+function addPhrase(text, manual = false, cues = []) {
+  const key = keyOf(text);
+  if (!key || state.phrases.some((p) => p.key === key)) return false;
+  if (!manual && state.removed.includes(key)) return false;
+  state.phrases.push({ id: 'p' + state.seq, text: text.trim(), key, cues: cues.map(keyOf).filter((c) => c && c !== key), ticked: false });
+  state.seq++; buzz();
+  return true;
+}
+
+function pullLocal(includeTail) {
+  let added = 0;
+  for (const p of extract(state.transcript, { includeTail })) if (addPhrase(p.text)) added++;
+  if (added) { renderPhrases(true); sync(); }
+  save();
+}
+
+// Phrase picking goes to the model when one is connected (/api/extract);
+// otherwise, or if a call fails, the local picker in extract.js covers it.
+let model = 'unknown';          // 'unknown' | 'on' | 'off'
+let asked = '', inFlight = false, again = false, pullT;
+async function pullModel() {
+  const text = state.transcript.trim();
+  if (!text || text === asked) return;
+  if (inFlight) { again = true; return; }
+  inFlight = true; asked = text; status('picker', 'Picking phrases…');
+  try {
+    const r = await fetch('/api/extract', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ text: text.slice(-12000), have: state.phrases.map((p) => p.text) }),
+    });
+    if ([503, 404, 405, 501, 403].includes(r.status)) throw Object.assign(new Error('off'), { off: true });
+    if (r.status === 429) { asked = ''; status('picker', 'Busy. Phrases will catch up in a moment.'); return; }
+    if (!r.ok) throw new Error('failed');
+    const { ideas = [] } = await r.json();
+    model = 'on'; status('picker', '');
+    let added = 0;
+    for (const i of ideas) if (addPhrase(i.label, false, i.cues || [])) added++;
+    if (added) { renderPhrases(true); sync(); }
+    save();
+  } catch (e) {
+    if (e.off || model === 'unknown') { model = 'off'; status('picker', 'No model connected. Using the basic picker.'); }
+    else status('picker', 'Model didn’t answer. Used the basic picker.');
+    pullLocal(true);
+  } finally {
+    inFlight = false;
+    if (again) { again = false; pullModel(); }
+  }
+}
+function pull(includeTail, wait = 900) {
+  if (model === 'off') return pullLocal(includeTail);
+  if (!includeTail) return;                    // wait for a finished thought before spending a call
+  clearTimeout(pullT); pullT = setTimeout(pullModel, wait); save();
+}
+
+const rendered = new Set();
+function renderPhrases(added = false) {
+  const editable = state.mode === 'spill';      // Spill edits phrases, Write places them
+  el.list.innerHTML = state.phrases.map((p) => `
+    <li class="phrase ${rendered.has(p.id) ? 'settled' : ''}" data-id="${p.id}" style="--c:${hue(p)}; view-transition-name:${p.id}">
+      <button class="dot" aria-label="Mark as covered"><svg viewBox="0 0 10 10"><path d="M1.5 5.2l2.3 2.3 4.7-5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <span class="label" ${editable ? 'contenteditable="plaintext-only" spellcheck="false"' : 'role="button" tabindex="0"'}>${esc(p.text)}</span>
+      <button class="remove" aria-label="Remove phrase">×</button>
+    </li>`).join('');
+  state.phrases.forEach((p) => rendered.add(p.id));
+  weigh(); refreshBlank();
+  const last = el.list.lastElementChild;
+  if (added && last && state.mode === 'spill') last.scrollIntoView({ block: 'nearest', behavior: still.matches ? 'auto' : 'smooth' });
+}
+
+// How much you said about each idea: its label and cues counted across everything you said.
+// Ideas you kept returning to get .w3, passing ones .w1. If nothing stands out yet, all stay big.
+function weigh() {
+  const said = state.transcript;
+  const counts = state.phrases.map((p) => {
+    let n = 0;
+    for (const k of [p.key, ...(p.cues || [])]) {
+      const re = new RegExp(reFor(k).source, 'giu');
+      n += (said.match(re) || []).length;
+    }
+    return n;
+  });
+  const max = Math.max(0, ...counts);
+  state.phrases.forEach((p, i) => {
+    const li = el.list.querySelector(`[data-id="${p.id}"]`); if (!li) return;
+    const r = max < 3 ? 1 : counts[i] / max;
+    const w = r >= .6 ? 3 : r >= .3 ? 2 : 1;
+    li.classList.remove('w1', 'w2', 'w3'); li.classList.add('w' + w);
+  });
+}
+
+const phraseOf = (node) => { const li = node.closest('.phrase'); return li && state.phrases.find((x) => x.id === li.dataset.id); };
+
+el.list.addEventListener('click', (e) => {
+  const p = phraseOf(e.target); if (!p) return;
+  if (e.target.closest('.dot')) { p.ticked = !p.ticked; buzz(); sync(); save(); return; }
+  if (state.mode === 'write') return insertPhrase(p);
+  if (e.target.closest('.remove')) {
+    const li = e.target.closest('.phrase');
+    state.removed.push(p.key);
+    state.phrases = state.phrases.filter((x) => x !== p);
+    li.classList.add('leaving');                 // fades out, then the list closes up
+    setTimeout(() => { renderPhrases(); sync(); }, still.matches ? 0 : T_OUT);
+    save();
+  }
+});
+// Placing a phrase must not steal focus from the draft (on a phone that would drop the keyboard).
+el.list.addEventListener('mousedown', (e) => { if (state.mode === 'write') e.preventDefault(); });
+function insertPhrase(p) {
+  const d = el.draft;
+  if (document.activeElement !== d) { d.focus(); d.selectionStart = d.selectionEnd = d.value.length; }
+  const s = d.selectionStart, before = d.value.slice(0, s);
+  d.setRangeText((before && !/\s$/.test(before) ? ' ' : '') + p.text, s, d.selectionEnd, 'end');
+  d.dispatchEvent(new Event('input')); buzz();
+}
+el.list.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' || !e.target.matches('.label')) return;
+  e.preventDefault();
+  if (state.mode === 'write') insertPhrase(phraseOf(e.target)); else e.target.blur();
+});
+el.list.addEventListener('focusout', (e) => {
+  if (!e.target.matches('.label[contenteditable]')) return;
+  const p = phraseOf(e.target); if (!p) return;
+  const text = e.target.textContent.trim(), key = keyOf(text);
+  if (key !== p.key) state.removed.push(p.key);   // so the original wording isn't pulled back in
+  if (!key) { state.phrases = state.phrases.filter((x) => x !== p); renderPhrases(); }
+  else { p.text = text; p.key = key; }
+  sync(); save();
+});
+el.add.addEventListener('submit', (e) => {
+  e.preventDefault();
+  if (addPhrase(el.addInput.value, true)) { renderPhrases(true); sync(); save(); }
+  el.addInput.value = '';
+});
+
+/* ---------- matching the draft against phrases ---------- */
+const reFor = (key) => new RegExp(
+  '(?<![\\p{L}\\p{N}])' + key.split(' ').map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/'/g, "['’]")).join('[^\\p{L}\\p{N}]+') + '(?![\\p{L}\\p{N}])', 'iu');
+
+let usedBefore = new Set();
+function sync() {
+  const text = state.draft;
+  const hits = [];
+  for (const p of state.phrases) {
+    let best = null;
+    for (const k of [p.key, ...(p.cues || [])]) {
+      const m = reFor(k).exec(text);
+      if (m && (!best || m.index < best.index)) best = m;
+    }
+    if (best) hits.push({ id: p.id, color: hue(p), s: best.index, e: best.index + best[0].length });
+  }
+  hits.sort((a, b) => a.s - b.s);
+  let html = '', at = 0;
+  const matched = new Set();
+  for (const h of hits) {
+    if (h.s < at) continue;
+    html += esc(text.slice(at, h.s)) + `<mark data-id="${h.id}" style="--c:${h.color}">${esc(text.slice(h.s, h.e))}</mark>`;
+    at = h.e; matched.add(h.id);
+  }
+  el.mirror.innerHTML = html + esc(text.slice(at)) + ' ';
+
+  let used = 0;
+  for (const li of el.list.children) {
+    const p = state.phrases.find((x) => x.id === li.dataset.id);
+    if (!p) continue;
+    const on = matched.has(p.id) || p.ticked;
+    if (on) used++;
+    li.classList.toggle('used', on);
+    if (on && !usedBefore.has(p.id)) { li.classList.remove('pop'); void li.offsetWidth; li.classList.add('pop'); }
+    li.querySelector('.dot').setAttribute('aria-pressed', on);
+  }
+  usedBefore = new Set([...matched, ...state.phrases.filter((p) => p.ticked).map((p) => p.id)]);
+  const total = state.phrases.length, all = total > 0 && used === total;
+  el.count.textContent = total ? (all ? `All ${total} used` : `${used} of ${total} used`) : '';
+  el.tally.textContent = total ? `${used}/${total}` : '';
+  el.count.classList.toggle('all', all); el.tally.classList.toggle('all', all);
+  queueLines();
+}
+
+/* ---------- connector lines ----------
+   A line leaves its phrase, crosses the gutter, runs under the text line and hooks up to its words.
+   Phrases that land on the same text line each get their own lane, so no two runs sit on top of each other. */
+const paths = new Map();
+let linesQueued = false;
+function queueLines() { if (!linesQueued) { linesQueued = true; requestAnimationFrame(() => { linesQueued = false; drawLines(); }); } }
+function drawLines() {
+  if (travelling) return;                         // geometry is mid-flight during a mode switch
+  const live = new Set();
+  if (state.mode === 'write' && !phone.matches) {  // on a phone the colour match carries it
+    const rail = el.rail.getBoundingClientRect(), gutter = el.draft.getBoundingClientRect().left - 14;
+    const ends = [];
+    for (const mark of el.mirror.querySelectorAll('mark')) {
+      const li = el.list.querySelector(`[data-id="${mark.dataset.id}"]`), to = mark.getClientRects()[0];
+      if (!li || !to) continue;
+      const from = li.querySelector('.label').getBoundingClientRect(), cy = from.top + from.height / 2;
+      if (cy < rail.top - 4 || cy > rail.bottom + 4) continue;
+      ends.push({ id: mark.dataset.id, color: mark.style.getPropertyValue('--c'), sx: from.right + 8, cy, to });
+    }
+    const lanes = new Map();                       // text line -> how many runs it already carries
+    ends.sort((a, b) => a.to.left - b.to.left);
+    for (const e of ends) {
+      const row = Math.round(e.to.bottom), lane = lanes.get(row) || 0;
+      lanes.set(row, lane + 1);
+      const y = e.to.bottom + 2 + Math.min(lane, 3) * 3, gx = Math.min(e.to.left, gutter), k = (gx - e.sx) * 0.55;
+      const d = `M${e.sx},${e.cy} C${e.sx + k},${e.cy} ${gx - k},${y} ${gx},${y} L${e.to.left + 1},${y} L${e.to.left + 1},${e.to.bottom - 1}`;
+      let path = paths.get(e.id);
+      if (!path) {
+        path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('pathLength', '1');
+        el.lines.appendChild(path); paths.set(e.id, path);
+        requestAnimationFrame(() => requestAnimationFrame(() => path.classList.add('on')));
+      }
+      path.setAttribute('d', d); path.style.stroke = e.color;
+      live.add(e.id);
+    }
+  }
+  for (const [id, path] of paths) if (!live.has(id)) {
+    paths.delete(id); path.classList.add('off');   // fades, then goes
+    setTimeout(() => path.remove(), T_OUT + 20);
+  }
+}
+let lastW = innerWidth;
+addEventListener('scroll', queueLines, { passive: true });
+addEventListener('resize', () => {
+  if (innerWidth !== lastW) { lastW = innerWidth; grow(el.draft); grow(el.transcript); }   // a toolbar hiding isn't a resize
+  queueLines();
+});
+el.rail.addEventListener('scroll', queueLines, { passive: true });
+new ResizeObserver(queueLines).observe(el.stage);
+new ResizeObserver(queueLines).observe(el.rail);
+document.fonts?.ready.then(() => { grow(el.draft); queueLines(); });
+
+/* ---------- writing ---------- */
+el.draft.addEventListener('input', () => { state.draft = el.draft.value; grow(el.draft); sync(); save(); });
+
+let typeT;
+function showPeek() {
+  const tail = (state.transcript + (el.interim.textContent ? ' ' + el.interim.textContent : '')).trim();
+  el.peek.textContent = tail ? tail.slice(-260) : 'Press the mic and talk, or tap here to type.';
+  el.peek.classList.toggle('is-empty', !tail);
+}
+el.transcript.addEventListener('input', () => {
+  state.transcript = el.transcript.value; grow(el.transcript); showPeek(); refreshBlank(); weigh();
+  clearTimeout(typeT); typeT = setTimeout(() => pull(model === 'off' ? false : /[.!?\n]\s*$/.test(state.transcript), 1200), 450); save();
+});
+el.transcript.addEventListener('blur', () => { typing = false; refreshBlank(); pull(true); });
+el.transcript.addEventListener('paste', () => setTimeout(() => pull(true), 0));
+
+function say(text) {
+  const t = text.trim(); if (!t) return;
+  state.transcript = (state.transcript.trimEnd() ? state.transcript.trimEnd() + '\n' : '') + t;
+  el.transcript.value = state.transcript; grow(el.transcript); showPeek(); refreshBlank(); weigh();
+  pull(true);
+}
+
+// The sample "talks" one line at a time so you can watch phrases land.
+$('typeIt').addEventListener('click', () => {
+  typing = true; refreshBlank(true);          // straight away, so the field can take focus
+  if (phone.matches) openSheet(true);
+  el.transcript.focus();
+});
+el.sample.addEventListener('click', () => {
+  SAMPLE.split('\n').forEach((line, i) => setTimeout(() => say(line), i * 650));
+});
+
+/* ---------- voice ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, wake = null;
+async function keepAwake(on) {                      // the screen stays on while you talk
+  try { if (on) wake = await navigator.wakeLock?.request('screen'); else { await wake?.release(); wake = null; } } catch {}
+}
+function setListening(on) {
+  listening = on; refreshBlank();
+  el.mic.setAttribute('aria-pressed', on);
+  el.mic.setAttribute('aria-label', on ? 'Stop talking' : 'Start talking');
+  if (!on) { el.interim.textContent = ''; showPeek(); }
+  keepAwake(on); buzz(on ? 12 : 6);
+}
+if (!SR) {
+  el.mic.disabled = true;
+  status('mic', 'Voice needs Chrome or Safari.');
+} else {
+  el.mic.addEventListener('click', () => {
+    if (listening) { setListening(false); rec?.stop(); status('mic', ''); return; }
+    rec = new SR();
+    rec.continuous = true; rec.interimResults = true; rec.lang = navigator.language || 'en-US';
+    rec.onresult = (e) => {
+      let live = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        if (e.results[i].isFinal) say(e.results[i][0].transcript); else live += e.results[i][0].transcript;
+      }
+      el.interim.textContent = live; showPeek();
+    };
+    rec.onerror = (e) => {
+      if (e.error === 'no-speech' || e.error === 'aborted') return;
+      setListening(false);
+      status('mic', e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'Mic blocked. Allow it for this page.'
+        : e.error === 'network' ? 'Voice can’t connect here. Type instead.'
+        : e.error === 'audio-capture' ? 'No microphone found.' : 'Voice stopped. Tap the mic to retry.');
+    };
+    rec.onend = () => { if (listening) { try { rec.start(); } catch {} } };  // browsers end sessions on pauses; keep going
+    try { rec.start(); setListening(true); status('mic', 'Listening. Tap the mic to stop.'); } catch { status('mic', 'Voice couldn’t start. Type instead.'); }
+  });
+}
+
+/* ---------- phone: the sheet holding what you said ----------
+   It follows the finger, and on release goes where the finger was heading. */
+function openSheet(on) {
+  el.sheet.classList.toggle('open', on);
+  el.body.inert = phone.matches && !on;            // closed: its text can't take focus
+  if (!on && document.activeElement === el.transcript) el.transcript.blur();
+}
+let drag = null;
+for (const zone of [el.grab, el.peek]) {
+  zone.addEventListener('pointerdown', (e) => {
+    if (!phone.matches || drag) return;            // one finger at a time
+    const m = new DOMMatrixReadOnly(getComputedStyle(el.sheet).transform);
+    drag = { id: e.pointerId, y0: e.clientY, from: m.m42, max: el.sheet.offsetHeight - parseFloat(getComputedStyle(el.sheet).getPropertyValue('--peek')), moved: false, samples: [] };
+    zone.setPointerCapture(e.pointerId);
+  });
+  zone.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dy = e.clientY - drag.y0;
+    if (!drag.moved && Math.abs(dy) < 8) return;   // slop, so a tap stays a tap
+    if (!drag.moved) { drag.moved = true; drag.y0 = e.clientY; el.sheet.classList.add('dragging'); return; }
+    let y = drag.from + dy;
+    if (y < 0) y = -Math.sqrt(-y) * 2;             // past fully open it resists
+    el.sheet.style.transform = `translateY(${Math.min(y, drag.max)}px)`;
+    drag.samples.push({ t: e.timeStamp, y: e.clientY });
+    while (drag.samples.length > 2 && e.timeStamp - drag.samples[0].t > 100) drag.samples.shift();
+  });
+  const end = (e, cancelled) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag; drag = null;
+    const was = el.sheet.classList.contains('open');
+    let open = !was;                               // a tap toggles
+    if (d.moved) {
+      const a = d.samples[0], b = d.samples[d.samples.length - 1];
+      const v = a && b && b.t > a.t ? (b.y - a.y) / (b.t - a.t) : 0;             // px/ms over the last 100ms
+      const rest = new DOMMatrixReadOnly(getComputedStyle(el.sheet).transform).m42 + v * 99;
+      open = cancelled ? was : rest < d.max / 2;
+    } else if (cancelled) open = was;
+    el.sheet.classList.remove('dragging'); el.sheet.style.transform = '';
+    openSheet(open);
+  };
+  zone.addEventListener('pointerup', (e) => end(e, false));
+  zone.addEventListener('pointercancel', (e) => end(e, true));
+}
+el.stage.addEventListener('click', (e) => { if (phone.matches && !e.target.closest('#sheet, .empty')) openSheet(false); });
+phone.addEventListener('change', () => openSheet(false));
+
+// Track the on-screen keyboard: the visible area shrinking from its tallest seen size at this width.
+const vv = window.visualViewport;
+if (vv) {
+  let tallest = vv.height, width = vv.width;
+  const onVV = () => {
+    if (vv.width !== width) { width = vv.width; tallest = vv.height; }
+    tallest = Math.max(tallest, vv.height);
+    const up = phone.matches && tallest - vv.height > 120;
+    document.documentElement.style.setProperty('--kb', (up ? Math.max(0, innerHeight - vv.height - vv.offsetTop) : 0) + 'px');
+    document.body.classList.toggle('kb', up);
+  };
+  vv.addEventListener('resize', onVV); vv.addEventListener('scroll', onVV);
+}
+
+/* ---------- modes ---------- */
+function setMode(mode) {
+  if (mode === 'write' && listening) el.mic.click();
+  state.mode = mode; document.body.dataset.mode = mode; openSheet(false);
+  document.querySelectorAll('[data-go]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.go === mode));
+  renderPhrases(); refreshBlank();
+  if (mode === 'write') { pull(true); grow(el.draft); } else grow(el.transcript);
+  sync(); save();
+}
+// Switching modes, each phrase travels to its new place; lines draw once everything has landed.
+function go(mode) {
+  if (mode === state.mode) return;
+  if (!document.startViewTransition) return setMode(mode);
+  travelling = true;
+  const done = () => { travelling = false; queueLines(); };
+  quiet(document.startViewTransition(() => setMode(mode))).finished.then(done, done);
+}
+document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => go(b.dataset.go)));
+
+/* ---------- housekeeping ---------- */
+el.copy.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(state.draft); el.copy.textContent = 'Copied'; } catch { el.copy.textContent = 'Copy failed'; }
+  setTimeout(() => (el.copy.textContent = 'Copy draft'), 1400);
+});
+let armed;
+el.reset.addEventListener('click', () => {
+  if (!el.reset.classList.contains('armed')) {
+    el.reset.classList.add('armed'); el.reset.textContent = 'Clear everything?';
+    armed = setTimeout(() => { el.reset.classList.remove('armed'); el.reset.textContent = 'New note'; }, 3000);
+    return;
+  }
+  clearTimeout(armed); el.reset.classList.remove('armed'); el.reset.textContent = 'New note';
+  if (listening) el.mic.click();
+  state = { transcript: '', draft: '', phrases: [], removed: [], mode: 'spill', seq: 0 };
+  rendered.clear(); usedBefore = new Set(); asked = ''; typing = false; msg.mic = ''; status('picker', '');
+  el.transcript.value = ''; el.draft.value = '';
+  setMode('spill'); showPeek();
+});
+
+el.transcript.value = state.transcript; el.draft.value = state.draft;
+state.phrases.forEach((p) => rendered.add(p.id));
+setMode(state.mode); showPeek();
