@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800;900&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<script>/* Poster is the look: Bierut, refined. Earlier looks stay reachable with ?look=bierut|colour|mono|geist. */try{document.documentElement.dataset.look=new URLSearchParams(location.search).get('look')||'poster'}catch(e){document.documentElement.dataset.look='poster'}</script>
+<script>/* Poster is the look: Bierut, refined. Earlier looks stay reachable with ?look=bierut|colour|mono|geist. */try{document.documentElement.dataset.look=new URLSearchParams(location.search).get('look')||'poster'}catch(e){document.documentElement.dataset.look='poster'}try{var a=localStorage.getItem('spill.accent');if(a&&/^#[0-9a-f]{6}$/i.test(a))document.documentElement.style.setProperty('--accent',a)}catch(e){}</script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-mode="spill">
@@ -28,6 +28,10 @@
     <span id="count" class="count" aria-live="polite"></span>
     <button id="copy" class="quiet write-only">Copy draft</button>
     <button id="reset" class="quiet">New note</button>
+    <div class="accent-pick">
+      <button id="accentBtn" class="accent-btn" aria-label="Accent colour" aria-haspopup="true" aria-expanded="false"><span></span></button>
+      <div id="swatches" class="swatches" role="group" aria-label="Accent colour" hidden></div>
+    </div>
   </div>
 </header>
 

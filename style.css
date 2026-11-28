@@ -205,6 +205,23 @@ body[data-mode="write"] .dock { display: none; }
 @keyframes ring { from { opacity: .5; } to { transform: scale(1.9); opacity: 0; } }
 .mic[disabled] { background: var(--faint); box-shadow: none; cursor: not-allowed; }
 
+/* ---------- accent picker: one colour for everything that means "used" ---------- */
+.accent-pick { position: relative; }
+.accent-btn { position: relative; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; }
+.accent-btn span { width: 14px; height: 14px; border-radius: 50%; background: var(--accent, var(--ink)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 20%, transparent); transition: transform var(--t-fast) var(--ease); }
+.accent-btn:active span { transform: scale(.85); }
+.swatches {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 8; display: flex; gap: 6px; padding: 8px;
+  background: var(--paper); border: 1px solid var(--ink); transform-origin: top right;
+  animation: pop-in var(--t) var(--ease);
+}
+.swatches[hidden] { display: none; }
+@keyframes pop-in { from { opacity: 0; transform: scale(.96) translateY(-4px); } }
+.swatch { position: relative; width: 28px; height: 28px; border-radius: 50%; background: var(--s); transition: transform var(--t-fast) var(--ease); }
+.swatch::before { content: ""; position: absolute; inset: -4px; }
+.swatch[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--s); }
+.swatch:active { transform: scale(.9); }
+
 /* Hover is a mouse thing; on touch it would stick after a tap. */
 @media (hover: hover) and (pointer: fine) {
   .quiet:hover { background: var(--wash); color: var(--ink); }
@@ -347,7 +364,7 @@ body[data-mode="write"] .dock { display: none; }
 /* --- Bierut: a poster. One bold grotesque, black on white, black rules, and red for one thing only:
        what's been used. The order is real, so phrases are numbered; using one strikes it through. --- */
 :root:is([data-look="bierut"], [data-look="poster"]) {
-  --ink: #000; --soft: #4a4a4a; --faint: #9c9c9c; --hair: #000; --wash: #f0f0f0; --accent: #e4002b;
+  --ink: #000; --soft: #4a4a4a; --faint: #9c9c9c; --hair: #000; --wash: #f0f0f0; --accent: #1f3fff;   /* cobalt by default; the picker overrides it */
   --p0: #000; --p1: #000; --p2: #000; --p3: #000; --p4: #000; --p5: #000;
   --ui: "Helvetica Neue", Helvetica, Arial, sans-serif; --prose: "Helvetica Neue", Helvetica, Arial, sans-serif;
   /* Poster type that still fits: phrases scale with their column so most stay on one line. */

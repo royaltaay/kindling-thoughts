@@ -524,6 +524,25 @@ function go(mode) {
 }
 document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => go(b.dataset.go)));
 
+/* ---------- accent picker ----------
+   One colour marks everything that's been used: strikes, underlines, lines, counts and the mic.
+   Every option is dark enough to carry the mic's white icon. */
+const ACCENTS = [['Cobalt', '#1f3fff'], ['Signal red', '#e4002b'], ['Orange', '#d9480f'], ['Forest', '#0b7a4f'], ['Violet', '#6a2ff0'], ['Ink', '#1c1915']];
+const accentBtn = $('accentBtn'), swatches = $('swatches');
+const currentAccent = () => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim().toLowerCase();
+swatches.innerHTML = ACCENTS.map(([name, hex]) => `<button class="swatch" data-hex="${hex}" style="--s:${hex}" aria-label="${name}"></button>`).join('');
+function markAccent() { const now = currentAccent(); for (const b of swatches.children) b.setAttribute('aria-pressed', b.dataset.hex === now); }
+function pickerOpen(on) { swatches.hidden = !on; accentBtn.setAttribute('aria-expanded', on); if (on) { markAccent(); swatches.querySelector('[aria-pressed="true"]')?.focus(); } }
+accentBtn.addEventListener('click', () => pickerOpen(swatches.hidden));
+swatches.addEventListener('click', (e) => {
+  const b = e.target.closest('.swatch'); if (!b) return;
+  document.documentElement.style.setProperty('--accent', b.dataset.hex);
+  try { localStorage.setItem('spill.accent', b.dataset.hex); } catch {}
+  markAccent(); buzz(); pickerOpen(false); accentBtn.focus();
+});
+document.addEventListener('click', (e) => { if (!swatches.hidden && !e.target.closest('.accent-pick')) pickerOpen(false); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !swatches.hidden) { pickerOpen(false); accentBtn.focus(); } });
+
 /* ---------- housekeeping ---------- */
 el.copy.addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(state.draft); el.copy.textContent = 'Copied'; } catch { el.copy.textContent = 'Copy failed'; }
