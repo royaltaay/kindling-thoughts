@@ -2,6 +2,15 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "swiss-grid",
+      "date": "2026-11-28",
+      "area": "layout",
+      "title": "A Swiss grid under everything",
+      "decision": "12 columns with 24px gutters and 32px margins on a desk; 4 columns, 16px gutters and 20px margins on a phone; an 8px unit for vertical space. Every left edge is a column edge: the wordmark, theme names, idea words (their numbers hang into the margin), menu groups and the bar icons. Talk puts ideas on 1–6 and what you said on 8–12; Write puts ideas on 1–3, lines in column 4, and the draft from column 5 at a 66-character measure. Option+G shows the grid.",
+      "why": "Edges that were each a few pixels off read as unintentional. A single grid makes alignment a rule rather than a judgement.",
+      "status": "current"
+    },
+    {
       "id": "bottom-bar-tools",
       "date": "2026-11-28",
       "area": "interaction",

@@ -749,6 +749,10 @@ function setClean(on) {
 marksBtn.addEventListener('click', () => setClean(!document.body.classList.contains('clean')));
 setClean(pref('spill.clean', '') === '1');
 
+/* ---------- the grid overlay: Option+G, or ?grid ---------- */
+if (new URLSearchParams(location.search).has('grid')) document.body.classList.add('show-grid');
+addEventListener('keydown', (e) => { if (e.altKey && e.code === 'KeyG') { e.preventDefault(); document.body.classList.toggle('show-grid'); } });
+
 /* ---------- housekeeping ---------- */
 el.copy.addEventListener('click', async () => {
   try {
@@ -812,4 +816,5 @@ renderNotes();
 
 el.transcript.value = state.transcript;
 state.phrases.forEach((p) => { rendered.add(p.id); painted.add(p.id); });   // nothing sweeps in on reload
+state.themes.forEach((t) => rendered.add(t.id));
 setMode(state.mode); showPeek();

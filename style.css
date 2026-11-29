@@ -826,6 +826,14 @@ body.clean .theme .theme-count, body.clean .count, body.clean .tally { visibilit
 }
 
 .bar { z-index: 22; }
+/* Nothing runs hard into the bottom bar: on a desk, page text fades out over the last 32px above it,
+   and the idea column ends a line clear of it with the same fade. */
+@media (min-width: 761px) {
+  .dock::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 32px; pointer-events: none;
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--paper) 0%, transparent), var(--paper)); }
+  .rail { max-height: calc(100vh - var(--bar) - 20px - var(--dock-h, 72px) - 24px);
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent); }
+}
 /* Narrow: five things share the bar evenly rather than centring the middle three. */
 @media (max-width: 480px) {
   .dock, body[data-mode="write"] .dock { display: flex !important; justify-content: space-between; align-items: stretch; padding: 0 12px var(--sb, 0px) !important; }
@@ -845,3 +853,61 @@ body.clean .theme .theme-count, body.clean .count, body.clean .tally { visibilit
 .scrim { inset: 0 !important; }
 @media (max-width: 760px) { .settings { bottom: var(--dock); } }
 @media (prefers-reduced-motion: reduce) { .band, .band.open { transform: none !important; } }
+
+/* ================= the grid =================
+   One Swiss grid under everything. Every left edge is a column edge.
+   Desk: 12 columns, 24px gutters, 32px margins. Phone: 4 columns, 16px gutters, 20px margins.
+   Vertical spacing is in 8px units. Numbers hang into the margin so words align to the column edge.
+   Option+G (or ?grid) shows the grid over the page. */
+:root { --cols: 12; --col-gap: 24px; --u: 8px; }
+@media (max-width: 760px) { :root { --cols: 4; --col-gap: 16px; } }
+
+@media (min-width: 761px) {
+  .stage, body[data-mode="write"] .stage, body.blank .stage {
+    grid-template-columns: repeat(12, minmax(0, 1fr)) !important; column-gap: var(--col-gap); row-gap: 0;
+    max-width: none; padding-top: calc(var(--u) * 3);
+  }
+  /* Talk: ideas on columns 1–6, what you said on 8–12. */
+  .rail { grid-column: 1 / 7; }
+  .pane-spill { grid-column: 8 / 13; }
+  [data-look="poster"] .pane-spill { max-width: 36em; }
+  /* Write: ideas on 1–3, the gutter column 4 carries the lines, the draft starts on 5. */
+  body[data-mode="write"] .rail { grid-column: 1 / 4; }
+  .pane-write { grid-column: 5 / 13; }
+  /* A blank note: the poster spans the grid. */
+  body.blank .rail { grid-column: 1 / -1; }
+  [data-look="poster"] .phrases.grouped .theme { margin-top: calc(var(--u) * 5); }
+  [data-look="poster"] body[data-mode="write"] .phrases.grouped .theme { margin-top: calc(var(--u) * 3); }
+}
+/* Theme names start on the column edge, like the idea words under them. */
+@media (min-width: 761px) {
+  [data-look="poster"] .rail { padding-left: 0; }
+  [data-look="poster"] .phrases.grouped .theme { padding-left: 28px; }
+}
+
+/* Bands sit on the same columns: settings in thirds (1–4, 5–8, 9–12); notes on 1–8 with the side on 9–12. */
+.band { padding: calc(var(--u) * 4) var(--gutter) calc(var(--u) * 3); }
+.band-grid { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)) !important; column-gap: var(--col-gap); row-gap: calc(var(--u) * 3); max-width: none; }
+.band-grid > * { grid-column: span var(--cols); }
+.band-foot { max-width: none; margin-top: calc(var(--u) * 3); padding-top: calc(var(--u) * 2); }
+@media (min-width: 761px) {
+  .settings .band-grid > :nth-child(1) { grid-column: 1 / 5; }
+  .settings .band-grid > :nth-child(2) { grid-column: 5 / 9; }
+  .settings .band-grid > :nth-child(3) { grid-column: 9 / 13; }
+  .notes-grid > .note-list { grid-column: 1 / 8; }
+  .notes-grid > .note-side { grid-column: 9 / 13; }
+  /* Note numbers hang into the margin, like idea numbers. */
+  .note-item { grid-template-columns: 28px minmax(0, 1fr) auto; column-gap: 0; margin-left: -28px; }
+}
+
+/* Bars: icon buttons carry 10px of padding; pull them out so the icons sit on the margin. */
+.dock-left { margin-left: -10px; }
+.dock-right { margin-right: -10px; }
+
+/* The grid, shown. */
+body.show-grid::after {
+  content: ""; position: fixed; z-index: 60; inset: 0 var(--gutter); pointer-events: none;
+  background:
+    repeating-linear-gradient(to bottom, color-mix(in srgb, var(--accent, #1f3fff) 8%, transparent) 0 1px, transparent 1px var(--u)),
+    repeating-linear-gradient(to right, color-mix(in srgb, var(--accent, #1f3fff) 6%, transparent) 0 calc((100% - (var(--cols) - 1) * var(--col-gap)) / var(--cols)), transparent calc((100% - (var(--cols) - 1) * var(--col-gap)) / var(--cols)) calc((100% - (var(--cols) - 1) * var(--col-gap)) / var(--cols) + var(--col-gap)));
+}
