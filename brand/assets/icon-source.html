@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@900&display=block" rel="stylesheet">
+<style>html,body{margin:0;background:#fcfbf8;overflow:hidden}canvas{display:block}</style></head>
+<body><canvas id="c"></canvas><script>
+const q=new URLSearchParams(location.search), size=+q.get('s'), pad=+q.get('p');
+document.fonts.load('900 300px "Schibsted Grotesk"').then(()=>{
+  const c=document.getElementById('c'); c.width=c.height=size; const x=c.getContext('2d');
+  x.fillStyle='#fcfbf8'; x.fillRect(0,0,size,size);
+  const inner=size*(1-2*pad); x.fillStyle='#1c1915'; x.font=`900 ${inner*0.92}px "Schibsted Grotesk"`;
+  const k=x.measureText('k'), r=inner*0.085, gap=inner*0.03, w=k.width+gap+r*2, left=(size-w)/2, base=(size+k.actualBoundingBoxAscent)/2;
+  x.fillText('k',left,base); x.fillStyle='#1f3fff'; x.beginPath(); x.arc(left+k.width+gap+r, base-r, r, 0, Math.PI*2); x.fill();
+});
+</script></body></html>

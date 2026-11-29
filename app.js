@@ -1,4 +1,5 @@
 import { extract, keyOf } from './extract.js';
+import { ACCENTS } from './tokens.js';
 
 // Phrase colours live in style.css as --p0..--p5, so each look can restate them.
 const hue = (p) => `var(--p${parseInt(p.id.slice(1), 10) % 6})`;
@@ -646,7 +647,6 @@ document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click'
    One colour marks everything that's been used: strikes, underlines, lines, counts and the mic.
    Appearance is Light, Dark or Device (follows the system). In dark, the accent is lifted toward white
    so it reads on the dark paper, and Ink becomes the paper-white. */
-const ACCENTS = [['Cobalt', '#1f3fff'], ['Signal red', '#e4002b'], ['Orange', '#d9480f'], ['Forest', '#0b7a4f'], ['Violet', '#6a2ff0'], ['Ink', '#1c1915']];
 const accentBtn = $('accentBtn'), swatches = $('swatches'), swatchRow = $('swatchRow'), schemeRow = $('schemeRow');
 const darkQuery = matchMedia('(prefers-color-scheme: dark)');
 const pref = (k, d) => { try { return localStorage.getItem(k) || d; } catch { return d; } };

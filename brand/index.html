@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en" data-look="poster">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Kindling Thoughts · Brand</title>
+<link rel="icon" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800;900&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="brand.css">
+</head>
+<body class="brand">
+<header class="bar">
+  <a class="wordmark" href="../">kindling<span class="wm-rest"> thoughts</span></a>
+  <nav class="brand-nav" aria-label="Sections">
+    <a href="#principles">Principles</a><a href="#type">Type</a><a href="#colour">Colour</a><a href="#motion">Space &amp; motion</a><a href="#components">Components</a><a href="#assets">Assets</a><a href="#decisions">Decisions</a>
+  </nav>
+  <div class="actions"><button id="scheme" class="quiet">Dark</button><a class="quiet" href="../">Open the app</a></div>
+</header>
+
+<main class="brand-main">
+  <section class="intro">
+    <h1>Brand, as decided.</h1>
+    <p>Every visual, naming and interaction decision for Kindling Thoughts: what was chosen, why, and what it replaced. Type sizes, colours and motion below are read live from the app's own stylesheet, so this page can't drift from the product.</p>
+    <p class="meta" id="meta"></p>
+  </section>
+
+  <section id="principles" class="block">
+    <h2>Principles</h2>
+    <ol class="principles">
+      <li><b>Your words stay yours.</b> The app picks and names ideas; it never writes your sentences. Your own words are set in a serif, everything the app adds in the grotesque.</li>
+      <li><b>One poster, one accent.</b> Warm ink on near-white paper (inverted in dark). A single accent colour means one thing only: used.</li>
+      <li><b>Size is meaning.</b> Themes are the biggest type on the page; the ideas you kept returning to are set larger than passing ones.</li>
+      <li><b>One signal per state.</b> Every state gets exactly one mark. Annotations are scaffolding and can all be hidden at once.</li>
+      <li><b>Space before lines.</b> Groups are separated by space; hairlines divide items; nothing is decorative.</li>
+      <li><b>Motion shows where things went.</b> Three speeds, two curves. The spring is kept for the moments an idea becomes yours. Anything leaving takes 0.7 of its way in.</li>
+    </ol>
+  </section>
+
+  <section id="type" class="block">
+    <h2>Type</h2>
+    <div class="specimens">
+      <div class="spec">
+        <p class="spec-name">Schibsted Grotesk · the app, themes and ideas</p>
+        <p class="spec-display">Think out loud.</p>
+        <p class="spec-row"><span style="font-weight:900">Theme 900</span><span style="font-weight:800">Idea 800</span><span style="font-weight:700">Idea 700</span><span style="font-weight:500">Control 500</span></p>
+      </div>
+      <div class="spec">
+        <p class="spec-name">Source Serif 4 · your words</p>
+        <p class="spec-prose">At Spill, the first impression is critical. The first six screens have to teach the product. Those steps should be simple and clear, without too many settings.</p>
+      </div>
+    </div>
+    <table class="tokens" id="typeScale"></table>
+  </section>
+
+  <section id="colour" class="block">
+    <h2>Colour</h2>
+    <div class="swatch-grid" id="inkSwatches"></div>
+    <h3>Accent</h3>
+    <p class="note">One accent at a time, chosen by the reader. In dark it's lifted 32% toward white; Ink becomes the paper-white.</p>
+    <div class="swatch-grid" id="accentSwatches"></div>
+  </section>
+
+  <section id="motion" class="block">
+    <h2>Space &amp; motion</h2>
+    <table class="tokens" id="spaceTokens"></table>
+    <div class="motion-demos" id="motionDemos"></div>
+  </section>
+
+  <section id="components" class="block">
+    <h2>Components</h2>
+    <div class="comp-grid">
+      <figure class="comp">
+        <div class="rail comp-rail"><ol class="phrases grouped">
+          <li class="theme"><span class="theme-name">time to value</span><span class="theme-count">1/2</span></li>
+          <li class="phrase used w3" style="--c:var(--ink)"><button class="dot" tabindex="-1" aria-hidden="true"></button><span class="label">onboarding is too long</span></li>
+          <li class="phrase w2" style="--c:var(--ink)"><button class="dot" tabindex="-1" aria-hidden="true"></button><span class="label">first win under a minute</span></li>
+        </ol></div>
+        <figcaption>A theme and its ideas, in Talk. The first idea is used.</figcaption>
+      </figure>
+      <figure class="comp">
+        <div id="draft" class="comp-draft"><div class="draft-editor"><p>The first <mark data-id="x">six screens</mark> have to teach the product.</p></div></div>
+        <figcaption>A covered idea in the draft: one thin accent underline.</figcaption>
+      </figure>
+      <figure class="comp comp-row">
+        <button class="mic" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><rect x="9" y="3" width="6" height="12" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        <div class="fmt comp-fmt"><button tabindex="-1"><b>B</b></button><button tabindex="-1" aria-pressed="true"><i>I</i></button><button tabindex="-1">H</button><button tabindex="-1">List</button><button tabindex="-1">Quote</button></div>
+        <figcaption>The mic, the one physical object, and the formatting bar.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="assets" class="block">
+    <h2>Assets</h2>
+    <div class="assets">
+      <a class="asset" href="../icon-512.png" download><img src="../icon-512.png" alt="App icon" width="96" height="96"><span>App icon, 512px</span></a>
+      <a class="asset" href="../icon-maskable.png" download><img src="../icon-maskable.png" alt="Maskable app icon" width="96" height="96"><span>Maskable icon, 512px</span></a>
+      <a class="asset" href="../icon-180.png" download><img src="../icon-180.png" alt="Apple touch icon" width="96" height="96"><span>Touch icon, 180px</span></a>
+      <a class="asset" href="assets/icon-v1-colour-bars.png" download><img src="assets/icon-v1-colour-bars.png" alt="Retired colour-bar icon" width="96" height="96"><span>Retired: colour bars</span></a>
+      <div class="asset asset-wordmark"><span class="wm-big">kindling thoughts</span><span>Wordmark: Schibsted Grotesk 900, −0.05em</span></div>
+    </div>
+    <h3>Retired looks, still viewable</h3>
+    <p class="links"><a href="../?look=bierut">Bierut</a><a href="../?look=colour">Colour</a><a href="../?look=mono">Mono</a><a href="../?look=geist">Geist</a></p>
+  </section>
+
+  <section id="decisions" class="block">
+    <h2>Decisions</h2>
+    <div class="filters" id="filters"></div>
+    <ol class="log" id="log"></ol>
+  </section>
+</main>
+<script type="module" src="brand.js"></script>
+</body>
+</html>
