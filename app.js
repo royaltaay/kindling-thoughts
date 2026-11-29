@@ -692,26 +692,31 @@ function applyLook() {
   for (const b of schemeRow.children) b.setAttribute('aria-pressed', b.dataset.scheme === pref('spill.scheme', 'system'));
   queueLines();
 }
-swatchRow.innerHTML = ACCENTS.map(([name, light, dark]) => `<button class="swatch" data-hex="${light}" data-light="${light}" data-dark="${dark}" aria-label="${name}"></button>`).join('');
-let lastFocus = null;
-function settingsOpen(on) {
-  if (on === !settings.hidden) return;
-  settingsBtn.setAttribute('aria-expanded', on);
+swatchRow.innerHTML = ACCENTS.map(([name, light, dark]) => `<button class="swatch" data-hex="${light}" data-light="${light}" data-dark="${dark}">${name === 'Signal red' ? 'Red' : name}</button>`).join('');
+/* Menus are bands: they unfold flat from under the header, full width, and the page behind fades back.
+   One open at a time; Escape, the scrim or the same button closes. */
+let openBand = null, lastFocus = null;
+function band(el, btn, on) {
+  if (on && openBand && openBand.el !== el) band(openBand.el, openBand.btn, false);
+  const shown = !el.hidden && !el.classList.contains('closing');
+  if (on === shown) return;
+  btn.setAttribute('aria-expanded', on);
+  clearTimeout(el._t);
   if (on) {
-    lastFocus = document.activeElement; menuOpen?.(false);
-    settings.hidden = false; scrim.hidden = false; applyLook();
-    requestAnimationFrame(() => { settings.classList.add('open'); scrim.classList.add('open'); });
-    settings.querySelector('[aria-pressed="true"]')?.focus();
+    lastFocus = document.activeElement; openBand = { el, btn };
+    el.hidden = false; scrim.hidden = false; el.classList.remove('closing');
+    requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.add('open'); scrim.classList.add('open'); }));
   } else {
-    settings.classList.remove('open'); scrim.classList.remove('open');
-    setTimeout(() => { if (!settings.classList.contains('open')) { settings.hidden = true; scrim.hidden = true; } }, still.matches ? 0 : T_OUT);
-    lastFocus?.focus?.();
+    if (openBand?.el === el) openBand = null;
+    el.classList.remove('open'); el.classList.add('closing'); scrim.classList.remove('open');
+    el._t = setTimeout(() => { el.hidden = true; el.classList.remove('closing'); if (!openBand) scrim.hidden = true; }, still.matches ? 0 : T_OUT);
   }
 }
-settingsBtn.addEventListener('click', () => settingsOpen(settings.hidden));
-$('settingsClose').addEventListener('click', () => settingsOpen(false));
-scrim.addEventListener('click', () => settingsOpen(false));
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !settings.hidden) settingsOpen(false); });
+const settingsOpen = (on) => { band(settings, settingsBtn, on); if (on) applyLook(); };
+settingsBtn.addEventListener('click', () => settingsOpen(settings.hidden || settings.classList.contains('closing')));
+$('settingsClose').addEventListener('click', () => { settingsOpen(false); settingsBtn.focus(); });
+scrim.addEventListener('click', () => { if (openBand) band(openBand.el, openBand.btn, false); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && openBand) { const b = openBand.btn; band(openBand.el, b, false); b.focus(); } });
 swatchRow.addEventListener('click', (e) => {
   const b = e.target.closest('.swatch'); if (!b) return;
   keep('spill.accent.' + (isDark() ? 'dark' : 'light'), b.dataset.hex); applyLook(); buzz();
@@ -762,16 +767,21 @@ function renderNotes() {
   const full = book.notes.length >= MAX_NOTES;
   $('noteTitle').textContent = titleOf(state);
   notesBtn.title = `${book.notes.length} of ${MAX_NOTES} notes`;
-  notesPanel.innerHTML = `<ol class="note-list">${[...book.notes].sort((a, b) => b.updated - a.updated).map((n) => `
+  const notes = [...book.notes].sort((a, b) => b.updated - a.updated);
+  notesPanel.innerHTML = `<div class="band-grid notes-grid">
+    <ol class="note-list">${notes.map((n, i) => `
       <li class="note-item ${n.id === state.id ? 'current' : ''}">
-        <button class="note-open" data-open="${n.id}"><span class="note-title">${esc(titleOf(n))}</span><span class="note-when">${when(n.updated)}</span></button>
-        <button class="note-del ${armedId === n.id ? 'armed' : ''}" data-del="${n.id}" aria-label="Delete note">${armedId === n.id ? 'Delete?' : '×'}</button>
+        <span class="note-num">${String(i + 1).padStart(2, '0')}</span>
+        <button class="note-open" data-open="${n.id}"><span class="note-title">${esc(titleOf(n))}</span><span class="note-when">${n.id === state.id ? 'Open now' : when(n.updated)}</span></button>
+        <button class="note-del ${armedId === n.id ? 'armed' : ''}" data-del="${n.id}">${armedId === n.id ? 'Delete?' : 'Delete'}</button>
       </li>`).join('')}</ol>
-    <button class="note-new" ${full ? 'disabled' : ''}>New note</button>
-    <p class="note-count">${book.notes.length} of ${MAX_NOTES} notes</p>
-    <p class="note-limit">${full ? 'Three notes for now. Delete one to start another.' : 'Kept in this browser.'}</p>`;
+    <div class="note-side">
+      <button class="note-new" ${full ? 'disabled' : ''}>New note</button>
+      <p class="set-help">${full ? 'Three notes for now. Delete one to start another.' : `${book.notes.length} of ${MAX_NOTES} notes, kept in this browser.`}</p>
+    </div>
+  </div>`;
 }
-function menuOpen(on) { notesPanel.hidden = !on; notesBtn.setAttribute('aria-expanded', on); if (on) { armedId = null; renderNotes(); } }
+function menuOpen(on) { if (on) { armedId = null; renderNotes(); } band(notesPanel, notesBtn, on); }
 function openNote(n) {
   if (listening) el.mic.click();
   stopSample(); state = n; book.current = n.id;
@@ -781,7 +791,7 @@ function openNote(n) {
   if (ed) ed.editor.commands.setContent(state.draftHTML || (state.draft ? paras(state.draft) : ''), { emitUpdate: false });
   setMode(state.mode); showPeek(); grow(el.transcript); renderNotes(); save();
 }
-notesBtn.addEventListener('click', () => menuOpen(notesPanel.hidden));
+notesBtn.addEventListener('click', () => menuOpen(notesPanel.hidden || notesPanel.classList.contains('closing')));
 notesPanel.addEventListener('click', (e) => {
   const open = e.target.closest('[data-open]'), del = e.target.closest('[data-del]');
   if (e.target.closest('.note-new')) {
@@ -798,8 +808,6 @@ notesPanel.addEventListener('click', (e) => {
     if (state.id === id) openNote(book.notes[0]); else { renderNotes(); save(); }
   }
 });
-document.addEventListener('click', (e) => { if (!notesPanel.hidden && !e.target.closest('.notes-pick')) menuOpen(false); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !notesPanel.hidden) { menuOpen(false); notesBtn.focus(); } });
 renderNotes();
 
 el.transcript.value = state.transcript;

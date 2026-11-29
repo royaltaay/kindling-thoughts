@@ -2,6 +2,17 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "flat-bands",
+      "date": "2026-11-28",
+      "area": "interaction",
+      "title": "Menus are flat bands set in the site’s type",
+      "decision": "Notes and Settings unfold from under the header as a full-width band of paper, closed by a hairline; the page behind fades back. Notes are numbered like ideas, titles in the poster type, with New note as a word. Settings choices are words: Light / Dark / Device with the same dash as Talk / Write; accents are their names set in their own colour; the access code is a line to write on. One band at a time; it unfolds top-down and folds up 0.7 as fast.",
+      "why": "Floating cards with shadows and rounded corners were the only objects in the app that didn’t look printed. Bands keep menus on the page and in the typography.",
+      "alternatives": "Soft floating cards (the previous version); a settings sidebar.",
+      "status": "current",
+      "supersedes": "soft-menus"
+    },
+    {
       "id": "soft-menus",
       "date": "2026-11-28",
       "area": "interaction",
@@ -9,7 +20,8 @@
       "decision": "The notes switcher and Settings share one surface: a rounded (12px) paper card with a soft shadow and no hard rule, the only place in the app with depth. Settings drops down from its button on a desk and rises as a sheet on a phone. Inside, the appearance switch is a filled segmented control and the access code a filled field. On a desk the dock is now the same full-width bottom bar as the phone, so it never sits over your writing; connector lines only draw to words you can see.",
       "why": "A sidebar and hard-ruled boxes read as a different product from the writing surface, and a floating pill covered the draft.",
       "alternatives": "A side panel for Settings; a floating pill dock on desktop.",
-      "status": "current"
+      "status": "superseded",
+      "supersededBy": "flat-bands"
     },
     {
       "id": "one-control-system",

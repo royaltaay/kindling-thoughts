@@ -24,7 +24,6 @@
     <span class="crumb" aria-hidden="true">/</span>
     <div class="notes-pick">
       <button id="notesBtn" class="note-switch" aria-haspopup="true" aria-expanded="false"><span id="noteTitle">Note</span><svg class="chev" viewBox="0 0 10 6" width="10" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <div id="notesPanel" class="menu notes-panel" hidden></div>
     </div>
   </div>
   <div class="actions">
@@ -38,34 +37,31 @@
 </header>
 
 <div id="scrim" class="scrim" hidden></div>
-<aside id="settings" class="settings" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
-  <div class="settings-head">
-    <h2 id="settingsTitle">Settings</h2>
-    <button id="settingsClose" class="icon-btn" aria-label="Close settings"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
-  </div>
-  <section class="set-group">
-    <h3>Appearance</h3>
-    <div id="schemeRow" class="scheme-row" role="group" aria-label="Appearance">
-      <button data-scheme="light">Light</button><button data-scheme="dark">Dark</button><button data-scheme="system">Device</button>
+<section id="notesPanel" class="band notes-panel" aria-label="Notes" hidden></section>
+<section id="settings" class="band settings" role="dialog" aria-label="Settings" hidden>
+  <div class="band-grid">
+    <div class="set-group">
+      <h3>Appearance</h3>
+      <div id="schemeRow" class="word-row" role="group" aria-label="Appearance">
+        <button data-scheme="light">Light</button><button data-scheme="dark">Dark</button><button data-scheme="system">Device</button>
+      </div>
     </div>
-  </section>
-  <section class="set-group">
-    <h3>Accent <span id="accentFor" class="set-aside"></span></h3>
-    <p class="set-help">One colour marks everything you’ve used: numbers, underlines, lines and the mic. Light and dark each keep their own.</p>
-    <div id="swatchRow" class="swatch-row" role="group" aria-label="Accent colour"></div>
-  </section>
-  <section class="set-group">
-    <h3>Model</h3>
-    <form id="accessForm" class="access-row">
-      <label for="accessInput">Access code</label>
-      <span class="access-field"><input id="accessInput" type="password" autocomplete="off" spellcheck="false" placeholder="Access code"><button>Save</button></span>
-      <small id="accessState"></small>
-    </form>
-  </section>
-  <section class="set-group set-foot">
-    <a href="/brand/">Brand and decisions</a>
-  </section>
-</aside>
+    <div class="set-group">
+      <h3>Accent <span id="accentFor" class="set-aside"></span></h3>
+      <div id="swatchRow" class="word-row accent-words" role="group" aria-label="Accent colour"></div>
+      <p class="set-help">Marks everything you’ve used. Light and dark each keep their own.</p>
+    </div>
+    <div class="set-group">
+      <h3>Model</h3>
+      <form id="accessForm" class="access-row">
+        <label for="accessInput" class="sr">Access code</label>
+        <span class="access-field"><input id="accessInput" type="password" autocomplete="off" spellcheck="false" placeholder="Access code"><button>Save</button></span>
+        <p id="accessState" class="set-help"></p>
+      </form>
+    </div>
+  </div>
+  <p class="band-foot"><a href="/brand/">Brand and decisions</a><button id="settingsClose" class="band-close">Close</button></p>
+</section>
 
 <main class="stage">
   <section class="rail" id="rail" aria-label="Key phrases">
