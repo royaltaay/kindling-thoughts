@@ -395,11 +395,15 @@ function drawLines() {
   }
 }
 // The idea under the pointer brings its line and its words forward.
+// Pointing at an idea lights up that idea everywhere. Pointing at a theme lights up the theme and
+// every idea under it: their rows, the words they came from, their lines and underlines.
 function hot(id) {
-  for (const g of paths.values()) g.classList.toggle('hot', g.dataset.id === id);
-  for (const m of el.draft.querySelectorAll('mark[data-id]')) m.classList.toggle('hot', m.dataset.id === id);
-  for (const m of el.said.querySelectorAll('mark')) m.classList.toggle('hot', m.dataset.id === id);
-  for (const li of el.list.children) li.classList.toggle('hot', li.dataset.id === id);
+  const on = new Set(id ? [id] : []);
+  if (id && state.themes.some((t) => t.id === id)) for (const p of state.phrases) if (p.theme === id) on.add(p.id);
+  for (const g of paths.values()) g.classList.toggle('hot', on.has(g.dataset.id));
+  for (const m of el.draft.querySelectorAll('mark[data-id]')) m.classList.toggle('hot', on.has(m.dataset.id));
+  for (const m of el.said.querySelectorAll('mark')) m.classList.toggle('hot', on.has(m.dataset.id));
+  for (const li of el.list.children) li.classList.toggle('hot', on.has(li.dataset.id));
   document.body.classList.toggle('linking', !!id);
 }
 // And the other way: pointing at underlined words in the draft finds their idea.

@@ -211,6 +211,7 @@ textarea::placeholder { color: var(--faint); }
 .said-mirror mark.fresh { animation: sweep var(--t-slow) var(--ease) both; animation-delay: var(--d, 0ms); }
 @keyframes sweep { from { background-size: 0% 100%; } }
 .said-mirror mark.hot { --tint: color-mix(in srgb, var(--accent, var(--ink)) 30%, transparent); }
+body.linking .said-mirror mark:not(.hot) { --tint: color-mix(in srgb, var(--accent, var(--ink)) 6%, transparent); }   /* the rest steps back */
 
 /* ---------- connectors ---------- */
 .lines { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 3; }
