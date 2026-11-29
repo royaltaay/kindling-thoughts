@@ -854,63 +854,48 @@ body.clean .theme .theme-count, body.clean .count, body.clean .tally { visibilit
 @media (max-width: 760px) { .settings { bottom: var(--dock); } }
 @media (prefers-reduced-motion: reduce) { .band, .band.open { transform: none !important; } }
 
-/* ================= the grid =================
-   One Swiss grid under everything. Every left edge is a column edge.
-   Desk: 12 columns, 24px gutters, 32px margins. Phone: 4 columns, 16px gutters, 20px margins.
-   Vertical spacing is in 8px units. Numbers hang into the margin so words align to the column edge.
-   Option+G (or ?grid) shows the grid over the page. */
-:root { --cols: 12; --col-gap: 24px; --u: 8px; }
-@media (max-width: 760px) { :root { --cols: 4; --col-gap: 16px; } }
+/* ================= an open page =================
+   No column grid. The page is a quiet room: the work sits in the middle with wide, uneven margins,
+   ideas keep a loose left column, your words keep a reading measure, and space does the separating
+   instead of rules. Spacing still steps in 8px so things line up without looking ruled. */
+:root { --u: 8px; --room: 1160px; --air: clamp(40px, 7vw, 120px); }
 
 @media (min-width: 761px) {
   .stage, body[data-mode="write"] .stage, body.blank .stage {
-    grid-template-columns: repeat(12, minmax(0, 1fr)) !important; column-gap: var(--col-gap); row-gap: 0;
-    max-width: none; padding-top: calc(var(--u) * 3);
+    display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) !important; column-gap: var(--air); row-gap: 0;
+    max-width: var(--room); margin: 0 auto; padding-top: calc(var(--u) * 6);
   }
-  /* Talk: ideas on columns 1–5, what you said on 7–12. */
-  .rail { grid-column: 1 / 7; }
-  .pane-spill { grid-column: 7 / 13; }   /* one clear column after the ideas (1–5) */
-  [data-look="poster"] .pane-spill { max-width: 36em; }
-  /* Write: ideas on 1–3, the gutter column 4 carries the lines, the draft starts on 5. */
-  body[data-mode="write"] .rail { grid-column: 1 / 4; }
-  .pane-write { grid-column: 5 / 13; }
-  /* A blank note: the poster spans the grid. */
-  body.blank .rail { grid-column: 1 / -1; }
-  [data-look="poster"] .phrases.grouped .theme { margin-top: calc(var(--u) * 5); }
-  [data-look="poster"] body[data-mode="write"] .phrases.grouped .theme { margin-top: calc(var(--u) * 3); }
-}
-/* Theme names start on the column edge, like the idea words under them. */
-@media (min-width: 761px) {
+  /* Write: ideas in a narrow margin, the draft at its measure. */
+  body[data-mode="write"] .stage { grid-template-columns: minmax(200px, 3fr) minmax(0, 8fr) !important; }
+  body.blank .stage { grid-template-columns: minmax(0, 1fr) !important; }
+  .rail, .pane-spill, .pane-write { grid-column: auto; }
+  [data-look="poster"] .pane-spill { max-width: 34em; }
+  [data-look="poster"] .phrases.grouped .theme { margin-top: calc(var(--u) * 8); }
+  [data-look="poster"] .phrases.grouped .theme:first-child { margin-top: 0; }
+  [data-look="poster"] body[data-mode="write"] .phrases.grouped .theme { margin-top: calc(var(--u) * 4); }
   [data-look="poster"] .rail { padding-left: 0; }
   [data-look="poster"] .phrases.grouped .theme { padding-left: 28px; }
 }
 
-/* Bands sit on the same columns: settings in thirds (1–4, 5–8, 9–12); notes on 1–8 with the side on 9–12. */
-.band { padding: calc(var(--u) * 4) var(--gutter) calc(var(--u) * 3); }
-.band-grid { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)) !important; column-gap: var(--col-gap); row-gap: calc(var(--u) * 3); max-width: none; }
-.band-grid > * { grid-column: span var(--cols); }
-.band-foot { max-width: none; margin-top: calc(var(--u) * 3); padding-top: calc(var(--u) * 2); }
-@media (min-width: 761px) {
-  .settings .band-grid > :nth-child(1) { grid-column: 1 / 5; }
-  .settings .band-grid > :nth-child(2) { grid-column: 5 / 9; }
-  .settings .band-grid > :nth-child(3) { grid-column: 9 / 13; }
-  .notes-grid > .note-list { grid-column: 1 / 8; }
-  .notes-grid > .note-side { grid-column: 9 / 13; }
-  /* Note numbers hang into the margin, like idea numbers. */
-  .note-item { grid-template-columns: 28px minmax(0, 1fr) auto; column-gap: 0; margin-left: -28px; }
-}
+/* Space, not rules: ideas breathe apart; the only lines left are faint. */
+[data-look="poster"] .phrases .phrase,
+[data-look="poster"] .phrases.grouped .phrase,
+[data-look="poster"] .phrases .phrase:first-child,
+[data-look="poster"] .phrases.grouped .phrase:first-child { border-top: 0 !important; }
+[data-look="poster"] .phrases.grouped .phrase { padding-top: 7px; padding-bottom: 7px; }
+[data-look="poster"] body[data-mode="write"] .phrases.grouped .phrase { padding-top: 5px; padding-bottom: 5px; }
+[data-look="poster"] .phrases.grouped .theme { padding-bottom: calc(var(--u) * 1.5); }
+
+/* Bands: settings flow in a row and wrap; nothing is pinned to thirds. */
+.band { padding: calc(var(--u) * 5) var(--gutter) calc(var(--u) * 4); border-color: var(--rule, color-mix(in srgb, var(--ink) 14%, transparent)) !important; }
+.band-grid { display: flex !important; flex-wrap: wrap; gap: calc(var(--u) * 4) calc(var(--u) * 8); max-width: var(--room); margin: 0 auto; }
+.band-grid > * { flex: 0 1 auto; min-width: 220px; }
+.band-foot { max-width: var(--room); margin: calc(var(--u) * 3) auto 0; padding-top: calc(var(--u) * 2); }
+@media (max-width: 760px) { .band-grid { flex-direction: column; } }
 
 /* Bars: icon buttons carry 10px of padding; pull them out so the icons sit on the margin. */
 .dock-left { margin-left: -10px; }
 .dock-right { margin-right: -10px; }
-
-/* The grid, shown. */
-body.show-grid::after {
-  content: ""; position: fixed; z-index: 60; inset: 0 var(--gutter); pointer-events: none;
-  background:
-    repeating-linear-gradient(to bottom, color-mix(in srgb, var(--accent, #1f3fff) 8%, transparent) 0 1px, transparent 1px var(--u)),
-    repeating-linear-gradient(to right, color-mix(in srgb, var(--accent, #1f3fff) 6%, transparent) 0 calc((100% - (var(--cols) - 1) * var(--col-gap)) / var(--cols)), transparent calc((100% - (var(--cols) - 1) * var(--col-gap)) / var(--cols)) calc((100% - (var(--cols) - 1) * var(--col-gap)) / var(--cols) + var(--col-gap)));
-}
 
 /* ================= your notes, as a page =================
    The wordmark opens it. Notes are numbered like ideas (numbers hang in the margin), titles in the
@@ -920,11 +905,11 @@ body.show-grid::after {
 body.in-library .crumb, body.in-library .note-current { visibility: hidden; }
 body.in-library .stage { display: none; }
 body.in-library .dock .mode, body.in-library .dock-mid, body.in-library .dock-right { visibility: hidden; }
-.library { padding: calc(var(--u) * 3) var(--gutter) calc(var(--dock-h, var(--dock, 72px)) + 48px); display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); column-gap: var(--col-gap); row-gap: calc(var(--u) * 4); }
+.library { padding: calc(var(--u) * 6) var(--gutter) calc(var(--dock-h, var(--dock, 72px)) + 48px); display: grid; grid-template-columns: minmax(0, 1fr); row-gap: calc(var(--u) * 6); max-width: 760px; margin: 0 auto; box-sizing: content-box; }
 .library[hidden] { display: none; }
-.lib-list { list-style: none; margin: 0; padding: 0; grid-column: 1 / 9; }
-.lib-side { grid-column: 9 / 13; align-self: start; }
-.lib-item { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); padding: calc(var(--u) * 2) 0 calc(var(--u) * 3); border-top: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); }
+.lib-list { list-style: none; margin: 0; padding: 0; }
+.lib-side { align-self: start; }
+.lib-item { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); padding: calc(var(--u) * 3) 0; border-top: 0; }
 .lib-item:first-child { border-top: 0; padding-top: 0; }
 .lib-num { position: absolute; left: -28px; top: calc(var(--u) * 2 + .9em); font-size: var(--s12, .75rem); font-weight: 700; font-variant-numeric: lining-nums tabular-nums; color: var(--soft); }
 .lib-item:first-child .lib-num { top: .9em; }
@@ -952,8 +937,6 @@ body.in-library .dock .mode, body.in-library .dock-mid, body.in-library .dock-ri
 @container (max-width: 860px) { .where .wordmark, .where .crumb { display: inline; } .where .wm-rest { display: none; } }
 @media (max-width: 760px) { .where .wordmark, .where .crumb { display: inline !important; } .where .wm-rest { display: none; } }
 
-/* Talk: the idea column ends at column 5, two clear columns from what you said. */
-@media (min-width: 761px) { body:not([data-mode="write"]):not(.blank) .rail { grid-column: 1 / 6; } }
 
 /* During a view change, moving ideas are lifted above the page; the two bars are lifted higher still,
    so nothing travels over them. They don't animate themselves. */
@@ -1023,3 +1006,10 @@ body.in-library .dock .mode, body.in-library .dock-mid, body.in-library .dock-ri
 .alt-bar { align-items: center; }
 .alt-count { min-width: 5.5em; text-align: center; font-size: var(--fs-s); font-weight: 600; font-variant-numeric: lining-nums tabular-nums; }
 .fmt button[disabled] { opacity: .6; }
+
+/* Phone, softer: chips and the bars' edges use a faint line instead of ink. */
+@media (max-width: 760px) {
+  [data-look="poster"] body[data-mode="write"] .phrase { border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent) !important; border-radius: 999px; }
+  [data-look="poster"] body[data-mode="write"] .rail { border-top-color: color-mix(in srgb, var(--ink) 12%, transparent) !important; }
+}
+.dock { border-top-color: color-mix(in srgb, var(--ink) 10%, transparent) !important; }

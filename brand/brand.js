@@ -103,8 +103,3 @@ schemeBtn.addEventListener('click', () => {
 label();
 document.fonts?.ready.then(render); render();
 
-// Grid overlay, same as the app: Option+G or the button.
-const gridBtn = $('gridToggle');
-const flip = () => { const on = document.body.classList.toggle('show-grid'); gridBtn.textContent = on ? 'Hide the grid' : 'Show the grid'; };
-gridBtn.addEventListener('click', flip);
-addEventListener('keydown', (e) => { if (e.altKey && e.code === 'KeyG') { e.preventDefault(); flip(); } });

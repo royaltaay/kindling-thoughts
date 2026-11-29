@@ -820,9 +820,6 @@ function setClean(on) {
 marksBtn.addEventListener('click', () => setClean(!document.body.classList.contains('clean')));
 setClean(pref('spill.clean', '') === '1');
 
-/* ---------- the grid overlay: Option+G, or ?grid ---------- */
-if (new URLSearchParams(location.search).has('grid')) document.body.classList.add('show-grid');
-addEventListener('keydown', (e) => { if (e.altKey && e.code === 'KeyG') { e.preventDefault(); document.body.classList.toggle('show-grid'); } });
 
 /* ---------- housekeeping ---------- */
 el.copy.addEventListener('click', async () => {
@@ -834,7 +831,7 @@ el.copy.addEventListener('click', async () => {
   setTimeout(() => (el.copy.querySelector('.tool-text').textContent = 'Copy draft'), 1400);
 });
 /* ---------- your notes: a page, not a menu ----------
-   The wordmark opens the list of notes as its own page on the grid. Choosing one takes you back in. */
+   The wordmark opens the list of notes as its own page. Choosing one takes you back in. */
 const homeBtn = $('homeBtn'), library = $('library');
 const titleOf = (n) => n.title || n.themes?.[0]?.name || (n.transcript || n.draft || '').trim().split(/\s+/).slice(0, 6).join(' ') || 'Empty note';
 const when = (t) => { const d = new Date(t), now = new Date(); return d.toDateString() === now.toDateString() ? d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : d.toLocaleDateString([], { month: 'short', day: 'numeric' }); };
