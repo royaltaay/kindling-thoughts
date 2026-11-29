@@ -414,6 +414,18 @@ function hot(id) {
 // And the other way: pointing at underlined words in the draft finds their idea.
 el.draft.addEventListener('pointerover', (e) => { const m = e.target.closest('mark[data-id]'); hot(m ? m.dataset.id : null); });
 el.draft.addEventListener('pointerleave', () => hot(null));
+
+// While you type, the page steps back; the pointer brings it back.
+let restAt = { x: 0, y: 0 };
+el.draft.addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey || e.key === 'Escape' || e.key.startsWith('Arrow')) return;
+  document.body.classList.add('typing');
+});
+addEventListener('pointermove', (e) => {
+  if (!document.body.classList.contains('typing')) { restAt = { x: e.clientX, y: e.clientY }; return; }
+  if (Math.hypot(e.clientX - restAt.x, e.clientY - restAt.y) > 12) document.body.classList.remove('typing');
+});
+el.draft.addEventListener('focusout', () => document.body.classList.remove('typing'));
 el.list.addEventListener('pointerover', (e) => { const li = e.target.closest('.phrase, .theme'); if (li) hot(li.dataset.id); });
 el.list.addEventListener('pointerleave', () => hot(null));
 // While you type, the lines step back; they return once you pause.

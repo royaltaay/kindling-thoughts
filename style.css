@@ -1013,3 +1013,25 @@ body.in-library .dock .mode, body.in-library .dock-mid, body.in-library .dock-ri
   [data-look="poster"] body[data-mode="write"] .rail { border-top-color: color-mix(in srgb, var(--ink) 12%, transparent) !important; }
 }
 .dock { border-top-color: color-mix(in srgb, var(--ink) 10%, transparent) !important; }
+
+/* ================= a page for writing =================
+   Write is the point of the tool, so the draft gets the middle of the window, like a page on a desk.
+   Ideas sit in the left margin as marginalia, close to the text they feed. The right side stays empty
+   so the draft is centred; when the window is too narrow for both margins, the empty one gives way first.
+   You can scroll the last line up to the middle of the screen, so you never write at the bottom edge. */
+@media (min-width: 761px) {
+  body[data-mode="write"] .stage {
+    grid-template-columns: minmax(230px, 1fr) minmax(0, var(--measure)) minmax(0, 1fr) !important;
+    column-gap: clamp(40px, 5vw, 80px); max-width: none; padding-top: calc(var(--u) * 8);
+  }
+  body[data-mode="write"] .rail { justify-self: end; width: min(100%, 260px); }
+  body[data-mode="write"] .pane-write { grid-column: 2; }
+  body[data-mode="write"] #draft { padding-bottom: 45vh; }
+}
+
+/* While you type, everything that isn't your sentence steps back. Move the pointer and it returns. */
+body .bar, body .dock, body .rail, body .lines { transition: opacity 600ms var(--ease); }
+body.typing .bar, body.typing .dock { opacity: 0; }
+body.typing .rail, body.typing .lines { opacity: .28; }
+body.typing .bar:hover, body.typing .dock:hover, body.typing .rail:hover { opacity: 1; }
+@media (max-width: 760px) { body.typing .bar, body.typing .dock { opacity: 1; } }

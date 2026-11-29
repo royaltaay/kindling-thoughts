@@ -2,6 +2,18 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "writing-page",
+      "date": "2026-11-29",
+      "area": "layout",
+      "title": "Write is a page on a desk",
+      "decision": "In Write the draft sits in the middle of the window at its 66-character measure; ideas sit in the left margin as marginalia (230–260px), and the empty right margin gives way first on narrow screens. The draft can scroll its last line up to mid-screen. While you type, the header and bar fade out and the ideas and lines dim; moving the pointer brings them back.",
+      "why": "Writing is the point of the tool. A centred page with quiet margins is how writing tools and books hold attention; dimming everything else while you type keeps you in the sentence without hiding your ideas for long.",
+      "alternatives": [
+        "Ideas on the right (they read as comments, not sources)",
+        "A focus mode you switch on (one more control; this happens by itself)"
+      ]
+    },
+    {
       "id": "open-page",
       "date": "2026-11-29",
       "area": "layout",
