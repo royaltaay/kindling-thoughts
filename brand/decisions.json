@@ -2,6 +2,17 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "night",
+      "date": "2026-11-28",
+      "area": "colour",
+      "title": "Dark is night, not inverted paper",
+      "decision": "A cool near-black (#0e1013) with soft off-white type (#e6e8ec), grey secondary text (#9aa1ac), and rules that recede (#262a31, #3a3f48 for the strongest) instead of glowing. Only the accent and your words stay bright. Ink’s dark version follows the new type colour.",
+      "why": "The warm inverted paper read as a sepia page with bright rules. Night should feel like a dark room.",
+      "alternatives": "Warm paper-white on warm near-black (the previous dark).",
+      "status": "current",
+      "supersedes": "dark-mode"
+    },
+    {
       "id": "settings-squares",
       "date": "2026-11-28",
       "area": "colour",
@@ -164,7 +175,8 @@
       "decision": "Appearance can be Light, Dark or Device (the default, which follows the system). Dark is the same poster inverted: warm paper-white ink (#ece7df) on warm near-black (#151311). Each accent has a tuned dark-mode version.",
       "why": "Writing happens at night. Keeping it the same poster, only inverted, means one design rather than two.",
       "alternatives": "A cool grey dark theme; a separate dark accent palette.",
-      "status": "current"
+      "status": "superseded",
+      "supersededBy": "night"
     },
     {
       "id": "quiet-signals",

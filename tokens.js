@@ -7,7 +7,7 @@ export const ACCENTS = [
   ['Orange', '#d9480f', '#f0692a'],
   ['Forest', '#0b7a4f', '#43b581'],
   ['Violet', '#6a2ff0', '#a78bfa'],
-  ['Ink', '#1c1915', '#ece7df'],
+  ['Ink', '#1c1915', '#e6e8ec'],
 ];
 // Each appearance keeps its own accent. Light defaults to cobalt, dark to orange.
 export const DEFAULT_ACCENT = { light: '#1f3fff', dark: '#d9480f' };

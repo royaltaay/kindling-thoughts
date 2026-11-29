@@ -789,7 +789,7 @@ body.clean .theme .theme-count, body.clean .count, body.clean .tally { visibilit
    (in app.js and the head script) so it keeps its contrast; "Ink" becomes the paper-white. */
 :root[data-look="poster"][data-dark] {
   color-scheme: dark;
-  --ink: #ece7df; --soft: #a59e93; --faint: #6e685f; --hair: #ece7df; --wash: #26231f; --paper: #151311;
+  --ink: #e6e8ec; --soft: #9aa1ac; --faint: #5b616c; --hair: #2a2f37; --wash: #1b1f25; --paper: #0e1013;
   --p0: var(--ink); --p1: var(--ink); --p2: var(--ink); --p3: var(--ink); --p4: var(--ink); --p5: var(--ink);
 }
 :root[data-dark] .fmt { box-shadow: 0 6px 20px rgba(0,0,0,.5); }
@@ -974,3 +974,31 @@ body.in-library .dock .mode, body.in-library .dock-mid, body.in-library .dock-ri
 .lib-meta .lib-open + .lib-del { margin-left: 0; }
 .lib-item { cursor: pointer; }
 .lib-title { justify-self: start; }
+
+/* ================= night =================
+   Dark is a night room, not inverted paper: a cool near-black, soft off-white type, and rules that
+   recede instead of glowing. Only the accent and your words stay bright. */
+:root[data-look="poster"][data-dark] { --rule: #262a31; --rule-strong: #3a3f48; }
+[data-dark] :is([data-look="bierut"], [data-look="poster"]) .phrase,
+:root[data-dark] .phrases .phrase { border-top-color: var(--rule) !important; }
+:root[data-dark] .phrases.grouped .phrase:first-child { border-top-color: var(--rule-strong) !important; }
+:root[data-dark] .band { border-color: var(--rule-strong); }
+:root[data-dark] .dock, :root[data-dark] body[data-mode="write"] .rail { border-top-color: var(--rule) !important; }
+:root[data-dark] .pane-spill, :root[data-dark] .grab { border-top-color: var(--rule) !important; }
+:root[data-dark] .lib-item, :root[data-dark] .lib-side { border-top-color: var(--rule) !important; }
+:root[data-dark] .band .access-field { border-bottom-color: var(--rule-strong); }
+:root[data-dark] body[data-mode="write"] .phrase { border-color: var(--rule-strong) !important; }
+:root[data-dark] .lib-item:not(.current) .lib-title { color: color-mix(in srgb, var(--ink) 50%, transparent); }
+:root[data-dark] .settings .accent-words .swatch::after { background: var(--ink); }
+:root[data-dark] .mirror mark, :root[data-dark] #draft mark { text-decoration-color: var(--accent); }
+:root[data-dark] .said-mirror mark { --tint: color-mix(in srgb, var(--accent) 22%, transparent); }
+:root[data-dark] .scrim.open { opacity: .78; }
+:root[data-dark] ::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); }
+
+/* Accent: plain squares of colour, the chosen one marked with the same dash as every other choice. */
+.settings .accent-words { gap: 12px; align-items: center; padding-top: 6px; }
+.settings .accent-words .swatch { position: relative; width: 28px; height: 28px; border-radius: 0; padding: 0; background: var(--s); opacity: 1; box-shadow: none !important; }
+.settings .accent-words .swatch::after { content: ""; position: absolute; left: 0; right: 0; bottom: -8px; height: 2px; background: var(--ink); transform: scaleX(0); transform-origin: left; transition: transform var(--t) var(--ease); }
+.settings .accent-words .swatch[aria-pressed="true"]::after { transform: scaleX(1); }
+.settings .accent-words .swatch::before { content: ""; position: absolute; inset: -8px; }
+@media (hover: hover) and (pointer: fine) { .settings .accent-words .swatch:hover { opacity: .8; } }

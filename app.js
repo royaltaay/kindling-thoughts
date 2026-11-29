@@ -687,7 +687,7 @@ function applyLook() {
   const sw = ACCENTS.find(([, light]) => light === id);
   if (dark) root.dataset.dark = ''; else delete root.dataset.dark;
   root.style.setProperty('--accent', sw ? sw[dark ? 2 : 1] : id);
-  $('themeColor').content = dark ? '#151311' : '#fcfbf8';
+  $('themeColor').content = dark ? '#0e1013' : '#fcfbf8';
   $('accentFor').textContent = dark ? 'for dark' : 'for light';
   for (const b of swatchRow.children) { b.style.setProperty('--s', b.dataset[mode]); b.setAttribute('aria-pressed', b.dataset.hex === id); }
   for (const b of schemeRow.children) b.setAttribute('aria-pressed', b.dataset.scheme === pref('spill.scheme', 'system'));
