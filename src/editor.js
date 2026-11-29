@@ -5,6 +5,7 @@
 import { Editor, Extension } from '@tiptap/core';
 import StarterKit from '@tiptap/starter-kit';
 import { Placeholder } from '@tiptap/extensions';
+import Typography from '@tiptap/extension-typography';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 
@@ -48,8 +49,12 @@ export function createEditor({ element, html, placeholder, decorate, onChange })
     element,
     content: html || '',
     extensions: [
-      StarterKit.configure({ heading: { levels: [1, 2, 3] }, code: false, codeBlock: false, link: { openOnClick: false, autolink: true } }),
+      // No underline: it's reserved for links and for marking ideas, never for emphasis.
+      StarterKit.configure({ heading: { levels: [1, 2, 3] }, code: false, codeBlock: false, underline: false, link: { openOnClick: false, autolink: true } }),
       Placeholder.configure({ placeholder }),
+      // Typesetter's punctuation as you type: curly quotes and apostrophes, -- to an em dash, ... to an ellipsis.
+      // Arrows, fractions and symbol substitutions are off; they surprise more than they help in prose.
+      Typography.configure({ oneHalf: false, oneQuarter: false, threeQuarters: false, plusMinus: false, notEqual: false, laquo: false, raquo: false, multiplication: false, superscriptTwo: false, superscriptThree: false, leftArrow: false, rightArrow: false, copyright: false, trademark: false, servicemark: false, registeredTrademark: false }),
       Ideas,
     ],
     editorProps: {

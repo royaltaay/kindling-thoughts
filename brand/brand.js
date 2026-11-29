@@ -17,7 +17,7 @@ const px = (v) => { const p = document.createElement('div'); p.style.cssText = `
 
 function render() {
   // Type scale
-  const sizes = [['--fs-d', 'Themes (Talk)'], ['--fs-xl', 'Wordmark'], ['--fs-l', 'Ideas in Write, intro line'], ['--fs-prose', 'Draft'], ['--fs', 'Controls, what you said'], ['--fs-s', 'Status, quiet controls']];
+  const sizes = [['--s72', 'Brand page headline (the blank-note headline is set by eye)'], ['--s48', 'Theme names in Talk (36 on a phone)'], ['--s36', 'Draft H1'], ['--s24', 'Wordmark, largest ideas, draft H2'], ['--s21', 'Draft text, ideas, theme names in Write, intro line'], ['--s18', 'Draft on a phone, what you said, smallest ideas'], ['--s16', 'Interface, ideas in Write'], ['--s14', 'Quiet controls, status'], ['--s12', 'Numbers and counts']];
   $('typeScale').innerHTML = '<tr><th>Token</th><th>Value</th><th>Now</th><th>Used for</th></tr>' +
     sizes.map(([n, use]) => `<tr><td><code>${n}</code></td><td><code>${esc(tok(n))}</code></td><td>${tok(n).includes('cqi') ? 'Scales with its column' : px(tok(n))}</td><td>${use}</td></tr>`).join('');
 
@@ -66,6 +66,29 @@ function renderLog() {
 $('filters').addEventListener('click', (e) => { const b = e.target.closest('[data-area]'); if (b) { area = b.dataset.area; renderLog(); } });
 $('filters').addEventListener('change', (e) => { showOld = e.target.checked; renderLog(); });
 $('log').addEventListener('click', (e) => { if (e.target.closest('[data-reveal]') && !showOld) { showOld = true; renderLog(); location.hash = e.target.getAttribute('href'); } });
+// Typographic rules
+let typo = { rules: [] }, typoStatus = 'all';
+const STATUS = { applied: 'Applied', choice: 'Our choice', departure: 'Departure' };
+function renderTypo() {
+  $('typoAbout').textContent = typo.about || '';
+  const counts = typo.rules.reduce((m, r) => (m[r.status] = (m[r.status] || 0) + 1, m), {});
+  $('typoFilters').innerHTML = ['all', 'applied', 'choice', 'departure'].map((k) => `<button class="chip" data-status="${k}" aria-pressed="${k === typoStatus}">${k === 'all' ? `All ${typo.rules.length}` : `${STATUS[k]} ${counts[k] || 0}`}</button>`).join('');
+  const groups = [...new Set(typo.rules.map((r) => r.group))];
+  $('typoRules').innerHTML = groups.map((g) => {
+    const rows = typo.rules.filter((r) => r.group === g && (typoStatus === 'all' || r.status === typoStatus));
+    if (!rows.length) return '';
+    return `<h3>${esc(g)}</h3><ol class="rules">${rows.map((r) => `
+      <li class="rule ${r.status}">
+        <p class="rule-text">${esc(r.rule)}</p>
+        <p class="rule-src"><a href="${esc(r.url)}" rel="noopener" target="_blank">${esc(r.source)}</a><span class="rule-status">${STATUS[r.status]}</span></p>
+        <p class="rule-setting"><b>Ours.</b> ${esc(r.setting)}</p>
+        ${r.note ? `<p class="rule-note">${esc(r.note)}</p>` : ''}
+      </li>`).join('')}</ol>`;
+  }).join('');
+}
+$('typoFilters').addEventListener('click', (e) => { const b = e.target.closest('[data-status]'); if (b) { typoStatus = b.dataset.status; renderTypo(); } });
+fetch('typography.json', { cache: 'no-store' }).then((r) => r.json()).then((j) => { typo = j; renderTypo(); });
+
 fetch('decisions.json', { cache: 'no-store' }).then((r) => r.json()).then((j) => { data = j; renderLog(); }).catch(() => { $('log').innerHTML = '<li>Couldn’t load the decision log.</li>'; });
 
 // Appearance toggle (shares the app's saved preference)

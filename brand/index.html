@@ -8,7 +8,7 @@
 <link rel="icon" href="../icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800;900&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800;900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&display=swap" rel="stylesheet">
 <script src="theme.js"></script>
 <link rel="stylesheet" href="../style.css">
 <link rel="stylesheet" href="brand.css">
@@ -17,7 +17,7 @@
 <header class="bar">
   <a class="wordmark" href="../">kindling<span class="wm-rest"> thoughts</span></a>
   <nav class="brand-nav" aria-label="Sections">
-    <a href="#principles">Principles</a><a href="#type">Type</a><a href="#colour">Colour</a><a href="#motion">Space &amp; motion</a><a href="#components">Components</a><a href="#assets">Assets</a><a href="#decisions">Decisions</a>
+    <a href="#principles">Principles</a><a href="#type">Type</a><a href="#typography">Rules</a><a href="#colour">Colour</a><a href="#motion">Space &amp; motion</a><a href="#components">Components</a><a href="#assets">Assets</a><a href="#decisions">Decisions</a>
   </nav>
   <div class="actions"><button id="scheme" class="quiet">Dark</button><a class="quiet" href="../">Open the app</a></div>
 </header>
@@ -25,7 +25,7 @@
 <main class="brand-main">
   <section class="intro">
     <h1>Brand, as decided.</h1>
-    <p>Every visual, naming and interaction decision for Kindling Thoughts: what was chosen, why, and what it replaced. Type sizes, colours and motion below are read live from the app's own stylesheet, so this page can't drift from the product.</p>
+    <p>Every visual, naming and interaction decision for Kindling Thoughts: what was chosen, why, and what it replaced. Type sizes, colours and motion below are read live from the app’s own stylesheet, so this page can’t drift from the product.</p>
     <p class="meta" id="meta"></p>
   </section>
 
@@ -57,11 +57,18 @@
     <table class="tokens" id="typeScale"></table>
   </section>
 
+  <section id="typography" class="block">
+    <h2>Typographic rules</h2>
+    <p class="note" id="typoAbout"></p>
+    <div class="filters" id="typoFilters"></div>
+    <div id="typoRules"></div>
+  </section>
+
   <section id="colour" class="block">
     <h2>Colour</h2>
     <div class="swatch-grid" id="inkSwatches"></div>
     <h3>Accent</h3>
-    <p class="note">One accent at a time, chosen by the reader. In dark it's lifted 32% toward white; Ink becomes the paper-white.</p>
+    <p class="note">One accent at a time, chosen by the reader. In dark it’s lifted 32% toward white; Ink becomes the paper-white.</p>
     <div class="swatch-grid" id="accentSwatches"></div>
   </section>
 

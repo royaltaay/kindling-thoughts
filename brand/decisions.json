@@ -2,12 +2,22 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "typography-rules",
+      "date": "2026-11-28",
+      "area": "type",
+      "title": "Typography follows the classical rules, written down",
+      "decision": "Every text size now comes from the classical scale (12, 14, 16, 18, 21, 24, 36, 48, 72). The draft is 21px Source Serif (18px on a phone) at 145% leading on a 66-character measure, with old-style figures, kerning, ligatures, ragged right and widow control. Real italic and semibold are loaded and synthesis is off. The editor sets curly quotes, em dashes and ellipses as you type and has no underline command. Idea underlines break around descenders. Each rule, its source and our setting is listed under Typographic rules.",
+      "why": "This is a writing tool, so its type has to hold up to a typographer. The rules come from Bringhurst, Butterick, Rutter and iA; where we depart, the brand page says so and why.",
+      "alternatives": "A modular ratio scale (Butterick prefers sizing headings by eye); first-line indents instead of paragraph space (Bringhurst’s preference).",
+      "status": "current"
+    },
+    {
       "id": "app-icon-k",
       "date": "2026-11-28",
       "area": "name",
       "title": "App icon: k.",
       "decision": "A lowercase k in Schibsted Grotesk 900, warm ink on paper, followed by a cobalt period. Source: brand/assets/icon-source.html (rendered with headless Chrome at 180, 192, 512 and a 512 maskable with a wider safe zone).",
-      "why": "The first icon (three coloured bars) belonged to the first, colourful direction. The period echoes 'Think out loud.' and the accent is the one spot of colour, as in the app.",
+      "why": "The first icon (three coloured bars) belonged to the first, colourful direction. The period echoes ‘Think out loud.’ and the accent is the one spot of colour, as in the app.",
       "alternatives": "The colour-bar icon (kept at brand/assets/icon-v1-colour-bars.png).",
       "status": "current",
       "supersedes": "icon-bars"
@@ -38,7 +48,7 @@
       "date": "2026-11-28",
       "area": "interaction",
       "title": "One signal per state",
-      "decision": "A used idea turns its number to the accent and its words step back to 42% opacity; no strike-through. Theme names are never decorated; a theme's count turns the accent when all its ideas are used. In the draft, a thin accent underline marks words that cover an idea.",
+      "decision": "A used idea turns its number to the accent and its words step back to 42% opacity; no strike-through. Theme names are never decorated; a theme’s count turns the accent when all its ideas are used. In the draft, a thin accent underline marks words that cover an idea.",
       "why": "Strike-throughs, underlined theme names, red counts and crossing lines all at once looked messy. Each state now has exactly one mark.",
       "alternatives": "Keep the strike-through and drop the number colour.",
       "status": "current",
@@ -58,7 +68,7 @@
       "date": "2026-11-28",
       "area": "interaction",
       "title": "The draft is a real editor",
-      "decision": "Write uses a rich-text editor (Tiptap/ProseMirror): headings, bold, italic, lists, quotes, links, Markdown shortcuts and the browser's spell check. A small ink formatting bar appears over a selection (below it on a phone). Idea underlines are editor decorations and never change your text.",
+      "decision": "Write uses a rich-text editor (Tiptap/ProseMirror): headings, bold, italic, lists, quotes, links, Markdown shortcuts and the browser’s spell check. A small ink formatting bar appears over a selection (below it on a phone). Idea underlines are editor decorations and never change your text.",
       "why": "The draft is the actual work product, so it has to behave like a writing tool, not a text box.",
       "status": "current"
     },
@@ -67,7 +77,7 @@
       "date": "2026-11-28",
       "area": "interaction",
       "title": "Connector lines live in the gutter",
-      "decision": "Each line is a 1px curve from the right edge of the idea list to a small dot at the draft's margin, level with the line of text where you covered it. Lines rest at 45% opacity, drop further while you type, and come to full strength only for the idea you point at (from either side).",
+      "decision": "Each line is a 1px curve from the right edge of the idea list to a small dot at the draft’s margin, level with the line of text where you covered it. Lines rest at 45% opacity, drop further while you type, and come to full strength only for the idea you point at (from either side).",
       "why": "Lines that ran under the prose dominated the page while writing. The underline already marks the words; the line only needs to say which row.",
       "alternatives": "Lines running under the text to each word (the first version).",
       "status": "current"
@@ -78,7 +88,7 @@
       "area": "interaction",
       "title": "Talk, then Write, with an automatic hand-off",
       "decision": "The two views are Talk and Write (Talk was called Spill). When you stop talking, the last ideas land, the words they came from sweep in with a tint, and after about two seconds the page moves you to Write: what you said lifts away, the ideas travel to the rail, the draft rises in.",
-      "why": "The progression should teach itself: you see what was picked, then you're placed where the next step happens.",
+      "why": "The progression should teach itself: you see what was picked, then you’re placed where the next step happens.",
       "status": "current"
     },
     {
@@ -86,7 +96,7 @@
       "date": "2026-11-28",
       "area": "voice",
       "title": "Two layers: themes over ideas",
-      "decision": "The model names themes one level up from what was said (talk about salary, rent and revenue becomes 'the economics'), with the bite-sized ideas, in your words where you said it well, grouped under them. Themes are set in the big poster type; ideas sit beneath, smaller.",
+      "decision": "The model names themes one level up from what was said (talk about salary, rent and revenue becomes ‘the economics’), with the bite-sized ideas, in your words where you said it well, grouped under them. Themes are set in the big poster type; ideas sit beneath, smaller.",
       "why": "The value of handing a ramble to a model is the up-levelled language for the overall ideas, not only the quotable fragments.",
       "status": "current"
     },
@@ -95,7 +105,7 @@
       "date": "2026-11-28",
       "area": "colour",
       "title": "Accent: cobalt by default, with a picker",
-      "decision": "One accent marks everything that means 'used'. Default is cobalt (#1f3fff); the picker offers cobalt, signal red (#e4002b), orange (#d9480f), forest (#0b7a4f), violet (#6a2ff0) and ink (#1c1915). All are dark enough to carry the mic's icon.",
+      "decision": "One accent marks everything that means ‘used’. Default is cobalt (#1f3fff); the picker offers cobalt, signal red (#e4002b), orange (#d9480f), forest (#0b7a4f), violet (#6a2ff0) and ink (#1c1915). All are dark enough to carry the mic’s icon.",
       "why": "Red read as an error state. A picker lets the page feel like yours.",
       "status": "current",
       "supersedes": "bierut-red"
@@ -104,10 +114,10 @@
       "id": "landing",
       "date": "2026-11-28",
       "area": "voice",
-      "title": "The blank note is a poster: 'Think out loud.'",
-      "decision": "An empty note shows one huge headline, one sentence ('Press the mic and say everything. The ideas you keep coming back to stack up here, in the order you said them.'), and two quiet links: Type instead, Try a sample. The mic is the one action.",
+      "title": "The blank note is a poster: ‘Think out loud.’",
+      "decision": "An empty note shows one huge headline, one sentence (‘Press the mic and say everything. The ideas you keep coming back to stack up here, in the order you said them.’), and two quiet links: Type instead, Try a sample. The mic is the one action.",
       "why": "The first screen was three competing columns. It should say exactly one thing and offer one action.",
-      "alternatives": "'Brain spill.' (used until the rename).",
+      "alternatives": "‘Brain spill.’ (used until the rename).",
       "status": "current"
     },
     {
@@ -115,8 +125,8 @@
       "date": "2026-11-28",
       "area": "name",
       "title": "The name is Kindling Thoughts",
-      "decision": "Kindling Thoughts, shortened to 'kindling' where space is tight (phone header, home-screen icon). Domain: kindlingthoughts.com (thoughtkindle.com is also owned, unused).",
-      "why": "What you say is the kindling; the writing is what you build from it. 'Kindling' leads, so the short form is distinctive. Thought Kindle was ruled out: it reads as an Amazon Kindle product.",
+      "decision": "Kindling Thoughts, shortened to ‘kindling’ where space is tight (phone header, home-screen icon). Domain: kindlingthoughts.com (thoughtkindle.com is also owned, unused).",
+      "why": "What you say is the kindling; the writing is what you build from it. ‘Kindling’ leads, so the short form is distinctive. Thought Kindle was ruled out: it reads as an Amazon Kindle product.",
       "alternatives": "Spill (too generic), Riffs, Margin, Mull, Thought Kindling.",
       "status": "current"
     },
@@ -156,7 +166,7 @@
       "date": "2026-11-28",
       "area": "look",
       "title": "The Bierut look is chosen",
-      "decision": "From four explored looks (Colour, Mono, Geist, Bierut), Bierut was chosen: bold Helvetica, black on white, black rules, numbered ideas, and one red that means 'used'. Phrase size scales with its column so most fit on one line.",
+      "decision": "From four explored looks (Colour, Mono, Geist, Bierut), Bierut was chosen: bold Helvetica, black on white, black rules, numbered ideas, and one red that means ‘used’. Phrase size scales with its column so most fit on one line.",
       "why": "It has a point of view. Big confident type for your ideas, nothing decorative.",
       "alternatives": "Colour (six phrase colours), Mono (one cobalt in six depths), Geist (one typeface, precise). All still viewable with ?look=colour, ?look=mono, ?look=geist.",
       "status": "superseded",
@@ -177,7 +187,7 @@
       "area": "look",
       "title": "First direction: white, colours, playful",
       "decision": "White page, six phrase colours (blue, pink, orange, green, violet, teal), Bricolage Grotesque for the app, Source Serif for the draft, a springy drop as each phrase lands, a thread down the left joining them.",
-      "why": "The brief was 'white, colours, slick and clean but fun and delightful'.",
+      "why": "The brief was ‘white, colours, slick and clean but fun and delightful’.",
       "status": "superseded",
       "supersededBy": "bierut"
     },

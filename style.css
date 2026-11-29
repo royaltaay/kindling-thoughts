@@ -579,6 +579,72 @@ body.clean .phrase.used .dot svg { opacity: 0; }
 body.clean .theme .theme-count, body.clean .count, body.clean .tally { visibility: hidden; }
 #marks[aria-pressed="true"] { color: var(--ink); }
 
+/* ================= typography =================
+   The rules, each one listed with its source on the brand page (/brand#typography).
+
+   Scale: the classical typographic scale (Bringhurst 3.1.1): 12 14 16 18 21 24 36 48 72.
+   Every text size in the poster comes from it; only the blank-note headline is set by eye. */
+:root[data-look="poster"] {
+  --s12: .75rem; --s14: .875rem; --s16: 1rem; --s18: 1.125rem; --s21: 1.3125rem;
+  --s24: 1.5rem; --s36: 2.25rem; --s48: 3rem; --s72: 4.5rem;
+  --fs-s: var(--s14); --fs: var(--s16); --fs-l: var(--s21); --fs-xl: var(--s24);
+  --fs-prose: var(--s21);                 /* the draft: 21px on a desk, 18px on a phone */
+  --fs-theme: var(--s48); --fs-idea-3: var(--s24); --fs-idea-2: var(--s21); --fs-idea-1: var(--s18);
+  --lead: 1.45;                           /* leading 145%: top of Butterick's 120–145%, near iA's 140%, for a 66-character line */
+  --measure: 66ch;                        /* line length: ~66 characters (Bringhurst 2.1.2: 45–75, 66 ideal) */
+}
+@media (max-width: 760px) {
+  :root[data-look="poster"] { --fs-prose: var(--s18); --fs-theme: var(--s36); --fs-idea-3: var(--s21); --fs-idea-2: var(--s18); --fs-idea-1: var(--s16); }
+}
+
+/* Text block: your words. Kerned, common ligatures, old-style figures, ragged right, no widows. */
+[data-look="poster"] #draft, [data-look="poster"] #transcript, [data-look="poster"] .said-mirror, [data-look="poster"] .peek,
+[data-look="poster"] .empty p, [data-look="poster"] .interim {
+  font-kerning: normal; font-variant-ligatures: common-ligatures contextual;
+  font-variant-numeric: oldstyle-nums proportional-nums; font-optical-sizing: auto;
+  hanging-punctuation: first allow-end last; text-align: left; hyphens: manual; text-rendering: optimizeLegibility;
+}
+[data-look="poster"] #draft { font-size: var(--fs-prose); line-height: var(--lead); max-width: var(--measure); }
+[data-look="poster"] .draft-wrap { max-width: none; }
+[data-look="poster"] .draft-editor p, [data-look="poster"] .draft-editor li { text-wrap: pretty; }
+/* Paragraphs: space, not indents, and a half-line of it, so the rhythm stays on the leading. */
+[data-look="poster"] .draft-editor > * + * { margin-top: calc(var(--lead) * .5em); }
+/* Headings: from the scale, semibold serif, more space above than below, kept with what follows. */
+[data-look="poster"] .draft-editor > :is(h1, h2, h3) { margin-top: calc(var(--lead) * 1em); font-weight: 600; text-wrap: balance; break-after: avoid; letter-spacing: 0; font-variant-numeric: lining-nums; }
+[data-look="poster"] .draft-editor > :is(h1, h2, h3) + * { margin-top: calc(var(--lead) * .25em); }
+[data-look="poster"] .draft-editor > :first-child { margin-top: 0; }
+[data-look="poster"] .draft-editor h1 { font-size: calc(var(--s36) / var(--s21) * 1em); line-height: 1.15; }
+[data-look="poster"] .draft-editor h2 { font-size: calc(var(--s24) / var(--s21) * 1em); line-height: 1.25; }
+[data-look="poster"] .draft-editor h3 { font-size: 1em; line-height: var(--lead); }
+/* Emphasis: real italic and the real semibold (both loaded), never synthesized. */
+[data-look="poster"] .draft-editor strong { font-weight: 600; }
+[data-look="poster"] .draft-editor em { font-style: italic; }
+:root[data-look="poster"] { font-synthesis: none; }
+/* Lists hang their markers in the margin of the text, quotes indent by one em with a hairline. */
+[data-look="poster"] .draft-editor :is(ul, ol) { padding-left: 1.2em; }
+[data-look="poster"] .draft-editor blockquote { padding-left: 1em; border-left: 1px solid var(--ink); color: var(--soft); }
+/* What you said: the same face, one step smaller, the same leading. */
+[data-look="poster"] #transcript, [data-look="poster"] .said-mirror, [data-look="poster"] .peek, [data-look="poster"] .interim { font-size: var(--s18); line-height: var(--lead); }
+[data-look="poster"] .pane-spill { max-width: 38em; }
+[data-look="poster"] .empty p { font-size: var(--s21); line-height: 1.4; max-width: 30em; text-wrap: pretty; }
+
+/* Underlines that respect the letters: thin, below the baseline, breaking around descenders. */
+[data-look="poster"] #draft mark {
+  background: none; box-shadow: none;
+  text-decoration: underline 1px var(--accent); text-underline-offset: .22em; text-decoration-skip-ink: auto;
+}
+[data-look="poster"] #draft mark.hot { text-decoration-thickness: 2px; background: color-mix(in srgb, var(--accent) 10%, transparent); }
+
+/* Display and UI type: from the scale, tracking tightened only as size grows (optical, not stylistic). */
+[data-look="poster"] .phrases.grouped .theme-name { font-size: var(--fs-theme); letter-spacing: -.035em; line-height: 1; text-wrap: balance; }
+[data-look="poster"] .phrases.grouped .phrase .label { font-size: var(--fs-idea-2); font-weight: 700; letter-spacing: -.015em; line-height: 1.2; text-wrap: balance; }
+[data-look="poster"] .phrases.grouped .phrase.w3 .label { font-size: var(--fs-idea-3); font-weight: 800; letter-spacing: -.02em; }
+[data-look="poster"] .phrases.grouped .phrase.w1 .label { font-size: var(--fs-idea-1); font-weight: 600; letter-spacing: -.01em; }
+[data-look="poster"] body[data-mode="write"] .phrases.grouped .theme-name { font-size: var(--s21); letter-spacing: -.02em; }
+[data-look="poster"] body[data-mode="write"] .phrases.grouped .phrase .label { font-size: var(--s16); font-weight: 600; letter-spacing: 0; }
+[data-look="poster"] .dot, [data-look="poster"] .theme-count, [data-look="poster"] .count, [data-look="poster"] .tally { font-size: var(--s12); font-variant-numeric: lining-nums tabular-nums; letter-spacing: .02em; }
+[data-look="poster"] .wordmark { font-size: var(--s24); }
+
 /* ---------- dark ----------
    Same poster, inverted: warm paper-white ink on a warm near-black. The accent is lifted toward white
    (in app.js and the head script) so it keeps its contrast; "Ink" becomes the paper-white. */
