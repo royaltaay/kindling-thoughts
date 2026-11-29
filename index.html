@@ -92,6 +92,17 @@
       <button data-cmd="heading" aria-label="Heading">H</button>
       <button data-cmd="bulletList" aria-label="Bulleted list">List</button>
       <button data-cmd="blockquote" aria-label="Quote">Quote</button>
+      <span class="fmt-sep" aria-hidden="true"></span>
+      <button data-alt="tighten" title="Cut words, keep yours">Tighten</button>
+      <button data-alt="yours" title="Say it again in words you used">In my words</button>
+    </div>
+    <div id="alt" class="fmt alt-bar" role="toolbar" aria-label="Options for your selection" hidden>
+      <button data-step="-1" aria-label="Previous option">‹</button>
+      <span id="altCount" class="alt-count" aria-live="polite"></span>
+      <button data-step="1" aria-label="Next option">›</button>
+      <span class="fmt-sep" aria-hidden="true"></span>
+      <button data-alt-act="keep">Keep</button>
+      <button data-alt-act="cancel">Undo</button>
     </div>
   </section>
 </main>

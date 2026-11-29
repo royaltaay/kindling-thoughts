@@ -10,6 +10,7 @@ import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 
 const key = new PluginKey('ideas');
+const altKey = new PluginKey('alternative');   // highlights an option being previewed in the story
 
 // The draft as plain text, with each character mapped back to its position in the document.
 function flatten(doc) {
@@ -45,6 +46,28 @@ export function createEditor({ element, html, placeholder, decorate, onChange })
     })],
   });
 
+  // While you try options for a selection, the option sits in the story, highlighted.
+  const Alt = Extension.create({
+    name: 'alternative',
+    addProseMirrorPlugins: () => [new Plugin({
+      key: altKey,
+      state: {
+        init: () => null,
+        apply: (tr, range) => {
+          const m = tr.getMeta(altKey);
+          if (m !== undefined) return m;
+          return range && { from: tr.mapping.map(range.from, -1), to: tr.mapping.map(range.to, 1) };
+        },
+      },
+      props: {
+        decorations: (state) => {
+          const r = altKey.getState(state);
+          return r ? DecorationSet.create(state.doc, [Decoration.inline(r.from, r.to, { class: 'alt-preview' })]) : null;
+        },
+      },
+    })],
+  });
+
   const editor = new Editor({
     element,
     content: html || '',
@@ -56,6 +79,7 @@ export function createEditor({ element, html, placeholder, decorate, onChange })
       // Arrows, fractions and symbol substitutions are off; they surprise more than they help in prose.
       Typography.configure({ oneHalf: false, oneQuarter: false, threeQuarters: false, plusMinus: false, notEqual: false, laquo: false, raquo: false, multiplication: false, superscriptTwo: false, superscriptThree: false, leftArrow: false, rightArrow: false, copyright: false, trademark: false, servicemark: false, registeredTrademark: false }),
       Ideas,
+      Alt,
     ],
     editorProps: {
       attributes: { class: 'draft-editor', spellcheck: 'true', autocorrect: 'on', autocapitalize: 'sentences', 'aria-label': 'Your draft', role: 'textbox', 'aria-multiline': 'true' },
@@ -63,8 +87,37 @@ export function createEditor({ element, html, placeholder, decorate, onChange })
     onUpdate: ({ editor: e }) => onChange(flatten(e.state.doc).text, e.getHTML()),
   });
 
+  // Swap the text in a range without touching history (for previews); returns the new range.
+  const swap = (range, text, history = false) => {
+    const tr = editor.state.tr.insertText(text, range.from, range.to);
+    if (!history) tr.setMeta('addToHistory', false);
+    const next = { from: range.from, to: range.from + text.length };
+    tr.setMeta(altKey, next);
+    editor.view.dispatch(tr);
+    return next;
+  };
   return {
     editor,
+    selection: () => { const { from, to } = editor.state.selection; return { from, to, text: editor.state.doc.textBetween(from, to, ' ', ' ') }; },
+    context: (range, n = 400) => ({
+      before: editor.state.doc.textBetween(Math.max(0, range.from - n), range.from, '\n', ' '),
+      after: editor.state.doc.textBetween(range.to, Math.min(editor.state.doc.content.size, range.to + n), '\n', ' '),
+    }),
+    preview: (range, text) => swap(range, text, false),
+    // Keep the option: restore the original quietly, then make the change as one undoable step.
+    keep: (range, original, text) => {
+      const back = swap(range, original, false);
+      const done = swap(back, text, true);
+      editor.view.dispatch(editor.state.tr.setMeta(altKey, null));
+      editor.commands.setTextSelection(done.to);
+      return done;
+    },
+    restore: (range, original) => {
+      const back = swap(range, original, false);
+      editor.view.dispatch(editor.state.tr.setMeta(altKey, null));
+      editor.commands.setTextSelection({ from: back.from, to: back.to });
+    },
+    coords: (pos) => editor.view.coordsAtPos(pos),
     refresh: () => editor.view.dispatch(editor.state.tr.setMeta(key, true)),
     text: () => flatten(editor.state.doc).text,
     html: () => editor.getHTML(),

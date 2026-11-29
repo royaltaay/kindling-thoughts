@@ -491,6 +491,63 @@ el.fmt.addEventListener('click', (e) => {
 });
 addEventListener('scroll', () => { if (!el.fmt.hidden) placeFmt(); }, { passive: true });
 
+/* ---------- options for a selection, in your voice ----------
+   Select some of your draft and choose Tighten (the model may only delete words) or In my words
+   (rephrased from what you said in Talk). The first option replaces your selection, highlighted,
+   in the story; ‹ › or ← → steps through the options; Enter or Keep keeps it; Esc or Undo puts
+   your words back. Keeping is one undo step. */
+const altBar = $('alt'), altCount = $('altCount');
+let alt = null;   // { range, original, options, i }
+function placeAlt() {
+  if (!alt) return;
+  const a = ed.coords(alt.range.from), b = ed.coords(alt.range.to), w = altBar.offsetWidth;
+  const floor = document.querySelector('.bar').getBoundingClientRect().bottom + 8;
+  let y = a.top - altBar.offsetHeight - 10; if (phone.matches || y < floor) y = b.bottom + 10;
+  altBar.style.left = Math.min(Math.max(8, a.left), innerWidth - w - 8) + 'px'; altBar.style.top = y + 'px';
+}
+function showAlt(i) {
+  alt.i = (i + alt.options.length) % alt.options.length;
+  alt.range = ed.preview(alt.range, alt.options[alt.i]);
+  altCount.textContent = `${alt.i + 1} of ${alt.options.length}`;
+  altBar.hidden = false; el.fmt.hidden = true; placeAlt();
+}
+function endAlt(keep) {
+  if (!alt) return;
+  const a = alt; alt = null; altBar.hidden = true;
+  if (keep) ed.keep(a.range, a.original, a.options[a.i]); else ed.restore(a.range, a.original);
+  ed.editor.commands.focus();
+}
+async function askAlt(mode, btn) {
+  if (!ed || alt) return;
+  const sel = ed.selection(); if (!sel.text.trim()) return;
+  const label = btn.textContent; btn.textContent = mode === 'tighten' ? 'Tightening…' : 'Listening back…'; btn.disabled = true;
+  try {
+    const r = await fetch('/api/extract', { method: 'POST', headers: { 'content-type': 'application/json', 'x-access-code': pref('spill.access', '') },
+      body: JSON.stringify({ action: 'iterate', mode, selection: sel.text, ...ed.context(sel), transcript: state.transcript }) });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 401) { status('picker', 'Model locked. Add your access code in Settings.'); return; }
+    if (!r.ok || !j.options?.length) { btn.textContent = mode === 'tighten' ? 'Nothing to cut' : 'Nothing better in your words'; setTimeout(() => { btn.textContent = label; }, 1600); return; }
+    alt = { range: { from: sel.from, to: sel.to }, original: sel.text, options: j.options, i: 0 };
+    showAlt(0);
+  } finally { if (btn.textContent.endsWith('…')) btn.textContent = label; btn.disabled = false; }
+}
+el.fmt.addEventListener('click', (e) => { const b = e.target.closest('[data-alt]'); if (b) askAlt(b.dataset.alt, b); });
+altBar.addEventListener('mousedown', (e) => e.preventDefault());
+altBar.addEventListener('click', (e) => {
+  const step = e.target.closest('[data-step]'), act = e.target.closest('[data-alt-act]');
+  if (step) showAlt(alt.i + Number(step.dataset.step));
+  if (act) endAlt(act.dataset.altAct === 'keep');
+});
+addEventListener('keydown', (e) => {
+  if (!alt) return;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); showAlt(alt.i + (e.key === 'ArrowRight' ? 1 : -1)); }
+  else if (e.key === 'Enter') { e.preventDefault(); endAlt(true); }
+  else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); endAlt(false); }
+  else if (!e.metaKey && !e.ctrlKey && e.key.length === 1) endAlt(true);   // typing on keeps what's there
+}, true);
+document.addEventListener('mousedown', (e) => { if (alt && !altBar.contains(e.target)) endAlt(true); });
+addEventListener('scroll', () => placeAlt(), { passive: true });
+
 let typeT;
 function showPeek() {
   const tail = (state.transcript + (el.interim.textContent ? ' ' + el.interim.textContent : '')).trim();
