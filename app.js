@@ -13,6 +13,25 @@ The other piece is that nobody reads the tooltips. We wrote all this helper copy
 And honestly I'd rather cut features than explain them. If a setting needs a paragraph to justify it then maybe it shouldn't be a setting.
 The last thing is the empty states. Right now a blank dashboard feels like a dead end, and it should feel like an invitation.`;
 
+// The sample's themes and ideas are saved here rather than asked for, so trying the sample never
+// calls the model. `line` is the sample line each idea first appears in, so they land as it's "said".
+const SAMPLE_THEMES = [
+  { name: 'time to value', ideas: [
+    { line: 0, label: 'onboarding is too long', cues: ['onboarding', 'too long', 'six screens', 'sign up', 'fill out', 'forms'] },
+    { line: 1, label: 'first win under a minute', cues: ['first win', 'under a minute', 'fake data', 'sample data', 'see it working'] }] },
+  { name: 'teaching by doing', ideas: [
+    { line: 2, label: 'nobody reads the tooltips', cues: ['tooltips', 'helper copy', 'dismissed', 'hints', 'ignored'] },
+    { line: 2, label: 'teach by doing, not by telling', cues: ['teach by doing', 'show don\'t tell', 'learn by using', 'hands-on'] }] },
+  { name: 'simplicity', ideas: [
+    { line: 3, label: 'rather cut features than explain them', cues: ['cut features', 'fewer features', 'remove', 'trim'] },
+    { line: 3, label: 'a setting that needs a paragraph', cues: ['setting', 'settings', 'paragraph', 'justify', 'options'] }] },
+  { name: 'empty states', ideas: [
+    { line: 4, label: 'blank dashboard feels like a dead end', cues: ['blank dashboard', 'dead end', 'blank screen', 'empty state'] },
+    { line: 4, label: 'should feel like an invitation', cues: ['invitation', 'inviting', 'welcome', 'next step'] }] },
+];
+let sampling = false;   // true while the transcript is exactly the sample (or the start of it)
+const stillSample = () => sampling && SAMPLE.startsWith(state.transcript.trim());
+
 const $ = (id) => document.getElementById(id);
 const el = {
   rail: $('rail'), list: $('phrases'), transcript: $('transcript'), interim: $('interim'),
@@ -119,6 +138,7 @@ async function pullModel() {
   }
 }
 function pull(includeTail, wait = 900) {
+  if (stillSample()) return;                    // the sample's ideas are already known
   if (model === 'off') return pullLocal(includeTail);
   if (!includeTail) return;                    // wait for a finished thought before spending a call
   clearTimeout(pullT); pullT = setTimeout(pullModel, wait); save();
@@ -471,8 +491,14 @@ $('typeIt').addEventListener('click', () => {
   el.transcript.focus();
 });
 el.sample.addEventListener('click', () => {
+  sampling = true;
   const lines = SAMPLE.split('\n');
-  lines.forEach((line, i) => setTimeout(() => say(line), i * 650));
+  lines.forEach((line, i) => setTimeout(() => {
+    say(line);
+    let added = 0;
+    for (const t of SAMPLE_THEMES) for (const idea of t.ideas) if (idea.line === i && addPhrase(idea.label, false, idea.cues, themeFor(t.name))) added++;
+    if (added) { renderPhrases(true); sync(); save(); }
+  }, i * 650));
   setTimeout(afterTalk, lines.length * 650);
 });
 
@@ -484,7 +510,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function cancelAdvance() { wantAdvance = false; clearTimeout(advT); }
 async function afterTalk() {
   wantAdvance = true; clearTimeout(pullT);
-  if (model === 'off') pullLocal(true); else await pullModel();
+  if (stillSample()) { /* already picked */ } else if (model === 'off') pullLocal(true); else await pullModel();
   while (inFlight) await sleep(250);
   if (!wantAdvance || state.mode !== 'spill' || !state.phrases.length) return;
   status('picker', 'Now write it your way.');
@@ -681,7 +707,7 @@ el.reset.addEventListener('click', () => {
   clearTimeout(armed); el.reset.classList.remove('armed'); el.reset.innerHTML = 'New<span class="long"> note</span>';
   if (listening) el.mic.click();
   state = { transcript: '', draft: '', draftHTML: '', phrases: [], themes: [], removed: [], mode: 'spill', seq: 0, tseq: 0 };
-  rendered.clear(); painted.clear(); cancelAdvance(); usedBefore = new Set(); asked = ''; typing = false; msg.mic = ''; status('picker', '');
+  rendered.clear(); painted.clear(); cancelAdvance(); sampling = false; usedBefore = new Set(); asked = ''; typing = false; msg.mic = ''; status('picker', '');
   el.transcript.value = ''; ed?.editor.commands.clearContent(true);
   setMode('spill'); showPeek();
 });
