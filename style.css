@@ -966,3 +966,11 @@ body.in-library .dock .mode, body.in-library .dock-mid, body.in-library .dock-ri
 ::view-transition-group(settings-band) { z-index: 99; animation: none; }
 ::view-transition-old(settings-band) { display: none; }
 ::view-transition-new(settings-band) { animation: none; }
+
+/* Renaming a note: the title is edited where it sits, with the same underline as the access code. */
+.note-current { cursor: text; border-radius: 4px; }
+.renaming { outline: none; white-space: normal; overflow: visible; box-shadow: inset 0 -2px 0 var(--accent); cursor: text; }
+.lib-meta .lib-ren { margin-left: auto; }
+.lib-meta .lib-ren + .lib-del { margin-left: 0; }
+.lib-ren { font-size: var(--fs-s); font-weight: 600; color: var(--faint); padding: 0; }
+@media (hover: hover) and (pointer: fine) { .lib-ren:hover { color: var(--ink); } .note-current:hover { color: var(--accent); } }

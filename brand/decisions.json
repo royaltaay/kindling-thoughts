@@ -2,6 +2,15 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "rename-notes",
+      "date": "2026-11-28",
+      "area": "interaction",
+      "title": "Notes can be renamed in place",
+      "decision": "Click the note title in the header, or Rename on the notes page, and the title becomes editable where it sits, underlined in the accent. Enter or clicking away saves; Escape cancels; clearing it returns to the automatic title (the first theme, or the first words).",
+      "why": "The automatic title is a good start, not always the right name.",
+      "status": "current"
+    },
+    {
       "id": "notes-page",
       "date": "2026-11-28",
       "area": "interaction",

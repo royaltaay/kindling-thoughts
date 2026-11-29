@@ -766,7 +766,7 @@ el.copy.addEventListener('click', async () => {
 /* ---------- your notes: a page, not a menu ----------
    The wordmark opens the list of notes as its own page on the grid. Choosing one takes you back in. */
 const homeBtn = $('homeBtn'), library = $('library');
-const titleOf = (n) => n.themes?.[0]?.name || (n.transcript || n.draft || '').trim().split(/\s+/).slice(0, 6).join(' ') || 'Empty note';
+const titleOf = (n) => n.title || n.themes?.[0]?.name || (n.transcript || n.draft || '').trim().split(/\s+/).slice(0, 6).join(' ') || 'Empty note';
 const when = (t) => { const d = new Date(t), now = new Date(); return d.toDateString() === now.toDateString() ? d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : d.toLocaleDateString([], { month: 'short', day: 'numeric' }); };
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 let armedId = null, armT;
@@ -779,7 +779,7 @@ function renderNotes() {
       <li class="lib-item ${n.id === state.id ? 'current' : ''}">
         <span class="lib-num">${String(i + 1).padStart(2, '0')}</span>
         <button class="lib-open" data-open="${n.id}"><span class="lib-title">${esc(titleOf(n))}</span></button>
-        <p class="lib-meta">${n.id === state.id ? 'Open now' : when(n.updated)}${n.themes.length ? ` · ${plural(n.themes.length, 'theme')}, ${plural(n.phrases.length, 'idea')}` : ''}<button class="lib-del ${armedId === n.id ? 'armed' : ''}" data-del="${n.id}">${armedId === n.id ? 'Delete this note?' : 'Delete'}</button></p>
+        <p class="lib-meta">${n.id === state.id ? 'Open now' : when(n.updated)}${n.themes.length ? ` · ${plural(n.themes.length, 'theme')}, ${plural(n.phrases.length, 'idea')}` : ''}<button class="lib-ren" data-ren="${n.id}">Rename</button><button class="lib-del ${armedId === n.id ? 'armed' : ''}" data-del="${n.id}">${armedId === n.id ? 'Delete this note?' : 'Delete'}</button></p>
       </li>`).join('')}</ol>
     <div class="lib-side">
       <button class="lib-new" ${full ? 'disabled' : ''}>New note</button>
@@ -804,9 +804,31 @@ function openNote(n) {
   setMode(state.mode); showPeek(); grow(el.transcript); renderNotes(); save();
 }
 homeBtn.addEventListener('click', () => showLibrary(!document.body.classList.contains('in-library')));
+
+// Renaming: the title becomes editable in place. Enter or leaving saves; Escape cancels;
+// clearing it goes back to the automatic title (the first theme, or the first words).
+function rename(node, n) {
+  const before = titleOf(n);
+  node.contentEditable = 'plaintext-only'; node.spellcheck = false; node.classList.add('renaming');
+  node.textContent = n.title || before; node.focus();
+  const sel = getSelection(), range = document.createRange(); range.selectNodeContents(node); sel.removeAllRanges(); sel.addRange(range);
+  let done = false;
+  const finish = (keep) => {
+    if (done) return; done = true;
+    node.removeAttribute('contenteditable'); node.classList.remove('renaming');
+    if (keep) { const t = node.textContent.replace(/\s+/g, ' ').trim().slice(0, 80); if (t) n.title = t; else delete n.title; save(); }
+    renderNotes();
+  };
+  node.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); finish(true); } if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(false); } });
+  node.addEventListener('blur', () => finish(true), { once: true });
+}
+$('noteTitle').addEventListener('click', () => { if (!$('noteTitle').isContentEditable) rename($('noteTitle'), state); });
+$('noteTitle').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !$('noteTitle').isContentEditable) { e.preventDefault(); rename($('noteTitle'), state); } });
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('in-library') && !openBand) showLibrary(false); });
 library.addEventListener('click', (e) => {
-  const open = e.target.closest('[data-open]'), del = e.target.closest('[data-del]');
+  const open = e.target.closest('[data-open]'), del = e.target.closest('[data-del]'), ren = e.target.closest('[data-ren]');
+  if (ren) { const n = book.notes.find((x) => x.id === ren.dataset.ren); const t = ren.closest('.lib-item').querySelector('.lib-title'); if (n && t) rename(t, n); return; }
+  if (e.target.closest('.lib-title.renaming')) return;
   if (e.target.closest('.lib-new')) {
     if (book.notes.length >= MAX_NOTES) return;
     const n = blankNote(); book.notes.push(n); openNote(n); showLibrary(false); return;
