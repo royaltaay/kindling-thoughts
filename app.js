@@ -16,13 +16,13 @@ The last thing is the empty states. Right now a blank dashboard feels like a dea
 const $ = (id) => document.getElementById(id);
 const el = {
   rail: $('rail'), list: $('phrases'), transcript: $('transcript'), interim: $('interim'),
-  draft: $('draft'), mirror: $('mirror'), lines: $('lines'), mic: $('mic'), status: $('status'),
+  draft: $('draft'), fmt: $('fmt'), lines: $('lines'), mic: $('mic'), status: $('status'),
   count: $('count'), tally: $('tally'), sample: $('sample'), add: $('add'), addInput: $('addInput'),
   copy: $('copy'), reset: $('reset'), said: $('saidMirror'), sheet: $('sheet'), grab: $('grab'), peek: $('peek'), body: $('sheetBody'),
   stage: document.querySelector('.stage'),
 };
 
-let state = { transcript: '', draft: '', phrases: [], themes: [], removed: [], mode: 'spill', seq: 0, tseq: 0 };
+let state = { transcript: '', draft: '', draftHTML: '', phrases: [], themes: [], removed: [], mode: 'spill', seq: 0, tseq: 0 };
 try { state = { ...state, ...JSON.parse(localStorage.getItem(STORE) || '{}') }; } catch {}
 state.themes ||= []; state.tseq ||= 0;
 
@@ -215,11 +215,8 @@ el.list.addEventListener('click', (e) => {
 // Placing a phrase must not steal focus from the draft (on a phone that would drop the keyboard).
 el.list.addEventListener('mousedown', (e) => { if (state.mode === 'write') e.preventDefault(); });
 function insertPhrase(p) {
-  const d = el.draft;
-  if (document.activeElement !== d) { d.focus(); d.selectionStart = d.selectionEnd = d.value.length; }
-  const s = d.selectionStart, before = d.value.slice(0, s);
-  d.setRangeText((before && !/\s$/.test(before) ? ' ' : '') + p.text, s, d.selectionEnd, 'end');
-  d.dispatchEvent(new Event('input')); buzz();
+  if (!ed) return;
+  ed.insert(p.text); buzz();
 }
 el.list.addEventListener('keydown', (e) => {
   if (e.key !== 'Enter' || !e.target.matches('.label')) return;
@@ -272,10 +269,9 @@ function findAll(toks, key) {
   return out;
 }
 
-let usedBefore = new Set();
-function sync() {
-  const text = state.draft;
-  // Every spot any idea or theme shows up; then each takes its earliest spot nobody else has.
+// Which ideas and themes your draft covers, and where: every spot any of them shows up, then each
+// takes its earliest spot nobody else has. The editor turns the spans into underlines.
+function matchDraft(text) {
   const toks = tokens(text), cands = [];
   for (const p of state.phrases) for (const k of [p.key, ...(p.cues || [])]) for (const m of findAll(toks, k)) cands.push({ id: p.id, color: hue(p), ...m, idea: 1 });
   for (const t of state.themes) for (const m of findAll(toks, t.key)) cands.push({ id: t.id, color: 'var(--accent, var(--ink))', ...m, idea: 0 });
@@ -283,15 +279,15 @@ function sync() {
   const taken = [], matched = new Set();
   for (const c of cands) {
     if (matched.has(c.id) || taken.some((t) => c.s < t.e && t.s < c.e)) continue;
-    taken.push(c); matched.add(c.id);
+    taken.push({ ...c, cls: c.idea ? '' : 'of-theme' }); matched.add(c.id);
   }
-  taken.sort((a, b) => a.s - b.s);
-  let html = '', at = 0;
-  for (const h of taken) {
-    html += esc(text.slice(at, h.s)) + `<mark data-id="${h.id}" class="${h.idea ? '' : 'of-theme'}" style="--c:${h.color}">${esc(text.slice(h.s, h.e))}</mark>`;
-    at = h.e;
-  }
-  el.mirror.innerHTML = html + esc(text.slice(at)) + ' ';
+  return { taken, matched };
+}
+let usedBefore = new Set(), lastMatch = { taken: [], matched: new Set() }, editing = false;
+function sync() {
+  if (ed && !editing) ed.refresh();                // redraws underlines; the editor calls matchDraft
+  else if (!ed) lastMatch = matchDraft(state.draft);
+  const { matched } = lastMatch;
 
   let used = 0;
   for (const li of el.list.children) {
@@ -330,16 +326,17 @@ function drawLines() {
   if (travelling) return;                         // geometry is mid-flight during a mode switch
   const live = new Set();
   if (state.mode === 'write' && !phone.matches) {  // on a phone the underline carries it
-    const rail = el.rail.getBoundingClientRect(), margin = el.draft.getBoundingClientRect().left - 12;
+    const rail = el.rail.getBoundingClientRect(), margin = el.draft.getBoundingClientRect().left - 12, listRight = el.list.getBoundingClientRect().right;
     const rows = new Map();                        // text line -> how many dots already sit at its margin
-    for (const mark of el.mirror.querySelectorAll('mark')) {
+    for (const mark of el.draft.querySelectorAll('mark[data-id]')) {
       const li = el.list.querySelector(`[data-id="${mark.dataset.id}"]`), to = mark.getClientRects()[0];
       if (!li || !to) continue;
       const from = li.querySelector('.label, .theme-name').getBoundingClientRect(), cy = from.top + from.height / 2;
       if (cy < rail.top - 4 || cy > rail.bottom + 4) continue;
       const row = Math.round(to.top), n = rows.get(row) || 0;
       rows.set(row, n + 1);
-      const sx = from.right + 10, ex = margin - n * 7, ey = to.top + to.height / 2, k = Math.max(16, (ex - sx) * 0.5);
+      // Every line leaves from the column's edge, so none cross the words.
+      const sx = listRight + 8, ex = margin - n * 7, ey = to.top + to.height / 2, k = Math.max(16, (ex - sx) * 0.5);
       let g = paths.get(mark.dataset.id);
       if (!g) {
         g = svg('g', 'link'); g.dataset.id = mark.dataset.id;
@@ -361,47 +358,90 @@ function drawLines() {
 // The idea under the pointer brings its line and its words forward.
 function hot(id) {
   for (const g of paths.values()) g.classList.toggle('hot', g.dataset.id === id);
-  for (const m of el.mirror.querySelectorAll('mark')) m.classList.toggle('hot', m.dataset.id === id);
+  for (const m of el.draft.querySelectorAll('mark[data-id]')) m.classList.toggle('hot', m.dataset.id === id);
   for (const m of el.said.querySelectorAll('mark')) m.classList.toggle('hot', m.dataset.id === id);
   for (const li of el.list.children) li.classList.toggle('hot', li.dataset.id === id);
   document.body.classList.toggle('linking', !!id);
 }
 // And the other way: pointing at underlined words in the draft finds their idea.
-// The draft's textarea sits over the highlight layer, so hit-test the marks by position.
-let hoverQueued = null;
-el.draft.addEventListener('pointermove', (e) => {
-  if (hoverQueued || e.pointerType !== 'mouse') return;
-  hoverQueued = requestAnimationFrame(() => {
-    hoverQueued = null;
-    let id = null;
-    for (const m of el.mirror.querySelectorAll('mark')) {
-      for (const r of m.getClientRects()) if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) id = m.dataset.id;
-    }
-    hot(id);
-  });
-});
+el.draft.addEventListener('pointerover', (e) => { const m = e.target.closest('mark[data-id]'); hot(m ? m.dataset.id : null); });
 el.draft.addEventListener('pointerleave', () => hot(null));
 el.list.addEventListener('pointerover', (e) => { const li = e.target.closest('.phrase, .theme'); if (li) hot(li.dataset.id); });
 el.list.addEventListener('pointerleave', () => hot(null));
 // While you type, the lines step back; they return once you pause.
 let typingT;
-el.draft.addEventListener('input', () => {
+function typed() {
   document.body.classList.add('writing');
   clearTimeout(typingT); typingT = setTimeout(() => document.body.classList.remove('writing'), 1200);
-});
+}
 let lastW = innerWidth;
 addEventListener('scroll', queueLines, { passive: true });
 addEventListener('resize', () => {
-  if (innerWidth !== lastW) { lastW = innerWidth; grow(el.draft); grow(el.transcript); }   // a toolbar hiding isn't a resize
+  if (innerWidth !== lastW) { lastW = innerWidth; grow(el.transcript); }   // a toolbar hiding isn't a resize
   queueLines();
 });
 el.rail.addEventListener('scroll', queueLines, { passive: true });
 new ResizeObserver(queueLines).observe(el.stage);
 new ResizeObserver(queueLines).observe(el.rail);
-document.fonts?.ready.then(() => { grow(el.draft); queueLines(); });
+document.fonts?.ready.then(() => queueLines());
 
 /* ---------- writing ---------- */
-el.draft.addEventListener('input', () => { state.draft = el.draft.value; grow(el.draft); sync(); save(); });
+/* ---------- the draft editor ----------
+   Rich text (headings, bold, italic, lists, quotes; Markdown shortcuts like **bold** and "- " work too),
+   with the browser's own spell check. Loaded the first time you open Write, so Talk stays light. */
+let ed = null, edLoading = null;
+const paras = (t) => t.split(/\n{2,}/).map((p) => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('');
+function ensureEditor() {
+  if (ed || edLoading) return edLoading;
+  edLoading = import('./vendor/editor.js').then(({ createEditor }) => {
+    ed = createEditor({
+      element: el.draft,
+      html: state.draftHTML || (state.draft ? paras(state.draft) : ''),
+      placeholder: 'Write it your way. Use an idea and it connects itself.',
+      decorate: (text) => { lastMatch = matchDraft(text); return lastMatch.taken; },
+      onChange: (text, html) => {
+        state.draft = text; state.draftHTML = html;
+        editing = true; sync(); editing = false;
+        typed(); save();
+      },
+    });
+    ed.editor.on('selectionUpdate', placeFmt); ed.editor.on('blur', () => setTimeout(placeFmt, 0)); ed.editor.on('focus', placeFmt);
+    ed.editor.on('transaction', () => { if (!fmtHidden()) markFmt(); });
+    sync();
+    return ed;
+  });
+  return edLoading;
+}
+
+// Formatting bar: appears over a selection (below it on a phone, where the system menu sits above).
+const fmtHidden = () => el.fmt.hidden;
+function markFmt() {
+  for (const b of el.fmt.children) {
+    const c = b.dataset.cmd;
+    b.setAttribute('aria-pressed', c === 'heading' ? ed.editor.isActive('heading') : ed.editor.isActive(c));
+  }
+}
+function placeFmt() {
+  const e = ed?.editor;
+  const show = e && state.mode === 'write' && (e.isFocused || el.fmt.contains(document.activeElement)) && !e.state.selection.empty;
+  el.fmt.hidden = !show;
+  if (!show) return;
+  markFmt();
+  const { from, to } = e.state.selection, a = e.view.coordsAtPos(from), b = e.view.coordsAtPos(to);
+  const w = el.fmt.offsetWidth, x = Math.min(Math.max(8, (a.left + b.right) / 2 - w / 2), innerWidth - w - 8);
+  const floor = document.querySelector('.bar').getBoundingClientRect().bottom + 8;   // never over the header
+  let y = Math.min(a.top, b.top) - el.fmt.offsetHeight - 10;
+  if (phone.matches || y < floor) y = Math.max(a.bottom, b.bottom) + 10;         // below when there's no room above
+  el.fmt.style.left = x + 'px'; el.fmt.style.top = y + 'px';
+}
+el.fmt.addEventListener('mousedown', (e) => e.preventDefault());   // keep the selection
+el.fmt.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-cmd]'); if (!b || !ed) return;
+  const c = ed.editor.chain().focus(), cmd = b.dataset.cmd;
+  ({ bold: () => c.toggleBold(), italic: () => c.toggleItalic(), heading: () => c.toggleHeading({ level: 2 }), bulletList: () => c.toggleBulletList(), blockquote: () => c.toggleBlockquote() })[cmd]().run();
+  markFmt();
+});
+addEventListener('scroll', () => { if (!el.fmt.hidden) placeFmt(); }, { passive: true });
 
 let typeT;
 function showPeek() {
@@ -451,7 +491,7 @@ async function afterTalk() {
   advT = setTimeout(() => {
     if (!wantAdvance || listening || state.mode !== 'spill') return;
     wantAdvance = false; status('picker', ''); go('write', true);
-    if (!phone.matches) setTimeout(() => el.draft.focus({ preventScroll: true }), 900);   // once everything has landed
+    if (!phone.matches) setTimeout(() => ed?.editor.commands.focus('end'), 900);   // once everything has landed
   }, still.matches ? 900 : 1900);
 }
 
@@ -562,7 +602,7 @@ function setMode(mode) {
   state.mode = mode; document.body.dataset.mode = mode; openSheet(false);
   document.querySelectorAll('[data-go]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.go === mode));
   renderPhrases(); refreshBlank();
-  if (mode === 'write') { pull(true); grow(el.draft); } else grow(el.transcript);
+  if (mode === 'write') { pull(true); ensureEditor(); } else { grow(el.transcript); el.fmt.hidden = true; }
   sync(); save();
 }
 // Switching modes, each phrase travels to its new place; lines draw once everything has landed.
@@ -576,45 +616,76 @@ function go(mode, auto = false) {
 }
 document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => go(b.dataset.go)));
 
-/* ---------- accent picker ----------
+/* ---------- accent and appearance ----------
    One colour marks everything that's been used: strikes, underlines, lines, counts and the mic.
-   Every option is dark enough to carry the mic's white icon. */
+   Appearance is Light, Dark or Device (follows the system). In dark, the accent is lifted toward white
+   so it reads on the dark paper, and Ink becomes the paper-white. */
 const ACCENTS = [['Cobalt', '#1f3fff'], ['Signal red', '#e4002b'], ['Orange', '#d9480f'], ['Forest', '#0b7a4f'], ['Violet', '#6a2ff0'], ['Ink', '#1c1915']];
-const accentBtn = $('accentBtn'), swatches = $('swatches');
-const currentAccent = () => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim().toLowerCase();
-swatches.innerHTML = ACCENTS.map(([name, hex]) => `<button class="swatch" data-hex="${hex}" style="--s:${hex}" aria-label="${name}"></button>`).join('');
-function markAccent() { const now = currentAccent(); for (const b of swatches.children) b.setAttribute('aria-pressed', b.dataset.hex === now); }
-function pickerOpen(on) { swatches.hidden = !on; accentBtn.setAttribute('aria-expanded', on); if (on) { markAccent(); swatches.querySelector('[aria-pressed="true"]')?.focus(); } }
+const accentBtn = $('accentBtn'), swatches = $('swatches'), swatchRow = $('swatchRow'), schemeRow = $('schemeRow');
+const darkQuery = matchMedia('(prefers-color-scheme: dark)');
+const pref = (k, d) => { try { return localStorage.getItem(k) || d; } catch { return d; } };
+const keep = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+const isDark = () => { const s = pref('spill.scheme', 'system'); return s === 'dark' || (s === 'system' && darkQuery.matches); };
+function applyLook() {
+  const dark = isDark(), hex = pref('spill.accent', '#1f3fff'), root = document.documentElement;
+  if (dark) root.dataset.dark = ''; else delete root.dataset.dark;
+  root.style.setProperty('--accent', !dark ? hex : hex.toLowerCase() === '#1c1915' ? '#ece7df' : `color-mix(in srgb, ${hex} 68%, white)`);
+  $('themeColor').content = dark ? '#151311' : '#fcfbf8';
+  for (const b of swatchRow.children) b.setAttribute('aria-pressed', b.dataset.hex === hex.toLowerCase());
+  for (const b of schemeRow.children) b.setAttribute('aria-pressed', b.dataset.scheme === pref('spill.scheme', 'system'));
+  queueLines();
+}
+swatchRow.innerHTML = ACCENTS.map(([name, hex]) => `<button class="swatch" data-hex="${hex}" style="--s:${hex}" aria-label="${name}"></button>`).join('');
+function pickerOpen(on) { swatches.hidden = !on; accentBtn.setAttribute('aria-expanded', on); if (on) { applyLook(); swatchRow.querySelector('[aria-pressed="true"]')?.focus(); } }
 accentBtn.addEventListener('click', () => pickerOpen(swatches.hidden));
-swatches.addEventListener('click', (e) => {
+swatchRow.addEventListener('click', (e) => {
   const b = e.target.closest('.swatch'); if (!b) return;
-  document.documentElement.style.setProperty('--accent', b.dataset.hex);
-  try { localStorage.setItem('spill.accent', b.dataset.hex); } catch {}
-  markAccent(); buzz(); pickerOpen(false); accentBtn.focus();
+  keep('spill.accent', b.dataset.hex); applyLook(); buzz(); pickerOpen(false); accentBtn.focus();
 });
+schemeRow.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-scheme]'); if (!b) return;
+  keep('spill.scheme', b.dataset.scheme); buzz();
+  if (document.startViewTransition && !still.matches) quiet(document.startViewTransition(applyLook)); else applyLook();
+});
+darkQuery.addEventListener('change', () => { if (pref('spill.scheme', 'system') === 'system') applyLook(); });
 document.addEventListener('click', (e) => { if (!swatches.hidden && !e.target.closest('.accent-pick')) pickerOpen(false); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !swatches.hidden) { pickerOpen(false); accentBtn.focus(); } });
+applyLook();
+
+/* ---------- hide marks ---------- */
+const marksBtn = $('marks');
+function setClean(on) {
+  document.body.classList.toggle('clean', on);
+  marksBtn.setAttribute('aria-pressed', on); marksBtn.textContent = on ? 'Show marks' : 'Hide marks';
+  keep('spill.clean', on ? '1' : ''); queueLines();
+}
+marksBtn.addEventListener('click', () => setClean(!document.body.classList.contains('clean')));
+setClean(pref('spill.clean', '') === '1');
 
 /* ---------- housekeeping ---------- */
 el.copy.addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(state.draft); el.copy.textContent = 'Copied'; } catch { el.copy.textContent = 'Copy failed'; }
-  setTimeout(() => (el.copy.textContent = 'Copy draft'), 1400);
+  try {
+    if (window.ClipboardItem && ed) await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([ed.html()], { type: 'text/html' }), 'text/plain': new Blob([ed.text()], { type: 'text/plain' }) })]);
+    else await navigator.clipboard.writeText(state.draft);
+    el.copy.textContent = 'Copied';
+  } catch { el.copy.textContent = 'Copy failed'; }
+  setTimeout(() => (el.copy.innerHTML = 'Copy<span class="long"> draft</span>'), 1400);
 });
 let armed;
 el.reset.addEventListener('click', () => {
   if (!el.reset.classList.contains('armed')) {
-    el.reset.classList.add('armed'); el.reset.textContent = 'Clear everything?';
-    armed = setTimeout(() => { el.reset.classList.remove('armed'); el.reset.textContent = 'New note'; }, 3000);
+    el.reset.classList.add('armed'); el.reset.textContent = phone.matches ? 'Clear?' : 'Clear everything?';
+    armed = setTimeout(() => { el.reset.classList.remove('armed'); el.reset.innerHTML = 'New<span class="long"> note</span>'; }, 3000);
     return;
   }
-  clearTimeout(armed); el.reset.classList.remove('armed'); el.reset.textContent = 'New note';
+  clearTimeout(armed); el.reset.classList.remove('armed'); el.reset.innerHTML = 'New<span class="long"> note</span>';
   if (listening) el.mic.click();
-  state = { transcript: '', draft: '', phrases: [], themes: [], removed: [], mode: 'spill', seq: 0, tseq: 0 };
+  state = { transcript: '', draft: '', draftHTML: '', phrases: [], themes: [], removed: [], mode: 'spill', seq: 0, tseq: 0 };
   rendered.clear(); painted.clear(); cancelAdvance(); usedBefore = new Set(); asked = ''; typing = false; msg.mic = ''; status('picker', '');
-  el.transcript.value = ''; el.draft.value = '';
+  el.transcript.value = ''; ed?.editor.commands.clearContent(true);
   setMode('spill'); showPeek();
 });
 
-el.transcript.value = state.transcript; el.draft.value = state.draft;
+el.transcript.value = state.transcript;
 state.phrases.forEach((p) => { rendered.add(p.id); painted.add(p.id); });   // nothing sweeps in on reload
 setMode(state.mode); showPeek();

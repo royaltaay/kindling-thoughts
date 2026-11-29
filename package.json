@@ -5,5 +5,15 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
     "zod": "^4"
+  },
+  "devDependencies": {
+    "@tiptap/core": "^3.35.1",
+    "@tiptap/extensions": "^3.35.1",
+    "@tiptap/pm": "^3.35.1",
+    "@tiptap/starter-kit": "^3.35.1",
+    "esbuild": "^0.28.2"
+  },
+  "scripts": {
+    "build:editor": "esbuild src/editor.js --bundle --format=esm --minify --target=es2020 --outfile=vendor/editor.js"
   }
 }

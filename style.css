@@ -55,7 +55,7 @@ textarea:focus-visible, .label:focus-visible, .add input:focus-visible { outline
 .wordmark { font-weight: 700; font-size: var(--fs-l); letter-spacing: -.03em; }
 .wordmark { white-space: nowrap; }
 /* On a phone the header is tight: the wordmark shortens to "kindling" rather than wrapping. */
-@media (max-width: 420px) { .wm-rest { display: none; } }
+@media (max-width: 420px) { .wm-rest, .long { display: none; } }
 .actions { display: flex; justify-content: flex-end; align-items: center; gap: 4px; margin-right: -12px; }
 .quiet { padding: 8px 12px; border-radius: 999px; font-size: var(--fs-s); color: var(--soft); transition: color var(--t-fast), background var(--t-fast); }
 .quiet.armed { color: var(--ink); background: var(--wash); font-weight: 600; }
@@ -154,17 +154,43 @@ textarea::placeholder { color: var(--faint); }
 .status:empty { display: none; }
 
 .draft-wrap { position: relative; max-width: 39em; }
-#draft, .mirror {
+#draft {
   font-family: var(--prose); font-size: var(--fs-prose); line-height: 1.75; letter-spacing: 0;
   white-space: pre-wrap; overflow-wrap: break-word; padding: 0; margin: 0;
 }
 #draft { position: relative; min-height: 60vh; }
-.mirror { position: absolute; inset: 0; color: transparent; pointer-events: none; }
-.mirror mark {
-  color: transparent; border-radius: 6px; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+#draft mark {
+  color: inherit; border-radius: 6px; -webkit-box-decoration-break: clone; box-decoration-break: clone;
   background: color-mix(in srgb, var(--c) 12%, transparent);
   box-shadow: inset 0 -2px 0 var(--c);
 }
+/* The editor itself: your words in the prose face, with real structure. */
+.draft-editor { outline: none; min-height: inherit; white-space: pre-wrap; overflow-wrap: break-word; caret-color: var(--accent, var(--ink)); }
+.draft-editor > * { margin: 0; }
+.draft-editor > * + * { margin-top: .85em; }                       /* a clear gap between paragraphs */
+.draft-editor > :is(h1, h2, h3) { margin-top: 1.3em; font-weight: 600; line-height: 1.2; letter-spacing: -.01em; }
+.draft-editor > :first-child { margin-top: 0; }
+.draft-editor li > p { margin: 0; }
+.draft-editor h1 { font-size: 1.6em; } .draft-editor h2 { font-size: 1.3em; } .draft-editor h3 { font-size: 1.1em; }
+.draft-editor ul, .draft-editor ol { margin: 0; padding-left: 1.3em; }
+.draft-editor li + li { margin-top: .3em; }
+.draft-editor blockquote { margin: 0; padding-left: 1em; border-left: 2px solid var(--ink); color: var(--soft); }
+.draft-editor strong { font-weight: 700; }
+.draft-editor a { color: inherit; text-decoration: underline; text-underline-offset: .15em; }
+.draft-editor hr { border: 0; border-top: 1px solid var(--hair); margin: 1.5em 0; }
+.draft-editor p.is-editor-empty:first-child::before { content: attr(data-placeholder); float: left; height: 0; color: var(--faint); pointer-events: none; }
+.draft-editor ::selection { background: color-mix(in srgb, var(--accent, var(--ink)) 20%, transparent); }
+
+/* Formatting bar over a selection: ink on paper, same hairline language as everything else. */
+.fmt {
+  position: fixed; z-index: 9; display: flex; gap: 2px; padding: 4px;
+  background: var(--ink); color: var(--paper); border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(0,0,0,.18); animation: pop-in var(--t-fast) var(--ease);
+}
+.fmt[hidden] { display: none; }
+.fmt button { min-width: 36px; height: 34px; padding: 0 10px; border-radius: 6px; font-size: var(--fs-s); font-weight: 600; color: inherit; opacity: .75; transition: opacity var(--t-fast), background var(--t-fast); }
+.fmt button[aria-pressed="true"] { opacity: 1; background: color-mix(in srgb, var(--paper) 18%, transparent); }
+@media (hover: hover) and (pointer: fine) { .fmt button:hover { opacity: 1; } }
 
 /* ---------- where each idea came from ----------
    What you said keeps a faint tint, in the accent, over the words each idea was drawn from.
@@ -201,7 +227,7 @@ body.linking .lines .link.hot { opacity: 1; }
 }
 .lines .link.on .ln { stroke-dashoffset: 0; }
 .lines .end { fill: currentColor; }
-.mirror mark { transition: box-shadow var(--t) var(--ease), background var(--t) var(--ease); }
+#draft mark { transition: box-shadow var(--t) var(--ease), background var(--t) var(--ease); }
 .phrase .label { transition: opacity var(--t) var(--ease), background var(--t-fast); }
 body.linking .phrase.hot .label { opacity: 1; background: var(--wash); }
 body[data-mode="spill"] .lines { display: none; }
@@ -214,7 +240,7 @@ body[data-mode="write"] .dock { display: none; }
 .mic {
   pointer-events: auto; position: relative; width: 72px; height: 72px; border-radius: 50%;
   background: var(--ink); color: var(--paper); display: grid; place-items: center;
-  box-shadow: 0 10px 28px rgba(23,21,59,.26); transition: transform var(--t-fast) var(--ease);
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--ink) 26%, transparent); transition: transform var(--t-fast) var(--ease);
 }
 .mic:active { transform: scale(.94); }
 .mic svg { grid-area: 1 / 1; transition: opacity var(--t) var(--ease), transform var(--t) var(--ease); }
@@ -233,11 +259,16 @@ body[data-mode="write"] .dock { display: none; }
 .accent-btn span { width: 14px; height: 14px; border-radius: 50%; background: var(--accent, var(--ink)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 20%, transparent); transition: transform var(--t-fast) var(--ease); }
 .accent-btn:active span { transform: scale(.85); }
 .swatches {
-  position: absolute; right: 0; top: calc(100% + 8px); z-index: 8; display: flex; gap: 6px; padding: 8px;
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 8; display: grid; gap: 10px; padding: 10px;
   background: var(--paper); border: 1px solid var(--ink); transform-origin: top right;
   animation: pop-in var(--t) var(--ease);
 }
 .swatches[hidden] { display: none; }
+.swatch-row { display: flex; gap: 6px; }
+.scheme-row { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--ink); }
+.scheme-row button { padding: 7px 0; font-size: var(--fs-s); font-weight: 600; color: var(--soft); transition: color var(--t-fast), background var(--t-fast); }
+.scheme-row button + button { border-left: 1px solid var(--ink); }
+.scheme-row button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 @keyframes pop-in { from { opacity: 0; transform: scale(.96) translateY(-4px); } }
 .swatch { position: relative; width: 28px; height: 28px; border-radius: 50%; background: var(--s); transition: transform var(--t-fast) var(--ease); }
 .swatch::before { content: ""; position: absolute; inset: -4px; }
@@ -337,7 +368,7 @@ html.auto-advance::view-transition-new(draft) { animation-duration: 560ms; anima
   .dock .mode::after { bottom: 16px; }
   .dock-mid { width: 96px; }
   .dock-mid > * { grid-area: 1 / 1; transition: opacity var(--t) var(--ease), transform var(--t) var(--ease); }
-  .mic { width: 64px; height: 64px; margin-top: -24px; box-shadow: 0 8px 22px rgba(23,21,59,.24), 0 0 0 6px var(--paper); }
+  .mic { width: 64px; height: 64px; margin-top: -24px; box-shadow: 0 8px 22px color-mix(in srgb, var(--ink) 24%, transparent), 0 0 0 6px var(--paper); }
   .tally { display: block; font-size: var(--fs-s); font-weight: 600; color: var(--soft); font-variant-numeric: tabular-nums; opacity: 0; transform: scale(.8); }
   .tally.all { color: var(--ink); }
   body[data-mode="write"] .mic { opacity: 0; transform: scale(.6); pointer-events: none; transition-duration: var(--t-out); }
@@ -391,8 +422,8 @@ html.auto-advance::view-transition-new(draft) { animation-duration: 560ms; anima
 [data-look="geist"] .mode { font-weight: 500; }
 [data-look="geist"] .status, [data-look="geist"] .count, [data-look="geist"] .tally { font-family: "Geist Mono", ui-monospace, monospace; font-size: .8125rem; letter-spacing: -.01em; }
 [data-look="geist"] .quiet { border-radius: 6px; }
-[data-look="geist"] #draft, [data-look="geist"] .mirror { line-height: 1.7; letter-spacing: -.011em; }
-[data-look="geist"] .mirror mark { border-radius: 3px; }
+[data-look="geist"] #draft { line-height: 1.7; letter-spacing: -.011em; }
+[data-look="geist"] #draft mark { border-radius: 3px; }
 [data-look="geist"] .mic { box-shadow: 0 4px 14px rgba(0,0,0,.2); }
 [data-look="geist"] .empty h1 { font-weight: 600; letter-spacing: -.07em; }
 
@@ -427,10 +458,10 @@ html.auto-advance::view-transition-new(draft) { animation-duration: 560ms; anima
 :is([data-look="bierut"], [data-look="poster"]) body[data-mode="write"] .phrase { padding: 8px 0; }
 :is([data-look="bierut"], [data-look="poster"]) .add { margin-left: calc(1.7em * .875 + 14px); }
 :is([data-look="bierut"], [data-look="poster"]) #transcript, :is([data-look="bierut"], [data-look="poster"]) .peek { color: var(--ink); }
-:is([data-look="bierut"], [data-look="poster"]) #draft, :is([data-look="bierut"], [data-look="poster"]) .mirror { line-height: 1.5; letter-spacing: -.012em; }
-:is([data-look="bierut"], [data-look="poster"]) .mirror mark { background: none; border-radius: 0; box-shadow: inset 0 -3px 0 var(--accent); }
+:is([data-look="bierut"], [data-look="poster"]) #draft { line-height: 1.5; letter-spacing: -.012em; }
+:is([data-look="bierut"], [data-look="poster"]) #draft mark { background: none; border-radius: 0; box-shadow: inset 0 -3px 0 var(--accent); }
 :is([data-look="bierut"], [data-look="poster"]) .lines .link { color: var(--accent); }
-:is([data-look="bierut"], [data-look="poster"]) .mirror mark.hot { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+:is([data-look="bierut"], [data-look="poster"]) #draft mark.hot { background: color-mix(in srgb, var(--accent) 10%, transparent); }
 :is([data-look="bierut"], [data-look="poster"]) .mic { background: var(--accent); box-shadow: none; }
 :is([data-look="bierut"], [data-look="poster"]) .mic[aria-pressed="true"]::before, :is([data-look="bierut"], [data-look="poster"]) .mic[aria-pressed="true"]::after { border-color: var(--accent); }
 @media (max-width: 760px) {
@@ -474,9 +505,9 @@ html.auto-advance::view-transition-new(draft) { animation-duration: 560ms; anima
 [data-look="poster"] .phrase:first-child { border-top: 5px solid var(--ink); }
 [data-look="poster"] .dot { font-size: .75rem; font-weight: 700; width: 18px; }
 [data-look="poster"] #transcript, [data-look="poster"] .said-mirror, [data-look="poster"] .peek, [data-look="poster"] .interim { font-family: var(--prose); font-size: 1.0625rem; line-height: 1.55; }
-[data-look="poster"] #draft, [data-look="poster"] .mirror { font-family: var(--prose); font-size: var(--fs-prose); line-height: 1.65; letter-spacing: 0; }
-[data-look="poster"] .mirror mark { box-shadow: inset 0 -1px 0 var(--accent); }
-[data-look="poster"] .mirror mark.hot { box-shadow: inset 0 -2px 0 var(--accent); }
+[data-look="poster"] #draft { font-family: var(--prose); font-size: var(--fs-prose); line-height: 1.65; letter-spacing: 0; }
+[data-look="poster"] #draft mark { box-shadow: inset 0 -1px 0 var(--accent); }
+[data-look="poster"] #draft mark.hot { box-shadow: inset 0 -2px 0 var(--accent); }
 [data-look="poster"] .status { font-weight: 500; }
 [data-look="poster"] ::selection { background: color-mix(in srgb, var(--accent) 18%, transparent); }
 /* Themes: when the model groups ideas, each theme is a section head (the big type), opened by the
@@ -495,7 +526,7 @@ html.auto-advance::view-transition-new(draft) { animation-duration: 560ms; anima
 [data-look="poster"] .theme.done .theme-count { color: var(--accent); }
 /* A theme you've written about directly gets the same red underline as its words in the draft. */
 [data-look="poster"] .theme-name { text-decoration: underline 2px transparent; text-underline-offset: .14em; transition: text-decoration-color var(--t) var(--ease); }
-[data-look="poster"] .theme.touched .theme-name { text-decoration-color: var(--accent); }
+
 [data-look="poster"] body.linking .theme.hot .theme-name { background: var(--wash); }
 [data-look="poster"] .phrases.grouped .phrase:first-child { border-top-width: 1px; }
 [data-look="poster"] .phrases.grouped .phrase .label { font-size: calc(var(--fs-d) * .56); font-weight: 700; letter-spacing: -.03em; line-height: 1.05; }
@@ -528,6 +559,38 @@ body[data-mode="write"] [data-look="poster"] .theme-count, [data-look="poster"] 
   [data-look="poster"] body[data-mode="write"] .phrases.grouped .theme { display: none; }
   [data-look="poster"] body[data-mode="write"] .phrase:first-child { border-top-width: 1.5px; }
 }
+
+/* ---------- quieter signals ----------
+   One signal per state, so the list stays readable:
+   - a used idea: its number turns the accent and its words step back. No strike-through.
+   - a theme: its count turns the accent once all its ideas are used. Its name is never decorated.
+   - the draft: a thin accent underline on the words that cover an idea. */
+[data-look="poster"] .phrase.used .label { text-decoration-color: transparent; opacity: .42; }
+[data-look="poster"] .phrase .label { transition: opacity var(--t) var(--ease), background var(--t-fast); }
+
+/* Hide marks: one switch turns off every annotation (underlines, lines, source tint, used states)
+   and leaves just the ideas and your writing. */
+body.clean #draft mark { box-shadow: none !important; background: none !important; }
+body.clean .lines { display: none; }
+body.clean .said-mirror mark { background: none; animation: none; }
+body.clean .phrase.used .label { opacity: 1; text-decoration-color: transparent; }
+body.clean .phrase.used .dot { color: inherit; background: var(--paper); }
+body.clean .phrase.used .dot svg { opacity: 0; }
+body.clean .theme .theme-count, body.clean .count, body.clean .tally { visibility: hidden; }
+#marks[aria-pressed="true"] { color: var(--ink); }
+
+/* ---------- dark ----------
+   Same poster, inverted: warm paper-white ink on a warm near-black. The accent is lifted toward white
+   (in app.js and the head script) so it keeps its contrast; "Ink" becomes the paper-white. */
+:root[data-look="poster"][data-dark] {
+  color-scheme: dark;
+  --ink: #ece7df; --soft: #a59e93; --faint: #6e685f; --hair: #ece7df; --wash: #26231f; --paper: #151311;
+  --p0: var(--ink); --p1: var(--ink); --p2: var(--ink); --p3: var(--ink); --p4: var(--ink); --p5: var(--ink);
+}
+:root[data-dark] .fmt { box-shadow: 0 6px 20px rgba(0,0,0,.5); }
+:root[data-dark] .accent-btn span { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 35%, transparent); }
+/* Switching appearance fades the whole page rather than snapping. */
+::view-transition-old(root).scheme, ::view-transition-new(root).scheme { animation-duration: var(--t); }
 
 /* Reduced motion: nothing travels, bounces or pulses. Fades stay, so changes still read. */
 @media (prefers-reduced-motion: reduce) {

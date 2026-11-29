@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#fcfbf8" id="themeColor">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kindling">
@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800;900&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<script>/* Poster is the look: Bierut, refined. Earlier looks stay reachable with ?look=bierut|colour|mono|geist. */try{document.documentElement.dataset.look=new URLSearchParams(location.search).get('look')||'poster'}catch(e){document.documentElement.dataset.look='poster'}try{var a=localStorage.getItem('spill.accent');if(a&&/^#[0-9a-f]{6}$/i.test(a))document.documentElement.style.setProperty('--accent',a)}catch(e){}</script>
+<script>/* Poster is the look: Bierut, refined. Earlier looks stay reachable with ?look=bierut|colour|mono|geist. */try{document.documentElement.dataset.look=new URLSearchParams(location.search).get('look')||'poster'}catch(e){document.documentElement.dataset.look='poster'}try{var r=document.documentElement,s=localStorage.getItem('spill.scheme')||'system',d=s==='dark'||(s==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);if(d)r.dataset.dark='';var a=localStorage.getItem('spill.accent');if(a&&/^#[0-9a-f]{6}$/i.test(a)){if(d)a=a.toLowerCase()==='#1c1915'?'#ece7df':'color-mix(in srgb, '+a+' 68%, white)';r.style.setProperty('--accent',a)}else if(d)r.style.setProperty('--accent','color-mix(in srgb, #1f3fff 68%, white)')}catch(e){}</script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-mode="spill">
@@ -26,11 +26,17 @@
   </nav>
   <div class="actions">
     <span id="count" class="count" aria-live="polite"></span>
-    <button id="copy" class="quiet write-only">Copy draft</button>
-    <button id="reset" class="quiet">New note</button>
+    <button id="marks" class="quiet write-only" aria-pressed="false">Hide marks</button>
+    <button id="copy" class="quiet write-only">Copy<span class="long"> draft</span></button>
+    <button id="reset" class="quiet">New<span class="long"> note</span></button>
     <div class="accent-pick">
-      <button id="accentBtn" class="accent-btn" aria-label="Accent colour" aria-haspopup="true" aria-expanded="false"><span></span></button>
-      <div id="swatches" class="swatches" role="group" aria-label="Accent colour" hidden></div>
+      <button id="accentBtn" class="accent-btn" aria-label="Colour and appearance" aria-haspopup="true" aria-expanded="false"><span></span></button>
+      <div id="swatches" class="swatches" hidden>
+        <div id="swatchRow" class="swatch-row" role="group" aria-label="Accent colour"></div>
+        <div id="schemeRow" class="scheme-row" role="group" aria-label="Appearance">
+          <button data-scheme="light">Light</button><button data-scheme="dark">Dark</button><button data-scheme="system">Device</button>
+        </div>
+      </div>
     </div>
   </div>
 </header>
@@ -68,8 +74,14 @@
 
   <section class="pane pane-write" aria-label="Your draft">
     <div class="draft-wrap">
-      <div id="mirror" class="mirror" aria-hidden="true"></div>
-      <textarea id="draft" placeholder="Write it your way. Use a phrase and it connects itself."></textarea>
+      <div id="draft" class="draft"></div>
+    </div>
+    <div id="fmt" class="fmt" role="toolbar" aria-label="Formatting" hidden>
+      <button data-cmd="bold" aria-label="Bold"><b>B</b></button>
+      <button data-cmd="italic" aria-label="Italic"><i>I</i></button>
+      <button data-cmd="heading" aria-label="Heading">H</button>
+      <button data-cmd="bulletList" aria-label="Bulleted list">List</button>
+      <button data-cmd="blockquote" aria-label="Quote">Quote</button>
     </div>
   </section>
 </main>
