@@ -69,8 +69,12 @@ export function createEditor({ element, html, placeholder, decorate, onChange })
     text: () => flatten(editor.state.doc).text,
     html: () => editor.getHTML(),
     insert(words) {
-      const { from } = editor.state.selection, before = from > 1 ? editor.state.doc.textBetween(from - 1, from, ' ', ' ') : '';
-      editor.chain().focus().insertContent((before && !/\s/.test(before) ? ' ' : '') + words).run();
+      // Pad with a space on either side only where a word would otherwise run into it.
+      const { from, to } = editor.state.selection, doc = editor.state.doc;
+      const before = from > 1 ? doc.textBetween(from - 1, from, ' ', ' ') : '';
+      const after = to < doc.content.size ? doc.textBetween(to, Math.min(to + 1, doc.content.size), ' ', ' ') : '';
+      const lead = before && !/\s/.test(before) ? ' ' : '', tail = after && /[\p{L}\p{N}]/u.test(after) ? ' ' : '';
+      editor.chain().focus().insertContent(lead + words + tail).run();
     },
   };
 }

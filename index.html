@@ -26,14 +26,7 @@
       <button id="notesBtn" class="note-switch" aria-haspopup="true" aria-expanded="false"><span id="noteTitle">Note</span><svg class="chev" viewBox="0 0 10 6" width="10" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
   </div>
-  <div class="actions">
-    <span id="count" class="count" aria-live="polite"></span>
-    <button id="marks" class="quiet tool" aria-pressed="false" aria-label="Hide marks"><svg class="tool-icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="10" r="2.3" fill="currentColor"/></svg><span class="tool-text">Hide marks</span></button>
-    <button id="copy" class="quiet tool write-only" aria-label="Copy draft"><svg class="tool-icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><rect x="7" y="7" width="9.5" height="9.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M13 4.5V4a1 1 0 0 0-1-1H4.5a1 1 0 0 0-1 1v7.5a1 1 0 0 0 1 1H5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span class="tool-text">Copy draft</span></button>
-    <button id="settingsBtn" class="icon-btn" aria-label="Settings" aria-haspopup="dialog" aria-expanded="false">
-      <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 6h9M15 6h2M3 14h2M8 14h9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="13.5" cy="6" r="1.9" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="6.5" cy="14" r="1.9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
-    </button>
-  </div>
+  <span id="count" class="count" aria-live="polite"></span>
 </header>
 
 <div id="scrim" class="scrim" hidden></div>
@@ -108,6 +101,11 @@
 </main>
 
 <nav class="dock" aria-label="Talk or write">
+  <div class="dock-side dock-left">
+    <button id="settingsBtn" class="icon-btn" aria-label="Settings" aria-haspopup="dialog" aria-expanded="false">
+      <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 6h9M15 6h2M3 14h2M8 14h9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="13.5" cy="6" r="1.9" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="6.5" cy="14" r="1.9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+    </button>
+  </div>
   <button class="mode" data-go="spill" aria-pressed="true">Talk</button>
   <div class="dock-mid">
     <button id="mic" class="mic" aria-pressed="false" aria-label="Start talking">
@@ -117,6 +115,10 @@
     <span id="tally" class="tally" aria-hidden="true"></span>
   </div>
   <button class="mode" data-go="write" aria-pressed="false">Write</button>
+  <div class="dock-side dock-right">
+    <button id="marks" class="quiet tool" aria-pressed="false" aria-label="Hide marks"><svg class="tool-icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="10" r="2.3" fill="currentColor"/></svg><span class="tool-text">Hide marks</span></button>
+    <button id="copy" class="quiet tool write-only" aria-label="Copy draft"><svg class="tool-icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><rect x="7" y="7" width="9.5" height="9.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M13 4.5V4a1 1 0 0 0-1-1H4.5a1 1 0 0 0-1 1v7.5a1 1 0 0 0 1 1H5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span class="tool-text">Copy draft</span></button>
+  </div>
 </nav>
 
 <svg id="lines" class="lines" aria-hidden="true"></svg>

@@ -631,7 +631,7 @@ html.auto-advance::view-transition-new(draft) { animation-duration: 560ms; anima
   --prose: "Source Serif 4", Georgia, serif;
   --fs-d: clamp(1.625rem, 7.4cqi, 3.25rem);   /* most ideas fit one line at full size; long ones break evenly */
 }
-[data-look="poster"] .bar { border-bottom: 1px solid var(--ink); }
+[data-look="poster"] .bar { border-bottom: 0; }
 [data-look="poster"] .wordmark { font-weight: 900; letter-spacing: -.05em; }
 [data-look="poster"] .mode { font-weight: 700; }
 [data-look="poster"] .empty h1 { font-weight: 900; letter-spacing: -.06em; line-height: .84; }
@@ -808,3 +808,40 @@ body.clean .theme .theme-count, body.clean .count, body.clean .tally { visibilit
   ::view-transition-group(*) { animation: none; }
   ::view-transition-old(said), ::view-transition-new(said), ::view-transition-old(draft), ::view-transition-new(draft) { animation-name: appear; }
 }
+
+/* ================= the two bars, revised =================
+   Top: only where you are, as flowing text, no rule.
+   Bottom: everything you do. Settings at the left; Talk | mic | Write in the middle; the tools for the
+   current view (Hide marks, Copy draft) at the right. Labels collapse to icons when the bar is narrow. */
+.bar, [data-look="poster"] .bar, :is([data-look="bierut"], [data-look="poster"]) .bar { border-bottom: 0 !important; grid-template-columns: minmax(0, 1fr); }
+.dock, body[data-mode="write"] .dock { container-type: inline-size; z-index: 22;
+  grid-template-columns: minmax(0, 1fr) auto auto auto minmax(0, 1fr) !important; }
+.dock-side { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.dock-left { justify-self: start; }
+.dock-right { justify-self: end; }
+.dock .mode { justify-self: auto !important; padding: 0 22px; }
+@container (max-width: 640px) {
+  .dock .tool { width: 40px; height: 40px; padding: 0; justify-content: center; }
+  .dock .tool-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+.bar { z-index: 22; }
+/* Narrow: five things share the bar evenly rather than centring the middle three. */
+@media (max-width: 480px) {
+  .dock, body[data-mode="write"] .dock { display: flex !important; justify-content: space-between; align-items: stretch; padding: 0 12px var(--sb, 0px) !important; }
+  .dock .mode { padding: 0 6px; }
+  .dock-mid { width: 72px !important; }
+  .dock-side { gap: 0; }
+  .dock .tool { width: 36px; }
+}
+
+/* Bands: a quick fade with a short slide. Notes come down from the top; Settings rise from the dock. */
+.band, .band.open { clip-path: none !important; }
+.band > *, .band.open > * { opacity: 1 !important; transition: none !important; }
+.band { opacity: 0; transform: translateY(-6px); transition: opacity var(--t-out) var(--ease), transform var(--t-out) var(--ease) !important; }
+.band.open { opacity: 1; transform: none; transition-duration: var(--t) !important; }
+.settings { top: auto !important; bottom: var(--dock-h, var(--dock)); border-bottom: 0; border-top: 1px solid var(--ink); transform: translateY(6px); }
+.settings.open { transform: none; }
+.scrim { inset: 0 !important; }
+@media (max-width: 760px) { .settings { bottom: var(--dock); } }
+@media (prefers-reduced-motion: reduce) { .band, .band.open { transform: none !important; } }

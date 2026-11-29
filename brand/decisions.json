@@ -2,11 +2,21 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "bottom-bar-tools",
+      "date": "2026-11-28",
+      "area": "interaction",
+      "title": "Top is where you are; the bottom bar is everything you do",
+      "decision": "The top bar is flowing text only, with no rule: wordmark / the open note’s title. The bottom bar holds every control: Settings at the left, Talk | mic | Write in the middle, the tools for the current view (Hide marks, Copy draft) at the right; labels collapse to icons when narrow, and on a phone the five items share the bar evenly. Settings rises from the bottom bar; Notes drops from the title.",
+      "why": "Controls split between two bars felt unintentional. One bar for actions, and a top that reads like a document’s running head.",
+      "status": "current",
+      "supersedes": "one-control-system"
+    },
+    {
       "id": "flat-bands",
       "date": "2026-11-28",
       "area": "interaction",
       "title": "Menus are flat bands set in the site’s type",
-      "decision": "Notes and Settings unfold from under the header as a full-width band of paper, closed by a hairline; the page behind fades back. Notes are numbered like ideas, titles in the poster type, with New note as a word. Settings choices are words: Light / Dark / Device with the same dash as Talk / Write; accents are their names set in their own colour; the access code is a line to write on. One band at a time; it unfolds top-down and folds up 0.7 as fast.",
+      "decision": "Notes and Settings unfold from under the header as a full-width band of paper, closed by a hairline; the page behind fades back. Notes are numbered like ideas, titles in the poster type, with New note as a word. Settings choices are words: Light / Dark / Device with the same dash as Talk / Write; accents are their names set in their own colour; the access code is a line to write on. One band at a time; it fades in with a short slide (Notes from the top, Settings up from the bottom bar).",
       "why": "Floating cards with shadows and rounded corners were the only objects in the app that didn’t look printed. Bands keep menus on the page and in the typography.",
       "alternatives": "Soft floating cards (the previous version); a settings sidebar.",
       "status": "current",
@@ -31,8 +41,9 @@
       "decision": "Two bars, the same everywhere. Top bar = the document: the open note’s title (opens the notes switcher) on the left; tools for this view (Hide marks, Copy draft) and Settings on the right. Bottom dock = what you do: Talk | mic | Write, always in that order; in Write the mic’s slot shows how many ideas you’ve used. The dock is a full-width bar at every size. Things collapse rather than move: below about 860px the wordmark goes, below about 560px tool labels shrink to icons.",
       "why": "Talk / Write sat in the header on a desk and in the dock on a phone, and the mic floated alone on a desk. Putting each control in one place at every size makes the app learnable once.",
       "alternatives": "Header tabs on desktop with a phone-only dock (the previous layout).",
-      "status": "current",
-      "supersedes": "controls-regrouped"
+      "status": "superseded",
+      "supersedes": "controls-regrouped",
+      "supersededBy": "bottom-bar-tools"
     },
     {
       "id": "controls-regrouped",
