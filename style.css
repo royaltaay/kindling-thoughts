@@ -1002,3 +1002,7 @@ body.in-library .dock .mode, body.in-library .dock-mid, body.in-library .dock-ri
 .settings .accent-words .swatch[aria-pressed="true"]::after { transform: scaleX(1); }
 .settings .accent-words .swatch::before { content: ""; position: absolute; inset: -8px; }
 @media (hover: hover) and (pointer: fine) { .settings .accent-words .swatch:hover { opacity: .8; } }
+
+/* Numbers mark a used idea by colour alone: no growing past their column into the margin. */
+[data-look="poster"] .phrase.pop .dot { animation: none; }
+[data-look="poster"] .dot { transition: color var(--t) var(--ease); }

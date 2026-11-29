@@ -323,6 +323,7 @@ function matchDraft(text) {
   }
   return { taken, matched };
 }
+let quietSync = true;   // the first paint of a note shows its state without animating it
 let usedBefore = new Set(), lastMatch = { taken: [], matched: new Set() }, editing = false;
 function sync() {
   if (ed && !editing) ed.refresh();                // redraws underlines; the editor calls matchDraft
@@ -336,7 +337,7 @@ function sync() {
     const on = matched.has(p.id) || p.ticked;
     if (on) used++;
     li.classList.toggle('used', on);
-    if (on && !usedBefore.has(p.id)) { li.classList.remove('pop'); void li.offsetWidth; li.classList.add('pop'); }
+    if (on && !usedBefore.has(p.id) && !quietSync) { li.classList.remove('pop'); void li.offsetWidth; li.classList.add('pop'); }
     li.querySelector('.dot').setAttribute('aria-pressed', on);
   }
   usedBefore = new Set([...matched, ...state.phrases.filter((p) => p.ticked).map((p) => p.id)]);
@@ -800,7 +801,8 @@ function openNote(n) {
   state.themes.forEach((t) => rendered.add(t.id));
   el.transcript.value = state.transcript;
   if (ed) ed.editor.commands.setContent(state.draftHTML || (state.draft ? paras(state.draft) : ''), { emitUpdate: false });
-  setMode(state.mode); showPeek(); grow(el.transcript); renderNotes(); save();
+  quietSync = true; setMode(state.mode); showPeek(); grow(el.transcript); renderNotes(); save();
+  requestAnimationFrame(() => { quietSync = false; });
 }
 homeBtn.addEventListener('click', () => showLibrary(!document.body.classList.contains('in-library')));
 
@@ -852,3 +854,4 @@ el.transcript.value = state.transcript;
 state.phrases.forEach((p) => { rendered.add(p.id); painted.add(p.id); });   // nothing sweeps in on reload
 state.themes.forEach((t) => rendered.add(t.id));
 setMode(state.mode); showPeek();
+requestAnimationFrame(() => { quietSync = false; });
