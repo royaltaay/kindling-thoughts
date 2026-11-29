@@ -2,11 +2,20 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "settings-squares",
+      "date": "2026-11-28",
+      "area": "colour",
+      "title": "Accents are squares; Settings holds only settings",
+      "decision": "In Settings, the accent choices are plain 28px squares of colour, the chosen one marked with the same dash as every other choice, named on hover and to screen readers. The Brand and decisions link and the Close row are gone: the brand page is for the team, and Settings closes from its button, Escape or a click outside.",
+      "why": "Six colour words in six colours read as noise next to the rest of the menu.",
+      "status": "current"
+    },
+    {
       "id": "rename-notes",
       "date": "2026-11-28",
       "area": "interaction",
       "title": "Notes can be renamed in place",
-      "decision": "Click the note title in the header, or Rename on the notes page, and the title becomes editable where it sits, underlined in the accent. Enter or clicking away saves; Escape cancels; clearing it returns to the automatic title (the first theme, or the first words).",
+      "decision": "Note titles are text you type into: click anywhere in the title in the header, or in a title on the notes page, and edit it. It saves as you type; Enter finishes, Escape undoes, and an empty title goes back to the automatic one (the first theme, or the first words). On the notes page a note opens from Open or by clicking its row.",
       "why": "The automatic title is a good start, not always the right name.",
       "status": "current"
     },

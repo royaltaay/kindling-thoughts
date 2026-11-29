@@ -61,7 +61,7 @@ let state = book.notes.find((n) => n.id === book.current) || book.notes[0];
 let saveT;
 const save = () => { clearTimeout(saveT); saveT = setTimeout(() => {
   state.updated = Date.now(); book.current = state.id;
-  $('noteTitle').textContent = titleOf(state);
+  if (document.activeElement !== $('noteTitle')) $('noteTitle').textContent = titleOf(state);
   try { localStorage.setItem(NOTES, JSON.stringify(book)); } catch {}
 }, 250); };
 const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
@@ -693,7 +693,7 @@ function applyLook() {
   for (const b of schemeRow.children) b.setAttribute('aria-pressed', b.dataset.scheme === pref('spill.scheme', 'system'));
   queueLines();
 }
-swatchRow.innerHTML = ACCENTS.map(([name, light, dark]) => `<button class="swatch" data-hex="${light}" data-light="${light}" data-dark="${dark}">${name === 'Signal red' ? 'Red' : name}</button>`).join('');
+swatchRow.innerHTML = ACCENTS.map(([name, light, dark]) => `<button class="swatch" data-hex="${light}" data-light="${light}" data-dark="${dark}" aria-label="${name}" title="${name}"></button>`).join('');
 /* Menus are bands: they unfold flat from under the header, full width, and the page behind fades back.
    One open at a time; Escape, the scrim or the same button closes. */
 let openBand = null, lastFocus = null;
@@ -715,7 +715,6 @@ function band(el, btn, on) {
 }
 const settingsOpen = (on) => { band(settings, settingsBtn, on); if (on) applyLook(); };
 settingsBtn.addEventListener('click', () => settingsOpen(settings.hidden || settings.classList.contains('closing')));
-$('settingsClose').addEventListener('click', () => { settingsOpen(false); settingsBtn.focus(); });
 scrim.addEventListener('click', () => { if (openBand) band(openBand.el, openBand.btn, false); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && openBand) { const b = openBand.btn; band(openBand.el, b, false); b.focus(); } });
 swatchRow.addEventListener('click', (e) => {
@@ -772,14 +771,14 @@ const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 let armedId = null, armT;
 function renderNotes() {
   const full = book.notes.length >= MAX_NOTES;
-  $('noteTitle').textContent = titleOf(state);
+  if (document.activeElement !== $('noteTitle')) $('noteTitle').textContent = titleOf(state);
   const notes = [...book.notes].sort((a, b) => b.updated - a.updated);
   library.innerHTML = `
     <ol class="lib-list">${notes.map((n, i) => `
       <li class="lib-item ${n.id === state.id ? 'current' : ''}">
         <span class="lib-num">${String(i + 1).padStart(2, '0')}</span>
-        <button class="lib-open" data-open="${n.id}"><span class="lib-title">${esc(titleOf(n))}</span></button>
-        <p class="lib-meta">${n.id === state.id ? 'Open now' : when(n.updated)}${n.themes.length ? ` · ${plural(n.themes.length, 'theme')}, ${plural(n.phrases.length, 'idea')}` : ''}<button class="lib-ren" data-ren="${n.id}">Rename</button><button class="lib-del ${armedId === n.id ? 'armed' : ''}" data-del="${n.id}">${armedId === n.id ? 'Delete this note?' : 'Delete'}</button></p>
+        <span class="lib-title" contenteditable="plaintext-only" spellcheck="false" data-title="${n.id}" aria-label="Note title">${esc(titleOf(n))}</span>
+        <p class="lib-meta">${n.id === state.id ? 'Open now' : when(n.updated)}${n.themes.length ? ` · ${plural(n.themes.length, 'theme')}, ${plural(n.phrases.length, 'idea')}` : ''}<button class="lib-open" data-open="${n.id}">${n.id === state.id ? 'Back to it' : 'Open'}</button><button class="lib-del ${armedId === n.id ? 'armed' : ''}" data-del="${n.id}">${armedId === n.id ? 'Delete this note?' : 'Delete'}</button></p>
       </li>`).join('')}</ol>
     <div class="lib-side">
       <button class="lib-new" ${full ? 'disabled' : ''}>New note</button>
@@ -805,30 +804,31 @@ function openNote(n) {
 }
 homeBtn.addEventListener('click', () => showLibrary(!document.body.classList.contains('in-library')));
 
-// Renaming: the title becomes editable in place. Enter or leaving saves; Escape cancels;
-// clearing it goes back to the automatic title (the first theme, or the first words).
-function rename(node, n) {
-  const before = titleOf(n);
-  node.contentEditable = 'plaintext-only'; node.spellcheck = false; node.classList.add('renaming');
-  node.textContent = n.title || before; node.focus();
-  const sel = getSelection(), range = document.createRange(); range.selectNodeContents(node); sel.removeAllRanges(); sel.addRange(range);
-  let done = false;
-  const finish = (keep) => {
-    if (done) return; done = true;
-    node.removeAttribute('contenteditable'); node.classList.remove('renaming');
-    if (keep) { const t = node.textContent.replace(/\s+/g, ' ').trim().slice(0, 80); if (t) n.title = t; else delete n.title; save(); }
-    renderNotes();
-  };
-  node.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); finish(true); } if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); finish(false); } });
-  node.addEventListener('blur', () => finish(true), { once: true });
+// Titles are text you can type into: click anywhere in one and edit it. It saves as you type;
+// Enter finishes, Escape undoes the edit, and an empty title goes back to the automatic one.
+function editable(node, getNote) {
+  let before = '';
+  node.addEventListener('focus', () => { before = node.textContent; });
+  node.addEventListener('input', () => {
+    const n = getNote(); if (!n) return;
+    const t = node.textContent.replace(/\s+/g, ' ').trim().slice(0, 80);
+    if (t) n.title = t; else delete n.title;
+    if (n === state && node !== $('noteTitle')) $('noteTitle').textContent = titleOf(n);
+    save();
+  });
+  node.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); node.blur(); }
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); node.textContent = before; node.dispatchEvent(new Event('input')); node.blur(); }
+  });
+  node.addEventListener('blur', () => { const n = getNote(); if (n) node.textContent = titleOf(n); if (node === $('noteTitle')) renderNotes(); });
 }
-$('noteTitle').addEventListener('click', () => { if (!$('noteTitle').isContentEditable) rename($('noteTitle'), state); });
-$('noteTitle').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !$('noteTitle').isContentEditable) { e.preventDefault(); rename($('noteTitle'), state); } });
+editable($('noteTitle'), () => state);
+
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('in-library') && !openBand) showLibrary(false); });
 library.addEventListener('click', (e) => {
-  const open = e.target.closest('[data-open]'), del = e.target.closest('[data-del]'), ren = e.target.closest('[data-ren]');
-  if (ren) { const n = book.notes.find((x) => x.id === ren.dataset.ren); const t = ren.closest('.lib-item').querySelector('.lib-title'); if (n && t) rename(t, n); return; }
-  if (e.target.closest('.lib-title.renaming')) return;
+  if (e.target.closest('.lib-title')) return;          // typing in a title, not opening
+  const del = e.target.closest('[data-del]');
+  const open = e.target.closest('[data-open]') || (!del && e.target.closest('.lib-item')?.querySelector('[data-open]'));
   if (e.target.closest('.lib-new')) {
     if (book.notes.length >= MAX_NOTES) return;
     const n = blankNote(); book.notes.push(n); openNote(n); showLibrary(false); return;
@@ -845,6 +845,8 @@ library.addEventListener('click', (e) => {
   }
 });
 renderNotes();
+// Library titles are editable too; they're re-rendered with the list, so listen on the list.
+library.addEventListener('focusin', (e) => { const t = e.target.closest('.lib-title'); if (t && !t._wired) { t._wired = true; editable(t, () => book.notes.find((x) => x.id === t.dataset.title)); t.dispatchEvent(new FocusEvent('focus')); } });
 
 el.transcript.value = state.transcript;
 state.phrases.forEach((p) => { rendered.add(p.id); painted.add(p.id); });   // nothing sweeps in on reload
