@@ -257,6 +257,8 @@ el.list.addEventListener('mousedown', (e) => { if (state.mode === 'write') e.pre
 function insertPhrase(p) {
   if (!ed) return;
   ed.insert(p.text); buzz();
+  const li = el.list.querySelector(`.phrase[data-id="${p.id}"]`);   // the chip answers the tap
+  if (li) { li.classList.remove('placed'); void li.offsetWidth; li.classList.add('placed'); setTimeout(() => li.classList.remove('placed'), 700); }
 }
 el.list.addEventListener('keydown', (e) => {
   if (e.key !== 'Enter' || !e.target.matches('.label')) return;
@@ -839,8 +841,9 @@ el.copy.addEventListener('click', async () => {
     if (window.ClipboardItem && ed) await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([ed.html()], { type: 'text/html' }), 'text/plain': new Blob([ed.text()], { type: 'text/plain' }) })]);
     else await navigator.clipboard.writeText(state.draft);
     el.copy.querySelector('.tool-text').textContent = 'Copied';
-  } catch { el.copy.querySelector('.tool-text').textContent = 'Copy failed'; }
-  setTimeout(() => (el.copy.querySelector('.tool-text').textContent = 'Copy draft'), 1400);
+    el.copy.classList.add('done'); buzz();               // the icon turns into a tick: on a phone it's the only sign
+  } catch { el.copy.querySelector('.tool-text').textContent = 'Copy failed'; el.copy.classList.add('failed'); }
+  setTimeout(() => { el.copy.querySelector('.tool-text').textContent = 'Copy draft'; el.copy.classList.remove('done', 'failed'); }, 1400);
 });
 /* ---------- your notes: a page, not a menu ----------
    The wordmark opens the list of notes as its own page. Choosing one takes you back in. */
@@ -931,3 +934,8 @@ state.phrases.forEach((p) => { rendered.add(p.id); painted.add(p.id); });   // n
 state.themes.forEach((t) => rendered.add(t.id));
 setMode(state.mode); showPeek();
 requestAnimationFrame(() => { quietSync = false; });
+
+// A hairline under the header appears once the page has scrolled beneath it.
+for (const scroller of [el.stage, window]) scroller.addEventListener('scroll', () => {
+  document.body.classList.toggle('scrolled', (el.stage.scrollTop || scrollY) > 4);
+}, { passive: true });

@@ -2,6 +2,17 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "phone-pass",
+      "date": "2026-11-29",
+      "area": "interaction",
+      "title": "The phone, revisited",
+      "decision": "Talk on a phone shows about half again as many ideas: theme names 24px, ideas 16–18px, tighter rows. The × appears only on the idea you're editing. Add an idea has a plus that turns when you start typing. What you said is a soft sheet with a shadow instead of a rule; the list dims behind it when open. The bottom bar has equal sides, so Talk, mic and Write sit dead centre in both views. Every control answers a touch: a quick press-in with a springy release; the settings sliders slide while the panel is open; the eye closes for Hide marks; Copy turns into a tick (or shakes if it fails); a tapped chip flashes as its words land. The header gains a hairline only once something scrolls under it.",
+      "why": "On a phone the list was too big to see more than a few ideas, every row carried a remove button, the bar's sides were uneven so Talk and Write sat off-centre, and tools on a phone had no visible response (Copy's only feedback was hidden text).",
+      "alternatives": [
+        "Swipe to remove (hidden, and fights horizontal scrolling in the chip strip)"
+      ]
+    },
+    {
       "id": "writing-page",
       "date": "2026-11-29",
       "area": "layout",

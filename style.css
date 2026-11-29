@@ -685,7 +685,7 @@ body[data-mode="write"] [data-look="poster"] .theme-count, [data-look="poster"] 
 @media (min-width: 761px) {
   [data-look="poster"] .rail { margin-left: -28px; padding-left: 4px; }   /* number 18 + gap 10, less the label's own -4px */
   [data-look="poster"] .phrase { gap: 10px; }
-  [data-look="poster"] .add { margin-left: 28px; }
+  [data-look="poster"] .add { margin-left: 0; gap: 2px; }   /* the plus sits in the number column */
   [data-look="poster"] .empty { margin-left: 28px; }
 }
 @media (max-width: 760px) {
@@ -1035,3 +1035,102 @@ body.typing .bar, body.typing .dock { opacity: 0; }
 body.typing .rail, body.typing .lines { opacity: .28; }
 body.typing .bar:hover, body.typing .dock:hover, body.typing .rail:hover { opacity: 1; }
 @media (max-width: 760px) { body.typing .bar, body.typing .dock { opacity: 1; } }
+
+/* ================= the phone, revisited =================
+   Denser lists, one calm sheet, a balanced bar, and controls that answer every touch. */
+
+/* Controls answer the finger: a quick press-in, a springy release. */
+.mode, .icon-btn, .tool, .remove, .add-plus { transition: transform 260ms var(--spring), color var(--t) var(--ease), background var(--t-fast), opacity var(--t-fast); }
+.mode:active, .icon-btn:active, .tool:active { transform: scale(.9); transition-duration: 90ms; }
+.mic { transition: transform 320ms var(--spring), box-shadow var(--t) var(--ease), background var(--t) var(--ease), opacity var(--t) var(--ease); }
+.mic:active { transform: scale(.9); transition-duration: 90ms; }
+.mode::after { transform-origin: center; transition: transform 320ms var(--spring) !important; }
+
+/* Settings: the two sliders slide across while the panel is open. */
+#settingsBtn svg circle, #settingsBtn svg path { transition: transform 360ms var(--spring); }
+#settingsBtn[aria-expanded="true"] svg circle:first-of-type { transform: translateX(-7px); }
+#settingsBtn[aria-expanded="true"] svg circle:last-of-type { transform: translateX(7px); }
+
+/* Hide marks: the eye closes. */
+#marks .tool-icon path, #marks .tool-icon circle { transform-box: fill-box; transform-origin: center; transition: transform 300ms var(--spring), opacity var(--t-fast); }
+#marks[aria-pressed="true"] .tool-icon path { transform: scaleY(.12); }
+#marks[aria-pressed="true"] .tool-icon circle { transform: scale(0); opacity: 0; }
+
+/* Copy: the icon becomes a tick for a moment. */
+.tool-done { display: none; }
+.tool.done .tool-icon { display: none; }
+.tool.done .tool-done { display: block; color: var(--accent); animation: tick-in 420ms var(--spring) both; }
+@keyframes tick-in { from { transform: scale(.4); opacity: 0; } }
+.tool.failed .tool-icon { animation: nope 360ms var(--ease); color: var(--ink); }
+@keyframes nope { 20%, 60% { transform: translateX(-3px); } 40%, 80% { transform: translateX(3px); } }
+
+/* Adding an idea: a plus that turns as you start typing. */
+.add { display: flex; align-items: center; gap: 8px; }
+.add-plus { display: inline-grid; place-items: center; width: 22px; height: 22px; flex: none; font-weight: 600; color: var(--faint); line-height: 1; }
+.add:focus-within .add-plus { color: var(--accent); transform: rotate(90deg); }
+.add input { flex: 1; min-width: 0; }
+
+/* The header gets a hairline only once something has scrolled under it. */
+.bar { box-shadow: 0 1px 0 transparent; transition: box-shadow var(--t) var(--ease), opacity 600ms var(--ease); }
+body.scrolled .bar { box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 9%, transparent); }
+
+/* A chip you tap flashes the accent as its words land in the draft. */
+@keyframes placed { 0% { transform: scale(.94); background: color-mix(in srgb, var(--accent) 22%, var(--paper)); } 100% { transform: none; } }
+body[data-mode="write"] .phrase.placed { animation: placed 600ms var(--spring); }
+
+@media (max-width: 760px) {
+  /* ---- Talk: more ideas on a screen ---- */
+  :root[data-look="poster"] { --fs-theme: var(--s24); --fs-idea-3: var(--s18); --fs-idea-2: var(--s18); --fs-idea-1: var(--s16); }
+  [data-look="poster"] .phrases.grouped .theme { margin-top: 28px; padding-bottom: 6px; }
+  [data-look="poster"] .phrases.grouped .theme:first-child { margin-top: 4px; }
+  [data-look="poster"] .phrases.grouped .phrase { padding-top: 5px; padding-bottom: 5px; }
+  [data-look="poster"] .phrases .phrase { padding-right: 34px; }
+  [data-look="poster"] .phrases.grouped .phrase .label { line-height: 1.25; }
+  .stage { padding-top: 4px; }
+
+  /* The × only shows on the idea you're touching, not on every row. */
+  .remove { position: absolute; right: -6px; top: 50%; translate: 0 -50%; opacity: 0; transform: scale(.6); pointer-events: none; }
+  .phrase:focus-within .remove { opacity: 1; transform: none; pointer-events: auto; }
+  .phrase:focus-within .label { color: var(--ink); opacity: 1; }
+
+  .add { margin: 16px 0 0; padding: 6px 0; }
+  .add input { font-size: 1rem; padding: 6px 0; }
+
+  /* ---- What you said: a soft sheet; the list behind it dims when it's open ---- */
+  .pane-spill { border-top: 0 !important; box-shadow: 0 -1px 0 color-mix(in srgb, var(--ink) 8%, transparent), 0 -12px 32px -16px color-mix(in srgb, var(--ink) 22%, transparent); }
+  .grabber { background: color-mix(in srgb, var(--ink) 18%, transparent); transition: width var(--t) var(--spring), left var(--t) var(--spring); }
+  .pane-spill.open .grabber { width: 48px; left: calc(50% - 24px); }
+  .peek { padding-bottom: 36px; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22px); mask-image: linear-gradient(to bottom, transparent, #000 22px); }
+  .rail { transition: opacity var(--t) var(--ease), filter var(--t) var(--ease); }
+  body:has(.pane-spill.open) .rail { opacity: .35; }
+
+  /* ---- The bar: settings and tools share equal sides, so Talk · mic · Write sit dead centre ---- */
+  .dock, body[data-mode="write"] .dock {
+    display: grid !important; grid-template-columns: minmax(76px, 1fr) 58px 68px 58px minmax(76px, 1fr) !important;
+    padding: 0 10px var(--sb, 0px) !important; border-top: 0 !important;
+    box-shadow: 0 -1px 0 color-mix(in srgb, var(--ink) 8%, transparent);
+  }
+  .dock .mode { padding: 0; text-align: center; width: 58px; }
+  .dock .mode::after { left: 15px; width: 28px; bottom: 14px; height: 3px; border-radius: 3px; }
+  .dock-mid { width: 68px !important; }
+  .dock-left, .dock-right { margin: 0 !important; gap: 0 !important; }
+  .dock .tool, .dock .icon-btn { position: relative; width: 38px; height: 44px; }
+  .dock .tool::before, .dock .icon-btn::before { content: ""; position: absolute; inset: 0 -3px; }
+  .mic { width: 60px; height: 60px; margin-top: -22px; }
+  .settings { border-top: 0 !important; box-shadow: 0 -1px 0 color-mix(in srgb, var(--ink) 8%, transparent), 0 -12px 32px -16px color-mix(in srgb, var(--ink) 22%, transparent); }
+
+  /* ---- Write: a little air under the header; the chip strip fades at its edge ---- */
+  body[data-mode="write"] .stage { padding-top: 16px; }
+  body[data-mode="write"] .rail {
+    border-top: 0 !important; box-shadow: 0 -1px 0 color-mix(in srgb, var(--ink) 8%, transparent);
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    scroll-snap-type: x proximity; scroll-padding-left: var(--gutter);
+  }
+  body[data-mode="write"] .phrases { padding-right: 28px; }
+  body[data-mode="write"] .phrase { scroll-snap-align: start; }
+  body[data-mode="write"] .phrase:active { transform: scale(.94); transition-duration: 90ms; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mode:active, .icon-btn:active, .tool:active, .mic:active, body[data-mode="write"] .phrase.placed { transform: none !important; animation: none; }
+  #settingsBtn svg *, #marks .tool-icon * { transition: none; }
+}
