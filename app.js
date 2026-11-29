@@ -664,6 +664,7 @@ function setMode(mode) {
 // Switching modes, each phrase travels to its new place; lines draw once everything has landed.
 function go(mode, auto = false) {
   if (mode === state.mode) return;
+  if (openBand) band(openBand.el, openBand.btn, false);   // switching views closes any open menu
   document.documentElement.classList.toggle('auto-advance', auto);
   if (!document.startViewTransition || document.hidden) return setMode(mode);
   travelling = true;

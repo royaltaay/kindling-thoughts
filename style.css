@@ -954,3 +954,15 @@ body.in-library .dock .mode, body.in-library .dock-mid, body.in-library .dock-ri
 
 /* Talk: the idea column ends at column 5, two clear columns from what you said. */
 @media (min-width: 761px) { body:not([data-mode="write"]):not(.blank) .rail { grid-column: 1 / 6; } }
+
+/* During a view change, moving ideas are lifted above the page; the two bars are lifted higher still,
+   so nothing travels over them. They don't animate themselves. */
+.dock { view-transition-name: dock; }
+.bar { view-transition-name: bar; }
+::view-transition-group(dock), ::view-transition-group(bar) { z-index: 100; animation: none; }
+::view-transition-old(dock), ::view-transition-old(bar) { display: none; }
+::view-transition-new(dock), ::view-transition-new(bar) { animation: none; }
+.settings { view-transition-name: settings-band; }
+::view-transition-group(settings-band) { z-index: 99; animation: none; }
+::view-transition-old(settings-band) { display: none; }
+::view-transition-new(settings-band) { animation: none; }
