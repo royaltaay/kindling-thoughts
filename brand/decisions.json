@@ -110,9 +110,9 @@
       "id": "accent-per-appearance",
       "date": "2026-11-28",
       "area": "colour",
-      "title": "Each appearance keeps its own accent; dark defaults to orange",
-      "decision": "Light defaults to cobalt (#1f3fff), dark to orange (#f0692a, the dark version of #d9480f). Picking a colour sets it for the appearance you’re in. Every accent has a dark-mode version tuned for the warm black: cobalt #7b8cff, red #ff4a5a, orange #f0692a, forest #43b581, violet #a78bfa, ink #ece7df.",
-      "why": "Cobalt is quiet on warm black; orange glows like embers, which suits a dark writing room and the name. Separate accents let each appearance be right on its own.",
+      "title": "Each appearance keeps its own accent: cobalt in light, red in dark",
+      "decision": "Light defaults to cobalt (#1f3fff), dark to red (#ff4a5a, the dark version of #e4002b). Picking a colour sets it for the appearance you’re in. Every accent has a dark-mode version tuned for the warm black: cobalt #7b8cff, red #ff4a5a, orange #f0692a, forest #43b581, violet #a78bfa, ink #ece7df.",
+      "why": "Cobalt is quiet on a dark background; red carries at night. Separate accents let each appearance be right on its own.",
       "status": "current",
       "supersedes": "accent-picker"
     },

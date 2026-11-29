@@ -9,5 +9,5 @@ export const ACCENTS = [
   ['Violet', '#6a2ff0', '#a78bfa'],
   ['Ink', '#1c1915', '#e6e8ec'],
 ];
-// Each appearance keeps its own accent. Light defaults to cobalt, dark to orange.
-export const DEFAULT_ACCENT = { light: '#1f3fff', dark: '#d9480f' };
+// Each appearance keeps its own accent. Light defaults to cobalt, dark to red.
+export const DEFAULT_ACCENT = { light: '#1f3fff', dark: '#e4002b' };
