@@ -911,3 +911,46 @@ body.show-grid::after {
     repeating-linear-gradient(to bottom, color-mix(in srgb, var(--accent, #1f3fff) 8%, transparent) 0 1px, transparent 1px var(--u)),
     repeating-linear-gradient(to right, color-mix(in srgb, var(--accent, #1f3fff) 6%, transparent) 0 calc((100% - (var(--cols) - 1) * var(--col-gap)) / var(--cols)), transparent calc((100% - (var(--cols) - 1) * var(--col-gap)) / var(--cols)) calc((100% - (var(--cols) - 1) * var(--col-gap)) / var(--cols) + var(--col-gap)));
 }
+
+/* ================= your notes, as a page =================
+   The wordmark opens it. Notes are numbered like ideas (numbers hang in the margin), titles in the
+   theme type, on columns 1–8; New note sits on 9–12. The page replaces the stage; the bar keeps Settings. */
+.wordmark { color: var(--ink); padding: 0; }
+.note-current { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.in-library .crumb, body.in-library .note-current { visibility: hidden; }
+body.in-library .stage { display: none; }
+body.in-library .dock .mode, body.in-library .dock-mid, body.in-library .dock-right { visibility: hidden; }
+.library { padding: calc(var(--u) * 3) var(--gutter) calc(var(--dock-h, var(--dock, 72px)) + 48px); display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); column-gap: var(--col-gap); row-gap: calc(var(--u) * 4); }
+.library[hidden] { display: none; }
+.lib-list { list-style: none; margin: 0; padding: 0; grid-column: 1 / 9; }
+.lib-side { grid-column: 9 / 13; align-self: start; }
+.lib-item { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); padding: calc(var(--u) * 2) 0 calc(var(--u) * 3); border-top: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); }
+.lib-item:first-child { border-top: 0; padding-top: 0; }
+.lib-num { position: absolute; left: -28px; top: calc(var(--u) * 2 + .9em); font-size: var(--s12, .75rem); font-weight: 700; font-variant-numeric: lining-nums tabular-nums; color: var(--soft); }
+.lib-item:first-child .lib-num { top: .9em; }
+.lib-item.current .lib-num { color: var(--accent); }
+.lib-open { text-align: left; padding: 0; }
+.lib-title { font-size: var(--fs-theme, 3rem); font-weight: 900; letter-spacing: -.035em; line-height: 1; text-wrap: balance; color: var(--ink); transition: color var(--t-fast); }
+.lib-item:not(.current) .lib-title { color: color-mix(in srgb, var(--ink) 55%, transparent); }
+.lib-meta { margin-top: calc(var(--u) * 1.5); font-size: var(--fs-s); color: var(--soft); display: flex; gap: 16px; align-items: baseline; }
+.lib-del { font-size: var(--fs-s); font-weight: 600; color: var(--faint); padding: 0; margin-left: auto; }
+.lib-del.armed { color: var(--ink); }
+.lib-new { font-size: var(--s24, 1.5rem); font-weight: 800; letter-spacing: -.02em; padding: 0; color: var(--ink); }
+.lib-new[disabled] { color: var(--faint); cursor: not-allowed; }
+.lib-help { margin-top: calc(var(--u) * 1.5); font-size: var(--fs-s); color: var(--soft); max-width: 24em; }
+@media (hover: hover) and (pointer: fine) {
+  .lib-open:hover .lib-title, .lib-new:not([disabled]):hover, .wordmark:hover { color: var(--accent); }
+  .lib-del:hover { color: var(--ink); }
+}
+@media (max-width: 760px) {
+  .library { grid-template-columns: minmax(0, 1fr); padding-bottom: calc(var(--dock) + 32px); }
+  .lib-list, .lib-side { grid-column: 1 / -1; }
+  .lib-num { position: static; margin-bottom: 4px; }
+  .lib-side { padding-top: calc(var(--u) * 2); border-top: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); }
+}
+/* The header: the wordmark stays at every size, shortening to "kindling" when space is tight. */
+@container (max-width: 860px) { .where .wordmark, .where .crumb { display: inline; } .where .wm-rest { display: none; } }
+@media (max-width: 760px) { .where .wordmark, .where .crumb { display: inline !important; } .where .wm-rest { display: none; } }
+
+/* Talk: the idea column ends at column 5, two clear columns from what you said. */
+@media (min-width: 761px) { body:not([data-mode="write"]):not(.blank) .rail { grid-column: 1 / 6; } }

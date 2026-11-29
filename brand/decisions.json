@@ -2,6 +2,17 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "notes-page",
+      "date": "2026-11-28",
+      "area": "interaction",
+      "title": "Your notes are a page, reached from the wordmark",
+      "decision": "The header reads ‘kindling thoughts / [note]’ as a running head. The wordmark opens a page listing your notes on the grid: numbered like ideas (numbers hang in the margin), titles in the theme type, with when and how many themes and ideas; New note on columns 9–12. Choosing a note takes you back into it; Escape returns too. In Talk, the idea column now ends at column 5, two clear columns from what you said.",
+      "why": "Switching notes is navigation, not a setting, so it gets a page. The Talk list’s rules ran too close to the transcript.",
+      "alternatives": "A dropdown band from the note title (the previous version).",
+      "status": "current",
+      "supersedes": "flat-bands"
+    },
+    {
       "id": "swiss-grid",
       "date": "2026-11-28",
       "area": "layout",
@@ -81,7 +92,7 @@
       "date": "2026-11-28",
       "area": "interaction",
       "title": "Up to three notes, kept in the browser",
-      "decision": "A Notes menu in the header lists your notes (titled by their first theme, or their first words), opens any of them, deletes with a confirm, and starts a new one. At three, New note is disabled with ‘Three notes for now. Delete one to start another.’ Notes live in this browser until sign-in arrives.",
+      "decision": "Your notes are listed (titled by their first theme, or their first words), opens any of them, deletes with a confirm, and starts a new one. At three, New note is disabled with ‘Three notes for now. Delete one to start another.’ Notes live in this browser until sign-in arrives.",
       "why": "Enough room to keep a couple of pieces going while Kindling is private, and a clear ceiling that sign-in will lift.",
       "status": "current",
       "supersedes": "single-note"

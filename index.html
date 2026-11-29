@@ -20,17 +20,14 @@
 <body data-mode="spill">
 <header class="bar">
   <div class="where">
-    <span class="wordmark">kindling<span class="wm-rest"> thoughts</span></span>
+    <button id="homeBtn" class="wordmark" aria-label="All notes">kindling<span class="wm-rest"> thoughts</span></button>
     <span class="crumb" aria-hidden="true">/</span>
-    <div class="notes-pick">
-      <button id="notesBtn" class="note-switch" aria-haspopup="true" aria-expanded="false"><span id="noteTitle">Note</span><svg class="chev" viewBox="0 0 10 6" width="10" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    </div>
+    <span id="noteTitle" class="note-current">Note</span>
   </div>
   <span id="count" class="count" aria-live="polite"></span>
 </header>
 
 <div id="scrim" class="scrim" hidden></div>
-<section id="notesPanel" class="band notes-panel" aria-label="Notes" hidden></section>
 <section id="settings" class="band settings" role="dialog" aria-label="Settings" hidden>
   <div class="band-grid">
     <div class="set-group">
@@ -99,6 +96,8 @@
     </div>
   </section>
 </main>
+
+<main id="library" class="library" aria-label="Your notes" hidden></main>
 
 <nav class="dock" aria-label="Talk or write">
   <div class="dock-side dock-left">

@@ -762,54 +762,63 @@ el.copy.addEventListener('click', async () => {
   } catch { el.copy.querySelector('.tool-text').textContent = 'Copy failed'; }
   setTimeout(() => (el.copy.querySelector('.tool-text').textContent = 'Copy draft'), 1400);
 });
-/* ---------- the notes menu ---------- */
-const notesBtn = $('notesBtn'), notesPanel = $('notesPanel');
+/* ---------- your notes: a page, not a menu ----------
+   The wordmark opens the list of notes as its own page on the grid. Choosing one takes you back in. */
+const homeBtn = $('homeBtn'), library = $('library');
 const titleOf = (n) => n.themes?.[0]?.name || (n.transcript || n.draft || '').trim().split(/\s+/).slice(0, 6).join(' ') || 'Empty note';
 const when = (t) => { const d = new Date(t), now = new Date(); return d.toDateString() === now.toDateString() ? d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : d.toLocaleDateString([], { month: 'short', day: 'numeric' }); };
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 let armedId = null, armT;
 function renderNotes() {
   const full = book.notes.length >= MAX_NOTES;
   $('noteTitle').textContent = titleOf(state);
-  notesBtn.title = `${book.notes.length} of ${MAX_NOTES} notes`;
   const notes = [...book.notes].sort((a, b) => b.updated - a.updated);
-  notesPanel.innerHTML = `<div class="band-grid notes-grid">
-    <ol class="note-list">${notes.map((n, i) => `
-      <li class="note-item ${n.id === state.id ? 'current' : ''}">
-        <span class="note-num">${String(i + 1).padStart(2, '0')}</span>
-        <button class="note-open" data-open="${n.id}"><span class="note-title">${esc(titleOf(n))}</span><span class="note-when">${n.id === state.id ? 'Open now' : when(n.updated)}</span></button>
-        <button class="note-del ${armedId === n.id ? 'armed' : ''}" data-del="${n.id}">${armedId === n.id ? 'Delete?' : 'Delete'}</button>
+  library.innerHTML = `
+    <ol class="lib-list">${notes.map((n, i) => `
+      <li class="lib-item ${n.id === state.id ? 'current' : ''}">
+        <span class="lib-num">${String(i + 1).padStart(2, '0')}</span>
+        <button class="lib-open" data-open="${n.id}"><span class="lib-title">${esc(titleOf(n))}</span></button>
+        <p class="lib-meta">${n.id === state.id ? 'Open now' : when(n.updated)}${n.themes.length ? ` · ${plural(n.themes.length, 'theme')}, ${plural(n.phrases.length, 'idea')}` : ''}<button class="lib-del ${armedId === n.id ? 'armed' : ''}" data-del="${n.id}">${armedId === n.id ? 'Delete this note?' : 'Delete'}</button></p>
       </li>`).join('')}</ol>
-    <div class="note-side">
-      <button class="note-new" ${full ? 'disabled' : ''}>New note</button>
-      <p class="set-help">${full ? 'Three notes for now. Delete one to start another.' : `${book.notes.length} of ${MAX_NOTES} notes, kept in this browser.`}</p>
-    </div>
-  </div>`;
+    <div class="lib-side">
+      <button class="lib-new" ${full ? 'disabled' : ''}>New note</button>
+      <p class="lib-help">${full ? 'Three notes for now. Delete one to start another.' : `${book.notes.length} of ${MAX_NOTES} notes, kept in this browser.`}</p>
+    </div>`;
 }
-function menuOpen(on) { if (on) { armedId = null; renderNotes(); } band(notesPanel, notesBtn, on); }
+function showLibrary(on) {
+  if (on === document.body.classList.contains('in-library')) return;
+  if (on) { armedId = null; renderNotes(); if (listening) el.mic.click(); if (openBand) band(openBand.el, openBand.btn, false); }
+  const apply = () => { document.body.classList.toggle('in-library', on); library.hidden = !on; queueLines(); };
+  if (document.startViewTransition && !document.hidden && !still.matches) quiet(document.startViewTransition(apply)); else apply();
+  if (on) setTimeout(() => library.querySelector('.current .lib-open')?.focus({ preventScroll: true }), 50);
+}
 function openNote(n) {
   if (listening) el.mic.click();
   stopSample(); state = n; book.current = n.id;
   rendered.clear(); painted.clear(); cancelAdvance(); sampling = false; usedBefore = new Set(); asked = ''; typing = false; msg.mic = ''; status('picker', '');
   state.phrases.forEach((p) => { rendered.add(p.id); painted.add(p.id); });
+  state.themes.forEach((t) => rendered.add(t.id));
   el.transcript.value = state.transcript;
   if (ed) ed.editor.commands.setContent(state.draftHTML || (state.draft ? paras(state.draft) : ''), { emitUpdate: false });
   setMode(state.mode); showPeek(); grow(el.transcript); renderNotes(); save();
 }
-notesBtn.addEventListener('click', () => menuOpen(notesPanel.hidden || notesPanel.classList.contains('closing')));
-notesPanel.addEventListener('click', (e) => {
+homeBtn.addEventListener('click', () => showLibrary(!document.body.classList.contains('in-library')));
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('in-library') && !openBand) showLibrary(false); });
+library.addEventListener('click', (e) => {
   const open = e.target.closest('[data-open]'), del = e.target.closest('[data-del]');
-  if (e.target.closest('.note-new')) {
+  if (e.target.closest('.lib-new')) {
     if (book.notes.length >= MAX_NOTES) return;
-    const n = blankNote(); book.notes.push(n); openNote(n); menuOpen(false); return;
+    const n = blankNote(); book.notes.push(n); openNote(n); showLibrary(false); return;
   }
-  if (open) { const n = book.notes.find((x) => x.id === open.dataset.open); if (n && n !== state) openNote(n); menuOpen(false); return; }
+  if (open) { const n = book.notes.find((x) => x.id === open.dataset.open); if (n && n !== state) openNote(n); showLibrary(false); return; }
   if (del) {
     const id = del.dataset.del;
     if (armedId !== id) { armedId = id; clearTimeout(armT); armT = setTimeout(() => { armedId = null; renderNotes(); }, 3000); renderNotes(); return; }
     armedId = null; clearTimeout(armT);
     book.notes = book.notes.filter((x) => x.id !== id);
     if (!book.notes.length) book.notes.push(blankNote());
-    if (state.id === id) openNote(book.notes[0]); else { renderNotes(); save(); }
+    if (state.id === id) openNote(book.notes[0]);
+    renderNotes(); save();
   }
 });
 renderNotes();
