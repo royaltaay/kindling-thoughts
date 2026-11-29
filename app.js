@@ -38,16 +38,31 @@ const el = {
   rail: $('rail'), list: $('phrases'), transcript: $('transcript'), interim: $('interim'),
   draft: $('draft'), fmt: $('fmt'), lines: $('lines'), mic: $('mic'), status: $('status'),
   count: $('count'), tally: $('tally'), sample: $('sample'), add: $('add'), addInput: $('addInput'),
-  copy: $('copy'), reset: $('reset'), said: $('saidMirror'), sheet: $('sheet'), grab: $('grab'), peek: $('peek'), body: $('sheetBody'),
+  copy: $('copy'), said: $('saidMirror'), sheet: $('sheet'), grab: $('grab'), peek: $('peek'), body: $('sheetBody'),
   stage: document.querySelector('.stage'),
 };
 
-let state = { transcript: '', draft: '', draftHTML: '', phrases: [], themes: [], removed: [], mode: 'spill', seq: 0, tseq: 0 };
-try { state = { ...state, ...JSON.parse(localStorage.getItem(STORE) || '{}') }; } catch {}
-state.themes ||= []; state.tseq ||= 0;
+/* ---------- notes ----------
+   Up to three notes, kept in this browser. `state` is always the open note. */
+const NOTES = 'spill.notes', MAX_NOTES = 3;
+const blankNote = () => ({ id: 'n' + Date.now().toString(36), created: Date.now(), updated: Date.now(),
+  transcript: '', draft: '', draftHTML: '', phrases: [], themes: [], removed: [], mode: 'spill', seq: 0, tseq: 0 });
+let book;
+try { book = JSON.parse(localStorage.getItem(NOTES) || 'null'); } catch {}
+if (!book || !Array.isArray(book.notes) || !book.notes.length) {
+  // First run of multiple notes: bring the single saved note across.
+  let old = null; try { old = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch {}
+  const first = { ...blankNote(), ...(old || {}) };
+  book = { current: first.id, notes: [first] };
+}
+for (const n of book.notes) { n.themes ||= []; n.tseq ||= 0; n.removed ||= []; n.id ||= 'n' + Math.random().toString(36).slice(2, 8); }
+let state = book.notes.find((n) => n.id === book.current) || book.notes[0];
 
 let saveT;
-const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch {} }, 250); };
+const save = () => { clearTimeout(saveT); saveT = setTimeout(() => {
+  state.updated = Date.now(); book.current = state.id;
+  try { localStorage.setItem(NOTES, JSON.stringify(book)); } catch {}
+}, 250); };
 const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 const grow = (ta) => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
 
@@ -66,7 +81,8 @@ function refreshBlank(now = false) {
   if (b === blank) return;
   const first = blank === null; blank = b;
   const apply = () => document.body.classList.toggle('blank', b);
-  if (now || first || travelling || !document.startViewTransition) apply(); else quiet(document.startViewTransition(apply));
+  // A hidden tab can't run a view transition, and the browser may drop the change with it; apply directly there.
+  if (now || first || travelling || document.hidden || !document.startViewTransition) apply(); else quiet(document.startViewTransition(apply));
 }
 
 /* ---------- phrases ---------- */
@@ -493,16 +509,19 @@ $('typeIt').addEventListener('click', () => {
   if (phone.matches) openSheet(true);
   el.transcript.focus();
 });
+// The sample plays on timers; switching notes (or starting it again) cancels the rest.
+let sampleTimers = [];
+const stopSample = () => { sampleTimers.forEach(clearTimeout); sampleTimers = []; };
 el.sample.addEventListener('click', () => {
-  sampling = true;
+  stopSample(); sampling = true;
   const lines = SAMPLE.split('\n');
-  lines.forEach((line, i) => setTimeout(() => {
+  lines.forEach((line, i) => sampleTimers.push(setTimeout(() => {
     say(line);
     let added = 0;
     for (const t of SAMPLE_THEMES) for (const idea of t.ideas) if (idea.line === i && addPhrase(idea.label, false, idea.cues, themeFor(t.name))) added++;
     if (added) { renderPhrases(true); sync(); save(); }
-  }, i * 650));
-  setTimeout(afterTalk, lines.length * 650);
+  }, i * 650)));
+  sampleTimers.push(setTimeout(afterTalk, lines.length * 650));
 });
 
 /* ---------- talk, then write ----------
@@ -638,7 +657,7 @@ function setMode(mode) {
 function go(mode, auto = false) {
   if (mode === state.mode) return;
   document.documentElement.classList.toggle('auto-advance', auto);
-  if (!document.startViewTransition) return setMode(mode);
+  if (!document.startViewTransition || document.hidden) return setMode(mode);
   travelling = true;
   const done = () => { travelling = false; document.documentElement.classList.remove('auto-advance'); queueLines(); };
   quiet(document.startViewTransition(() => setMode(mode))).finished.then(done, done);
@@ -709,20 +728,52 @@ el.copy.addEventListener('click', async () => {
   } catch { el.copy.textContent = 'Copy failed'; }
   setTimeout(() => (el.copy.innerHTML = 'Copy<span class="long"> draft</span>'), 1400);
 });
-let armed;
-el.reset.addEventListener('click', () => {
-  if (!el.reset.classList.contains('armed')) {
-    el.reset.classList.add('armed'); el.reset.textContent = phone.matches ? 'Clear?' : 'Clear everything?';
-    armed = setTimeout(() => { el.reset.classList.remove('armed'); el.reset.innerHTML = 'New<span class="long"> note</span>'; }, 3000);
-    return;
-  }
-  clearTimeout(armed); el.reset.classList.remove('armed'); el.reset.innerHTML = 'New<span class="long"> note</span>';
+/* ---------- the notes menu ---------- */
+const notesBtn = $('notesBtn'), notesPanel = $('notesPanel');
+const titleOf = (n) => n.themes?.[0]?.name || (n.transcript || n.draft || '').trim().split(/\s+/).slice(0, 6).join(' ') || 'Empty note';
+const when = (t) => { const d = new Date(t), now = new Date(); return d.toDateString() === now.toDateString() ? d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : d.toLocaleDateString([], { month: 'short', day: 'numeric' }); };
+let armedId = null, armT;
+function renderNotes() {
+  const full = book.notes.length >= MAX_NOTES;
+  notesBtn.innerHTML = `Notes <span class="notes-count">${book.notes.length}/${MAX_NOTES}</span>`;
+  notesPanel.innerHTML = `<ol class="note-list">${[...book.notes].sort((a, b) => b.updated - a.updated).map((n) => `
+      <li class="note-item ${n.id === state.id ? 'current' : ''}">
+        <button class="note-open" data-open="${n.id}"><span class="note-title">${esc(titleOf(n))}</span><span class="note-when">${when(n.updated)}</span></button>
+        <button class="note-del ${armedId === n.id ? 'armed' : ''}" data-del="${n.id}" aria-label="Delete note">${armedId === n.id ? 'Delete?' : '×'}</button>
+      </li>`).join('')}</ol>
+    <button class="note-new" ${full ? 'disabled' : ''}>New note</button>
+    <p class="note-limit">${full ? 'Three notes for now. Delete one to start another.' : `Up to ${MAX_NOTES} notes, kept in this browser.`}</p>`;
+}
+function menuOpen(on) { notesPanel.hidden = !on; notesBtn.setAttribute('aria-expanded', on); if (on) { armedId = null; renderNotes(); } }
+function openNote(n) {
   if (listening) el.mic.click();
-  state = { transcript: '', draft: '', draftHTML: '', phrases: [], themes: [], removed: [], mode: 'spill', seq: 0, tseq: 0 };
+  stopSample(); state = n; book.current = n.id;
   rendered.clear(); painted.clear(); cancelAdvance(); sampling = false; usedBefore = new Set(); asked = ''; typing = false; msg.mic = ''; status('picker', '');
-  el.transcript.value = ''; ed?.editor.commands.clearContent(true);
-  setMode('spill'); showPeek();
+  state.phrases.forEach((p) => { rendered.add(p.id); painted.add(p.id); });
+  el.transcript.value = state.transcript;
+  if (ed) ed.editor.commands.setContent(state.draftHTML || (state.draft ? paras(state.draft) : ''), { emitUpdate: false });
+  setMode(state.mode); showPeek(); grow(el.transcript); renderNotes(); save();
+}
+notesBtn.addEventListener('click', () => menuOpen(notesPanel.hidden));
+notesPanel.addEventListener('click', (e) => {
+  const open = e.target.closest('[data-open]'), del = e.target.closest('[data-del]');
+  if (e.target.closest('.note-new')) {
+    if (book.notes.length >= MAX_NOTES) return;
+    const n = blankNote(); book.notes.push(n); openNote(n); menuOpen(false); return;
+  }
+  if (open) { const n = book.notes.find((x) => x.id === open.dataset.open); if (n && n !== state) openNote(n); menuOpen(false); return; }
+  if (del) {
+    const id = del.dataset.del;
+    if (armedId !== id) { armedId = id; clearTimeout(armT); armT = setTimeout(() => { armedId = null; renderNotes(); }, 3000); renderNotes(); return; }
+    armedId = null; clearTimeout(armT);
+    book.notes = book.notes.filter((x) => x.id !== id);
+    if (!book.notes.length) book.notes.push(blankNote());
+    if (state.id === id) openNote(book.notes[0]); else { renderNotes(); save(); }
+  }
 });
+document.addEventListener('click', (e) => { if (!notesPanel.hidden && !e.target.closest('.notes-pick')) menuOpen(false); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !notesPanel.hidden) { menuOpen(false); notesBtn.focus(); } });
+renderNotes();
 
 el.transcript.value = state.transcript;
 state.phrases.forEach((p) => { rendered.add(p.id); painted.add(p.id); });   // nothing sweeps in on reload

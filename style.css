@@ -55,7 +55,8 @@ textarea:focus-visible, .label:focus-visible, .add input:focus-visible { outline
 .wordmark { font-weight: 700; font-size: var(--fs-l); letter-spacing: -.03em; }
 .wordmark { white-space: nowrap; }
 /* On a phone the header is tight: the wordmark shortens to "kindling" rather than wrapping. */
-@media (max-width: 420px) { .wm-rest, .long { display: none; } }
+@media (max-width: 420px) { .wm-rest, .long { display: none; } .bar .quiet { padding-left: 6px; padding-right: 6px; } .bar .actions { gap: 0; } }
+.bar .quiet { white-space: nowrap; }
 .actions { display: flex; justify-content: flex-end; align-items: center; gap: 4px; margin-right: -12px; }
 .quiet { padding: 8px 12px; border-radius: 999px; font-size: var(--fs-s); color: var(--soft); transition: color var(--t-fast), background var(--t-fast); }
 .quiet.armed { color: var(--ink); background: var(--wash); font-weight: 600; }
@@ -252,6 +253,27 @@ body[data-mode="write"] .dock { display: none; }
 .mic[aria-pressed="true"]::after { animation-delay: .9s; }
 @keyframes ring { from { opacity: .5; } to { transform: scale(1.9); opacity: 0; } }
 .mic[disabled] { background: var(--faint); box-shadow: none; cursor: not-allowed; }
+
+/* ---------- notes menu ---------- */
+.notes-pick { position: relative; }
+.notes-count { color: var(--faint); font-variant-numeric: lining-nums tabular-nums; margin-left: 2px; }
+.notes-panel {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 8; width: min(320px, calc(100vw - 32px));
+  padding: 6px; background: var(--paper); border: 1px solid var(--ink); animation: pop-in var(--t) var(--ease);
+}
+.notes-panel[hidden] { display: none; }
+.note-list { list-style: none; margin: 0; padding: 0; }
+.note-item { display: grid; grid-template-columns: 1fr auto; align-items: center; border-bottom: 1px solid color-mix(in srgb, var(--ink) 15%, transparent); }
+.note-open { display: grid; gap: 2px; text-align: left; padding: 10px 8px; min-width: 0; }
+.note-title { font-weight: 700; font-size: var(--fs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.note-when { font-size: var(--fs-s); color: var(--soft); }
+.note-item.current .note-title::after { content: " · open"; font-weight: 500; color: var(--soft); }
+.note-del { min-width: 40px; height: 40px; color: var(--faint); font-size: var(--fs-l); }
+.note-del.armed { font-size: var(--fs-s); font-weight: 700; color: var(--ink); padding: 0 8px; }
+.note-new { width: 100%; margin-top: 6px; padding: 10px; background: var(--ink); color: var(--paper); font-weight: 700; }
+.note-new[disabled] { background: var(--wash); color: var(--faint); cursor: not-allowed; }
+.note-limit { padding: 8px 6px 4px; font-size: var(--fs-s); color: var(--soft); }
+@media (hover: hover) and (pointer: fine) { .note-open:hover .note-title { text-decoration: underline; text-underline-offset: 3px; } .note-del:hover { color: var(--ink); } }
 
 /* ---------- accent picker: one colour for everything that means "used" ---------- */
 .accent-pick { position: relative; }

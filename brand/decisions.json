@@ -2,6 +2,25 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "three-notes",
+      "date": "2026-11-28",
+      "area": "interaction",
+      "title": "Up to three notes, kept in the browser",
+      "decision": "A Notes menu in the header lists your notes (titled by their first theme, or their first words), opens any of them, deletes with a confirm, and starts a new one. At three, New note is disabled with ‘Three notes for now. Delete one to start another.’ Notes live in this browser until sign-in arrives.",
+      "why": "Enough room to keep a couple of pieces going while Kindling is private, and a clear ceiling that sign-in will lift.",
+      "status": "current",
+      "supersedes": "single-note"
+    },
+    {
+      "id": "access-code",
+      "date": "2026-11-28",
+      "area": "interaction",
+      "title": "The model is private behind an access code",
+      "decision": "Until sign-in, the model only answers requests carrying the access code, entered once under the colour dot and kept on that device. Without it, the page uses the basic picker and says ‘Model locked’. The sample never needs the model.",
+      "why": "Keeps Anthropic usage to the owner while the app is public on the web.",
+      "status": "current"
+    },
+    {
       "id": "typography-rules",
       "date": "2026-11-28",
       "area": "type",
@@ -199,6 +218,15 @@
       "decision": "Three rounded bars in blue, pink and orange on white, like phrases stacking up.",
       "status": "superseded",
       "supersededBy": "app-icon-k"
+    },
+    {
+      "id": "single-note",
+      "date": "2026-11-28",
+      "area": "interaction",
+      "title": "One note, cleared with New note",
+      "decision": "The app held a single note; New note (with a confirm) wiped it.",
+      "status": "superseded",
+      "supersededBy": "three-notes"
     }
   ]
 }
