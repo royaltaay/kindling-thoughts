@@ -2,6 +2,27 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "controls-regrouped",
+      "date": "2026-11-28",
+      "area": "interaction",
+      "title": "Controls grouped like a writing tool",
+      "decision": "Header, left to right: where you are (wordmark / the open note’s title, which opens the notes switcher), the view (Talk / Write), then tools for what’s on screen (used count, Hide marks, Copy draft) and a Settings button. Preferences moved into a Settings panel with grouped sections: Appearance, Accent, Model, with room for deeper settings. On a desk it’s a side panel; on a phone, a sheet. On a phone, Hide marks and Copy become icons so the note title keeps its room.",
+      "why": "A header that mixed preferences, tools and navigation read as a row of buttons. Grouping by what each control is for makes it feel like an app for writing, and gives settings a home that can grow.",
+      "alternatives": "A popover on a colour dot holding accent, appearance and the access code (the previous layout).",
+      "status": "current",
+      "supersedes": "colour-dot"
+    },
+    {
+      "id": "accent-per-appearance",
+      "date": "2026-11-28",
+      "area": "colour",
+      "title": "Each appearance keeps its own accent; dark defaults to orange",
+      "decision": "Light defaults to cobalt (#1f3fff), dark to orange (#f0692a, the dark version of #d9480f). Picking a colour sets it for the appearance you’re in. Every accent has a dark-mode version tuned for the warm black: cobalt #7b8cff, red #ff4a5a, orange #f0692a, forest #43b581, violet #a78bfa, ink #ece7df.",
+      "why": "Cobalt is quiet on warm black; orange glows like embers, which suits a dark writing room and the name. Separate accents let each appearance be right on its own.",
+      "status": "current",
+      "supersedes": "accent-picker"
+    },
+    {
       "id": "three-notes",
       "date": "2026-11-28",
       "area": "interaction",
@@ -57,7 +78,7 @@
       "date": "2026-11-28",
       "area": "colour",
       "title": "Light, Dark and Device appearance",
-      "decision": "Appearance can be Light, Dark or Device (the default, which follows the system). Dark is the same poster inverted: warm paper-white ink (#ece7df) on warm near-black (#151311). The accent is lifted 32% toward white in dark so it keeps contrast; Ink becomes the paper-white.",
+      "decision": "Appearance can be Light, Dark or Device (the default, which follows the system). Dark is the same poster inverted: warm paper-white ink (#ece7df) on warm near-black (#151311). Each accent has a tuned dark-mode version.",
       "why": "Writing happens at night. Keeping it the same poster, only inverted, means one design rather than two.",
       "alternatives": "A cool grey dark theme; a separate dark accent palette.",
       "status": "current"
@@ -126,8 +147,9 @@
       "title": "Accent: cobalt by default, with a picker",
       "decision": "One accent marks everything that means ‘used’. Default is cobalt (#1f3fff); the picker offers cobalt, signal red (#e4002b), orange (#d9480f), forest (#0b7a4f), violet (#6a2ff0) and ink (#1c1915). All are dark enough to carry the mic’s icon.",
       "why": "Red read as an error state. A picker lets the page feel like yours.",
-      "status": "current",
-      "supersedes": "bierut-red"
+      "status": "superseded",
+      "supersedes": "bierut-red",
+      "supersededBy": "accent-per-appearance"
     },
     {
       "id": "landing",
@@ -227,6 +249,15 @@
       "decision": "The app held a single note; New note (with a confirm) wiped it.",
       "status": "superseded",
       "supersededBy": "three-notes"
+    },
+    {
+      "id": "colour-dot",
+      "date": "2026-11-28",
+      "area": "interaction",
+      "title": "A colour dot opens accent, appearance and access code",
+      "decision": "A small accent-coloured dot at the right of the header opened a popover with the accent swatches, the access code field and Light / Dark / Device.",
+      "status": "superseded",
+      "supersededBy": "controls-regrouped"
     }
   ]
 }

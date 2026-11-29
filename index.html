@@ -14,40 +14,62 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800;900&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<script>/* Poster is the look: Bierut, refined. Earlier looks stay reachable with ?look=bierut|colour|mono|geist. */try{document.documentElement.dataset.look=new URLSearchParams(location.search).get('look')||'poster'}catch(e){document.documentElement.dataset.look='poster'}try{var r=document.documentElement,s=localStorage.getItem('spill.scheme')||'system',d=s==='dark'||(s==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);if(d)r.dataset.dark='';var a=localStorage.getItem('spill.accent');if(a&&/^#[0-9a-f]{6}$/i.test(a)){if(d)a=a.toLowerCase()==='#1c1915'?'#ece7df':'color-mix(in srgb, '+a+' 68%, white)';r.style.setProperty('--accent',a)}else if(d)r.style.setProperty('--accent','color-mix(in srgb, #1f3fff 68%, white)')}catch(e){}</script>
+<script>/* Poster is the look: Bierut, refined. Earlier looks stay reachable with ?look=bierut|colour|mono|geist. */try{document.documentElement.dataset.look=new URLSearchParams(location.search).get('look')||'poster'}catch(e){document.documentElement.dataset.look='poster'}try{var r=document.documentElement,s=localStorage.getItem('spill.scheme')||'system',d=s==='dark'||(s==='system'&&matchMedia('(prefers-color-scheme: dark)').matches),D={'#1f3fff':'#7b8cff','#e4002b':'#ff4a5a','#d9480f':'#f0692a','#0b7a4f':'#43b581','#6a2ff0':'#a78bfa','#1c1915':'#ece7df'};if(d)r.dataset.dark='';var a=localStorage.getItem(d?'spill.accent.dark':'spill.accent.light')||(d?'#d9480f':localStorage.getItem('spill.accent')||'#1f3fff');r.style.setProperty('--accent',d?(D[a]||a):a)}catch(e){}</script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-mode="spill">
 <header class="bar">
-  <span class="wordmark">kindling<span class="wm-rest"> thoughts</span></span>
+  <div class="where">
+    <span class="wordmark">kindling<span class="wm-rest"> thoughts</span></span>
+    <span class="crumb" aria-hidden="true">/</span>
+    <div class="notes-pick">
+      <button id="notesBtn" class="note-switch" aria-haspopup="true" aria-expanded="false"><span id="noteTitle">Note</span><svg class="chev" viewBox="0 0 10 6" width="10" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div id="notesPanel" class="menu notes-panel" hidden></div>
+    </div>
+  </div>
   <nav class="modes" aria-label="Mode">
     <button class="mode" data-go="spill" aria-pressed="true">Talk</button>
     <button class="mode" data-go="write" aria-pressed="false">Write</button>
   </nav>
   <div class="actions">
     <span id="count" class="count" aria-live="polite"></span>
-    <button id="marks" class="quiet" aria-pressed="false">Hide marks</button>
-    <button id="copy" class="quiet write-only">Copy<span class="long"> draft</span></button>
-    <div class="notes-pick">
-      <button id="notesBtn" class="quiet" aria-haspopup="true" aria-expanded="false">Notes</button>
-      <div id="notesPanel" class="menu notes-panel" hidden></div>
-    </div>
-    <div class="accent-pick">
-      <button id="accentBtn" class="accent-btn" aria-label="Colour and appearance" aria-haspopup="true" aria-expanded="false"><span></span></button>
-      <div id="swatches" class="swatches" hidden>
-        <div id="swatchRow" class="swatch-row" role="group" aria-label="Accent colour"></div>
-        <form id="accessForm" class="access-row">
-          <label for="accessInput">Access code</label>
-          <span class="access-field"><input id="accessInput" type="password" autocomplete="off" spellcheck="false"><button>Save</button></span>
-          <small id="accessState"></small>
-        </form>
-        <div id="schemeRow" class="scheme-row" role="group" aria-label="Appearance">
-          <button data-scheme="light">Light</button><button data-scheme="dark">Dark</button><button data-scheme="system">Device</button>
-        </div>
-      </div>
-    </div>
+    <button id="marks" class="quiet tool" aria-pressed="false" aria-label="Hide marks"><svg class="tool-icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M2 10s3-5.5 8-5.5S18 10 18 10s-3 5.5-8 5.5S2 10 2 10z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="10" cy="10" r="2.3" fill="currentColor"/></svg><span class="tool-text">Hide marks</span></button>
+    <button id="copy" class="quiet tool write-only" aria-label="Copy draft"><svg class="tool-icon" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><rect x="7" y="7" width="9.5" height="9.5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M13 4.5V4a1 1 0 0 0-1-1H4.5a1 1 0 0 0-1 1v7.5a1 1 0 0 0 1 1H5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span class="tool-text">Copy draft</span></button>
+    <button id="settingsBtn" class="icon-btn" aria-label="Settings" aria-haspopup="dialog" aria-expanded="false">
+      <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3 6h9M15 6h2M3 14h2M8 14h9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="13.5" cy="6" r="1.9" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="6.5" cy="14" r="1.9" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+    </button>
   </div>
 </header>
+
+<div id="scrim" class="scrim" hidden></div>
+<aside id="settings" class="settings" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
+  <div class="settings-head">
+    <h2 id="settingsTitle">Settings</h2>
+    <button id="settingsClose" class="icon-btn" aria-label="Close settings"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+  </div>
+  <section class="set-group">
+    <h3>Appearance</h3>
+    <div id="schemeRow" class="scheme-row" role="group" aria-label="Appearance">
+      <button data-scheme="light">Light</button><button data-scheme="dark">Dark</button><button data-scheme="system">Device</button>
+    </div>
+  </section>
+  <section class="set-group">
+    <h3>Accent <span id="accentFor" class="set-aside"></span></h3>
+    <p class="set-help">One colour marks everything you’ve used: numbers, underlines, lines and the mic. Light and dark each keep their own.</p>
+    <div id="swatchRow" class="swatch-row" role="group" aria-label="Accent colour"></div>
+  </section>
+  <section class="set-group">
+    <h3>Model</h3>
+    <form id="accessForm" class="access-row">
+      <label for="accessInput">Access code</label>
+      <span class="access-field"><input id="accessInput" type="password" autocomplete="off" spellcheck="false" placeholder="Access code"><button>Save</button></span>
+      <small id="accessState"></small>
+    </form>
+  </section>
+  <section class="set-group set-foot">
+    <a href="/brand/">Brand and decisions</a>
+  </section>
+</aside>
 
 <main class="stage">
   <section class="rail" id="rail" aria-label="Key phrases">

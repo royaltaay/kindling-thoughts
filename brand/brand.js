@@ -1,5 +1,5 @@
 // The brand page reads its numbers from the app's stylesheet so it can't drift from the product.
-import { ACCENTS } from '../tokens.js';
+import { ACCENTS, DEFAULT_ACCENT } from '../tokens.js';
 
 const root = document.documentElement, $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -29,9 +29,9 @@ function render() {
     <b>${name}</b><code>${esc(vals[n].light)} · ${esc(vals[n].dark)}</code><small>${use}</small></div>`).join('');
 
   // Accents
-  $('accentSwatches').innerHTML = ACCENTS.map(([name, hex]) => {
-    const dark = hex === '#1c1915' ? '#ece7df' : `color-mix(in srgb, ${hex} 68%, white)`;
-    return `<div class="sw"><div class="sw-chips"><span style="background:${hex}"></span><span style="background:${dark}"></span></div><b>${name}</b><code>${hex}</code><small>${name === 'Cobalt' ? 'Default' : ''}</small></div>`;
+  $('accentSwatches').innerHTML = ACCENTS.map(([name, hex, dark]) => {
+    const note = hex === DEFAULT_ACCENT.light ? 'Light default' : hex === DEFAULT_ACCENT.dark ? 'Dark default' : '';
+    return `<div class="sw"><div class="sw-chips"><span style="background:${hex}"></span><span style="background:${dark}"></span></div><b>${name}</b><code>${hex} · ${dark}</code><small>${note}</small></div>`;
   }).join('');
 
   // Space and motion

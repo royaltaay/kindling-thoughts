@@ -1,5 +1,5 @@
 import { extract, keyOf } from './extract.js';
-import { ACCENTS } from './tokens.js';
+import { ACCENTS, DEFAULT_ACCENT } from './tokens.js';
 
 // Phrase colours live in style.css as --p0..--p5, so each look can restate them.
 const hue = (p) => `var(--p${parseInt(p.id.slice(1), 10) % 6})`;
@@ -61,6 +61,7 @@ let state = book.notes.find((n) => n.id === book.current) || book.notes[0];
 let saveT;
 const save = () => { clearTimeout(saveT); saveT = setTimeout(() => {
   state.updated = Date.now(); book.current = state.id;
+  $('noteTitle').textContent = titleOf(state);
   try { localStorage.setItem(NOTES, JSON.stringify(book)); } catch {}
 }, 250); };
 const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
@@ -668,30 +669,49 @@ function go(mode, auto = false) {
 }
 document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => go(b.dataset.go)));
 
-/* ---------- accent and appearance ----------
-   One colour marks everything that's been used: strikes, underlines, lines, counts and the mic.
-   Appearance is Light, Dark or Device (follows the system). In dark, the accent is lifted toward white
-   so it reads on the dark paper, and Ink becomes the paper-white. */
-const accentBtn = $('accentBtn'), swatches = $('swatches'), swatchRow = $('swatchRow'), schemeRow = $('schemeRow');
+/* ---------- settings: appearance, accent, model ----------
+   Preferences live in one Settings panel (a side panel on a desk, a sheet on a phone), grouped so
+   deeper settings can join later. Light and dark each keep their own accent: cobalt and orange. */
+const settingsBtn = $('settingsBtn'), settings = $('settings'), scrim = $('scrim'), swatchRow = $('swatchRow'), schemeRow = $('schemeRow');
 const darkQuery = matchMedia('(prefers-color-scheme: dark)');
 const pref = (k, d) => { try { return localStorage.getItem(k) || d; } catch { return d; } };
 const keep = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 const isDark = () => { const s = pref('spill.scheme', 'system'); return s === 'dark' || (s === 'system' && darkQuery.matches); };
+const accentFor = (mode) => pref('spill.accent.' + mode, mode === 'light' ? pref('spill.accent', DEFAULT_ACCENT.light) : DEFAULT_ACCENT.dark);
 function applyLook() {
-  const dark = isDark(), hex = pref('spill.accent', '#1f3fff'), root = document.documentElement;
+  const dark = isDark(), mode = dark ? 'dark' : 'light', id = accentFor(mode).toLowerCase(), root = document.documentElement;
+  const sw = ACCENTS.find(([, light]) => light === id);
   if (dark) root.dataset.dark = ''; else delete root.dataset.dark;
-  root.style.setProperty('--accent', !dark ? hex : hex.toLowerCase() === '#1c1915' ? '#ece7df' : `color-mix(in srgb, ${hex} 68%, white)`);
+  root.style.setProperty('--accent', sw ? sw[dark ? 2 : 1] : id);
   $('themeColor').content = dark ? '#151311' : '#fcfbf8';
-  for (const b of swatchRow.children) b.setAttribute('aria-pressed', b.dataset.hex === hex.toLowerCase());
+  $('accentFor').textContent = dark ? 'for dark' : 'for light';
+  for (const b of swatchRow.children) { b.style.setProperty('--s', b.dataset[mode]); b.setAttribute('aria-pressed', b.dataset.hex === id); }
   for (const b of schemeRow.children) b.setAttribute('aria-pressed', b.dataset.scheme === pref('spill.scheme', 'system'));
   queueLines();
 }
-swatchRow.innerHTML = ACCENTS.map(([name, hex]) => `<button class="swatch" data-hex="${hex}" style="--s:${hex}" aria-label="${name}"></button>`).join('');
-function pickerOpen(on) { swatches.hidden = !on; accentBtn.setAttribute('aria-expanded', on); if (on) { applyLook(); swatchRow.querySelector('[aria-pressed="true"]')?.focus(); } }
-accentBtn.addEventListener('click', () => pickerOpen(swatches.hidden));
+swatchRow.innerHTML = ACCENTS.map(([name, light, dark]) => `<button class="swatch" data-hex="${light}" data-light="${light}" data-dark="${dark}" aria-label="${name}"></button>`).join('');
+let lastFocus = null;
+function settingsOpen(on) {
+  if (on === !settings.hidden) return;
+  settingsBtn.setAttribute('aria-expanded', on);
+  if (on) {
+    lastFocus = document.activeElement; menuOpen?.(false);
+    settings.hidden = false; scrim.hidden = false; applyLook();
+    requestAnimationFrame(() => { settings.classList.add('open'); scrim.classList.add('open'); });
+    settings.querySelector('[aria-pressed="true"]')?.focus();
+  } else {
+    settings.classList.remove('open'); scrim.classList.remove('open');
+    setTimeout(() => { if (!settings.classList.contains('open')) { settings.hidden = true; scrim.hidden = true; } }, still.matches ? 0 : T_OUT);
+    lastFocus?.focus?.();
+  }
+}
+settingsBtn.addEventListener('click', () => settingsOpen(settings.hidden));
+$('settingsClose').addEventListener('click', () => settingsOpen(false));
+scrim.addEventListener('click', () => settingsOpen(false));
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !settings.hidden) settingsOpen(false); });
 swatchRow.addEventListener('click', (e) => {
   const b = e.target.closest('.swatch'); if (!b) return;
-  keep('spill.accent', b.dataset.hex); applyLook(); buzz(); pickerOpen(false); accentBtn.focus();
+  keep('spill.accent.' + (isDark() ? 'dark' : 'light'), b.dataset.hex); applyLook(); buzz();
 });
 schemeRow.addEventListener('click', (e) => {
   const b = e.target.closest('[data-scheme]'); if (!b) return;
@@ -709,15 +729,13 @@ accessForm.addEventListener('submit', (e) => {
 });
 showAccess();
 darkQuery.addEventListener('change', () => { if (pref('spill.scheme', 'system') === 'system') applyLook(); });
-document.addEventListener('click', (e) => { if (!swatches.hidden && !e.target.closest('.accent-pick')) pickerOpen(false); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !swatches.hidden) { pickerOpen(false); accentBtn.focus(); } });
 applyLook();
 
 /* ---------- hide marks ---------- */
 const marksBtn = $('marks');
 function setClean(on) {
   document.body.classList.toggle('clean', on);
-  marksBtn.setAttribute('aria-pressed', on); marksBtn.textContent = on ? 'Show marks' : 'Hide marks';
+  marksBtn.setAttribute('aria-pressed', on); marksBtn.querySelector('.tool-text').textContent = on ? 'Show marks' : 'Hide marks'; marksBtn.setAttribute('aria-label', on ? 'Show marks' : 'Hide marks');
   keep('spill.clean', on ? '1' : ''); queueLines();
 }
 marksBtn.addEventListener('click', () => setClean(!document.body.classList.contains('clean')));
@@ -728,9 +746,9 @@ el.copy.addEventListener('click', async () => {
   try {
     if (window.ClipboardItem && ed) await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([ed.html()], { type: 'text/html' }), 'text/plain': new Blob([ed.text()], { type: 'text/plain' }) })]);
     else await navigator.clipboard.writeText(state.draft);
-    el.copy.textContent = 'Copied';
-  } catch { el.copy.textContent = 'Copy failed'; }
-  setTimeout(() => (el.copy.innerHTML = 'Copy<span class="long"> draft</span>'), 1400);
+    el.copy.querySelector('.tool-text').textContent = 'Copied';
+  } catch { el.copy.querySelector('.tool-text').textContent = 'Copy failed'; }
+  setTimeout(() => (el.copy.querySelector('.tool-text').textContent = 'Copy draft'), 1400);
 });
 /* ---------- the notes menu ---------- */
 const notesBtn = $('notesBtn'), notesPanel = $('notesPanel');
@@ -739,14 +757,16 @@ const when = (t) => { const d = new Date(t), now = new Date(); return d.toDateSt
 let armedId = null, armT;
 function renderNotes() {
   const full = book.notes.length >= MAX_NOTES;
-  notesBtn.innerHTML = `Notes <span class="notes-count">${book.notes.length}/${MAX_NOTES}</span>`;
+  $('noteTitle').textContent = titleOf(state);
+  notesBtn.title = `${book.notes.length} of ${MAX_NOTES} notes`;
   notesPanel.innerHTML = `<ol class="note-list">${[...book.notes].sort((a, b) => b.updated - a.updated).map((n) => `
       <li class="note-item ${n.id === state.id ? 'current' : ''}">
         <button class="note-open" data-open="${n.id}"><span class="note-title">${esc(titleOf(n))}</span><span class="note-when">${when(n.updated)}</span></button>
         <button class="note-del ${armedId === n.id ? 'armed' : ''}" data-del="${n.id}" aria-label="Delete note">${armedId === n.id ? 'Delete?' : '×'}</button>
       </li>`).join('')}</ol>
     <button class="note-new" ${full ? 'disabled' : ''}>New note</button>
-    <p class="note-limit">${full ? 'Three notes for now. Delete one to start another.' : `Up to ${MAX_NOTES} notes, kept in this browser.`}</p>`;
+    <p class="note-count">${book.notes.length} of ${MAX_NOTES} notes</p>
+    <p class="note-limit">${full ? 'Three notes for now. Delete one to start another.' : 'Kept in this browser.'}</p>`;
 }
 function menuOpen(on) { notesPanel.hidden = !on; notesBtn.setAttribute('aria-expanded', on); if (on) { armedId = null; renderNotes(); } }
 function openNote(n) {

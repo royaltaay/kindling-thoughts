@@ -255,6 +255,69 @@ body[data-mode="write"] .dock { display: none; }
 @keyframes ring { from { opacity: .5; } to { transform: scale(1.9); opacity: 0; } }
 .mic[disabled] { background: var(--faint); box-shadow: none; cursor: not-allowed; }
 
+/* ---------- header: where you are · the view · tools for it ----------
+   Left: the app and the open note (click to switch notes). Centre: Talk / Write.
+   Right: tools for what's on screen, then Settings for everything that's a preference. */
+.where { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.notes-pick { min-width: 0; }
+.crumb { color: var(--faint); font-weight: 400; }
+.note-switch {
+  display: inline-flex; align-items: center; gap: 8px; min-width: 0; max-width: 28ch; padding: 8px 10px; margin-left: -10px;
+  font-weight: 600; color: var(--ink); border-radius: 6px; transition: background var(--t-fast);
+}
+#noteTitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.note-switch .chev { flex: none; color: var(--soft); transition: transform var(--t) var(--ease); }
+.note-switch[aria-expanded="true"] .chev { transform: rotate(180deg); }
+.notes-panel { left: 0; right: auto; }
+.note-count { padding: 8px 6px 0; font-size: var(--fs-s); color: var(--soft); font-variant-numeric: lining-nums tabular-nums; }
+.note-count + .note-limit { padding-top: 2px; }
+.icon-btn { width: 40px; height: 40px; display: grid; place-items: center; color: var(--soft); border-radius: 6px; transition: color var(--t-fast), background var(--t-fast); }
+.icon-btn[aria-expanded="true"] { color: var(--ink); background: var(--wash); }
+.actions .icon-btn { margin-left: 4px; }
+
+.tool-icon { display: none; }
+@media (max-width: 760px) {
+  .tool { width: 40px; height: 40px; padding: 0; display: grid; place-items: center; }
+  .tool-icon { display: block; }
+  .tool-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #marks[aria-pressed="true"] .tool-icon { opacity: .45; }
+}
+
+/* ---------- settings panel ---------- */
+.scrim { position: fixed; inset: 0; z-index: 20; background: color-mix(in srgb, var(--ink) 18%, transparent); opacity: 0; transition: opacity var(--t-out) var(--ease); }
+.scrim.open { opacity: 1; transition-duration: var(--t); }
+.scrim[hidden], .settings[hidden] { display: none; }
+.settings {
+  position: fixed; z-index: 21; top: 0; right: 0; bottom: 0; width: min(380px, 100vw); overflow-y: auto;
+  padding: 0 24px 32px; background: var(--paper); border-left: 1px solid var(--ink);
+  transform: translateX(24px); opacity: 0; transition: transform var(--t-out) var(--ease), opacity var(--t-out) var(--ease);
+}
+.settings.open { transform: none; opacity: 1; transition-duration: var(--t-slow), var(--t); }
+.settings-head { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; height: var(--bar); background: var(--paper); margin-bottom: 8px; }
+.settings-head h2 { margin: 0; font-size: var(--fs-l); font-weight: 800; letter-spacing: -.02em; }
+.settings-head .icon-btn { margin-right: -10px; }
+.set-group { padding: 20px 0 22px; border-top: 1px solid color-mix(in srgb, var(--ink) 18%, transparent); }
+.set-group h3 { margin: 0 0 12px; font-size: var(--fs); font-weight: 700; }
+.set-aside { font-weight: 500; color: var(--soft); }
+.set-help { margin: -4px 0 14px; font-size: var(--fs-s); line-height: 1.45; color: var(--soft); }
+.settings .swatch-row { gap: 10px; flex-wrap: wrap; }
+.settings .swatch { width: 32px; height: 32px; }
+.settings .access-row label { display: none; }
+.set-foot a { font-size: var(--fs-s); color: var(--soft); font-weight: 600; text-underline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) {
+  .note-switch:hover, .icon-btn:hover { background: var(--wash); color: var(--ink); }
+  .set-foot a:hover { color: var(--ink); }
+}
+@media (max-width: 760px) {
+  .bar { grid-template-columns: minmax(0, 1fr) auto; }
+  .where .wordmark, .where .crumb { display: none; }
+  .notes-pick { min-width: 0; }
+  .note-switch { max-width: none; width: auto; margin-left: -10px; font-size: var(--fs); }
+  .settings { top: auto; left: 0; width: 100%; max-height: 85dvh; border-left: 0; border-top: 1px solid var(--ink); border-radius: 14px 14px 0 0; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateY(24px); }
+  .settings.open { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .settings, .settings.open { transform: none; } }
+
 /* ---------- notes menu ---------- */
 .notes-pick { position: relative; }
 .notes-count { color: var(--faint); font-variant-numeric: lining-nums tabular-nums; margin-left: 2px; }
@@ -277,10 +340,6 @@ body[data-mode="write"] .dock { display: none; }
 @media (hover: hover) and (pointer: fine) { .note-open:hover .note-title { text-decoration: underline; text-underline-offset: 3px; } .note-del:hover { color: var(--ink); } }
 
 /* ---------- accent picker: one colour for everything that means "used" ---------- */
-.accent-pick { position: relative; }
-.accent-btn { position: relative; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; }
-.accent-btn span { width: 14px; height: 14px; border-radius: 50%; background: var(--accent, var(--ink)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 20%, transparent); transition: transform var(--t-fast) var(--ease); }
-.accent-btn:active span { transform: scale(.85); }
 .swatches {
   position: absolute; right: 0; top: calc(100% + 8px); z-index: 8; display: grid; gap: 10px; padding: 10px;
   background: var(--paper); border: 1px solid var(--ink); transform-origin: top right;
@@ -684,7 +743,6 @@ body.clean .theme .theme-count, body.clean .count, body.clean .tally { visibilit
   --p0: var(--ink); --p1: var(--ink); --p2: var(--ink); --p3: var(--ink); --p4: var(--ink); --p5: var(--ink);
 }
 :root[data-dark] .fmt { box-shadow: 0 6px 20px rgba(0,0,0,.5); }
-:root[data-dark] .accent-btn span { box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 35%, transparent); }
 /* Switching appearance fades the whole page rather than snapping. */
 ::view-transition-old(root).scheme, ::view-transition-new(root).scheme { animation-duration: var(--t); }
 
