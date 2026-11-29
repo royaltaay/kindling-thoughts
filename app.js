@@ -670,7 +670,20 @@ function go(mode, auto = false) {
   if (!document.startViewTransition || document.hidden) return setMode(mode);
   travelling = true;
   const done = () => { travelling = false; document.documentElement.classList.remove('auto-advance'); queueLines(); };
-  quiet(document.startViewTransition(() => setMode(mode))).finished.then(done, done);
+  tagVisible();
+  quiet(document.startViewTransition(() => { setMode(mode); tagVisible(); })).finished.then(done, done);
+}
+// Only ideas you can see travel between views. One scrolled out of the list (or behind a bar)
+// would otherwise be lifted out of its clipping and fly in the open.
+function tagVisible() {
+  const list = el.list.getBoundingClientRect(), rail = el.rail.getBoundingClientRect();
+  const top = Math.max(rail.top, document.querySelector('.bar').getBoundingClientRect().bottom);
+  const bottom = Math.min(rail.bottom, document.querySelector('.dock').getBoundingClientRect().top, innerHeight);
+  for (const li of el.list.children) {
+    const r = li.getBoundingClientRect();
+    const seen = r.bottom > top && r.top < bottom && r.right > Math.max(0, list.left - 40) && r.left < innerWidth;
+    li.style.viewTransitionName = seen && li.dataset.id ? li.dataset.id : 'none';
+  }
 }
 document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => go(b.dataset.go)));
 
