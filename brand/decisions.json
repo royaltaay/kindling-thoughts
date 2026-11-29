@@ -26,7 +26,7 @@
       "date": "2026-11-28",
       "area": "interaction",
       "title": "Notes can be renamed in place",
-      "decision": "Note titles are text you type into: click anywhere in the title in the header, or in a title on the notes page, and edit it. It saves as you type; Enter finishes, Escape undoes, and an empty title goes back to the automatic one (the first theme, or the first words). On the notes page a note opens from Open or by clicking its row.",
+      "decision": "The note title in the header is text you type into: click anywhere in it and edit. It saves as you type; Enter finishes, Escape undoes, and an empty title goes back to the automatic one (the first theme, or the first words).",
       "why": "The automatic title is a good start, not always the right name.",
       "status": "current"
     },
@@ -35,7 +35,7 @@
       "date": "2026-11-28",
       "area": "interaction",
       "title": "Your notes are a page, reached from the wordmark",
-      "decision": "The header reads ‘kindling thoughts / [note]’ as a running head. The wordmark opens a page listing your notes on the grid: numbered like ideas (numbers hang in the margin), titles in the theme type, with when and how many themes and ideas; New note on columns 9–12. Choosing a note takes you back into it; Escape returns too. In Talk, ideas run on columns 1–5 and what you said on 7–12, with one open column between.",
+      "decision": "The header reads ‘kindling thoughts / [note]’ as a running head. The wordmark opens a page listing your notes on the grid: numbered like ideas (numbers hang in the margin), titles at 36px (24px on a phone) all in ink, the open note in the accent; under each, when it was last touched and how many themes and ideas. Click a title to open it. New note sits on columns 9–12. Escape returns to the open note.",
       "why": "Switching notes is navigation, not a setting, so it gets a page. The Talk list’s rules ran too close to the transcript.",
       "alternatives": "A dropdown band from the note title (the previous version).",
       "status": "current",

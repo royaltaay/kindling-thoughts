@@ -791,8 +791,8 @@ function renderNotes() {
     <ol class="lib-list">${notes.map((n, i) => `
       <li class="lib-item ${n.id === state.id ? 'current' : ''}">
         <span class="lib-num">${String(i + 1).padStart(2, '0')}</span>
-        <span class="lib-title" contenteditable="plaintext-only" spellcheck="false" data-title="${n.id}" aria-label="Note title">${esc(titleOf(n))}</span>
-        <p class="lib-meta">${n.id === state.id ? 'Open now' : when(n.updated)}${n.themes.length ? ` · ${plural(n.themes.length, 'theme')}, ${plural(n.phrases.length, 'idea')}` : ''}<button class="lib-open" data-open="${n.id}">${n.id === state.id ? 'Back to it' : 'Open'}</button><button class="lib-del ${armedId === n.id ? 'armed' : ''}" data-del="${n.id}">${armedId === n.id ? 'Delete this note?' : 'Delete'}</button></p>
+        <button class="lib-title" data-open="${n.id}">${esc(titleOf(n))}</button>
+        <p class="lib-meta">${n.id === state.id ? 'Open now' : when(n.updated)}${n.themes.length ? ` · ${plural(n.themes.length, 'theme')}, ${plural(n.phrases.length, 'idea')}` : ''}<button class="lib-del ${armedId === n.id ? 'armed' : ''}" data-del="${n.id}">${armedId === n.id ? 'Delete this note?' : 'Delete'}</button></p>
       </li>`).join('')}</ol>
     <div class="lib-side">
       <button class="lib-new" ${full ? 'disabled' : ''}>New note</button>
@@ -804,7 +804,7 @@ function showLibrary(on) {
   if (on) { armedId = null; renderNotes(); if (listening) el.mic.click(); if (openBand) band(openBand.el, openBand.btn, false); }
   const apply = () => { document.body.classList.toggle('in-library', on); library.hidden = !on; queueLines(); };
   if (document.startViewTransition && !document.hidden && !still.matches) quiet(document.startViewTransition(apply)); else apply();
-  if (on) setTimeout(() => library.querySelector('.current .lib-open')?.focus({ preventScroll: true }), 50);
+  if (on) setTimeout(() => library.querySelector('.current .lib-title')?.focus({ preventScroll: true }), 50);
 }
 function openNote(n) {
   if (listening) el.mic.click();
@@ -841,7 +841,6 @@ editable($('noteTitle'), () => state);
 
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('in-library') && !openBand) showLibrary(false); });
 library.addEventListener('click', (e) => {
-  if (e.target.closest('.lib-title')) return;          // typing in a title, not opening
   const del = e.target.closest('[data-del]');
   const open = e.target.closest('[data-open]') || (!del && e.target.closest('.lib-item')?.querySelector('[data-open]'));
   if (e.target.closest('.lib-new')) {
@@ -860,8 +859,6 @@ library.addEventListener('click', (e) => {
   }
 });
 renderNotes();
-// Library titles are editable too; they're re-rendered with the list, so listen on the list.
-library.addEventListener('focusin', (e) => { const t = e.target.closest('.lib-title'); if (t && !t._wired) { t._wired = true; editable(t, () => book.notes.find((x) => x.id === t.dataset.title)); t.dispatchEvent(new FocusEvent('focus')); } });
 
 el.transcript.value = state.transcript;
 state.phrases.forEach((p) => { rendered.add(p.id); painted.add(p.id); });   // nothing sweeps in on reload

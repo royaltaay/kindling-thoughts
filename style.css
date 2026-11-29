@@ -1006,3 +1006,13 @@ body.in-library .dock .mode, body.in-library .dock-mid, body.in-library .dock-ri
 /* Numbers mark a used idea by colour alone: no growing past their column into the margin. */
 [data-look="poster"] .phrase.pop .dot { animation: none; }
 [data-look="poster"] .dot { transition: color var(--t) var(--ease); }
+
+/* Notes page, quieter: titles one step down the scale, all in ink; the open note in the accent.
+   A title opens its note; rename from the title in the header. */
+.lib-title { font-size: var(--s36, 2.25rem); text-align: left; padding: 0; cursor: pointer; letter-spacing: -.03em; }
+.lib-item:not(.current) .lib-title, :root[data-dark] .lib-item:not(.current) .lib-title { color: var(--ink); }
+.lib-item.current .lib-title { color: var(--accent); }
+.lib-meta .lib-del { margin-left: auto; }
+.lib-item { cursor: default; }
+@media (hover: hover) and (pointer: fine) { .lib-item:not(.current) .lib-title:hover { color: var(--accent); } }
+@media (max-width: 760px) { .lib-title { font-size: var(--s24, 1.5rem); } }
