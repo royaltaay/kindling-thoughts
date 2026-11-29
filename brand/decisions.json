@@ -2,6 +2,17 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "one-control-system",
+      "date": "2026-11-28",
+      "area": "interaction",
+      "title": "One control system at every size",
+      "decision": "Two bars, the same everywhere. Top bar = the document: the open note’s title (opens the notes switcher) on the left; tools for this view (Hide marks, Copy draft) and Settings on the right. Bottom dock = what you do: Talk | mic | Write, always in that order; in Write the mic’s slot shows how many ideas you’ve used. On a desk the dock floats as a pill; on a phone it’s a full-width bar. Things collapse rather than move: below about 860px the wordmark goes, below about 560px tool labels shrink to icons.",
+      "why": "Talk / Write sat in the header on a desk and in the dock on a phone, and the mic floated alone on a desk. Putting each control in one place at every size makes the app learnable once.",
+      "alternatives": "Header tabs on desktop with a phone-only dock (the previous layout).",
+      "status": "current",
+      "supersedes": "controls-regrouped"
+    },
+    {
       "id": "controls-regrouped",
       "date": "2026-11-28",
       "area": "interaction",
@@ -9,8 +20,9 @@
       "decision": "Header, left to right: where you are (wordmark / the open note’s title, which opens the notes switcher), the view (Talk / Write), then tools for what’s on screen (used count, Hide marks, Copy draft) and a Settings button. Preferences moved into a Settings panel with grouped sections: Appearance, Accent, Model, with room for deeper settings. On a desk it’s a side panel; on a phone, a sheet. On a phone, Hide marks and Copy become icons so the note title keeps its room.",
       "why": "A header that mixed preferences, tools and navigation read as a row of buttons. Grouping by what each control is for makes it feel like an app for writing, and gives settings a home that can grow.",
       "alternatives": "A popover on a colour dot holding accent, appearance and the access code (the previous layout).",
-      "status": "current",
-      "supersedes": "colour-dot"
+      "status": "superseded",
+      "supersedes": "colour-dot",
+      "supersededBy": "one-control-system"
     },
     {
       "id": "accent-per-appearance",

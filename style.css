@@ -255,6 +255,42 @@ body[data-mode="write"] .dock { display: none; }
 @keyframes ring { from { opacity: .5; } to { transform: scale(1.9); opacity: 0; } }
 .mic[disabled] { background: var(--faint); box-shadow: none; cursor: not-allowed; }
 
+/* ================= one control system, every size =================
+   Top bar = the document: the open note on the left; tools for this view and Settings on the right.
+   Bottom dock = what you do: Talk | mic | Write, always in that order. In Write the mic's slot shows
+   how many ideas you've used. On a desk the dock floats as a pill; on a phone it's a full-width bar.
+   Things collapse rather than move: the wordmark goes first, then tool labels shrink to icons. */
+.bar { grid-template-columns: minmax(0, 1fr) auto; container-type: inline-size; }
+.bar .count { display: none; }                    /* the used count lives in the dock */
+.tool { display: inline-flex; align-items: center; gap: 8px; }
+.tool-icon { display: block; flex: none; }
+@container (max-width: 860px) { .where .wordmark, .where .crumb { display: none; } .note-switch { margin-left: -10px; } }
+@container (max-width: 560px) {
+  .tool { width: 40px; height: 40px; padding: 0; justify-content: center; }
+  .tool-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+#marks[aria-pressed="true"] .tool-icon { opacity: .45; }
+
+/* The dock on a desk: a floating pill with the same three slots as the phone bar. */
+@media (min-width: 761px) {
+  .dock, body[data-mode="write"] .dock {
+    left: 50%; right: auto; bottom: 24px; transform: translateX(-50%);
+    display: grid; grid-template-columns: 96px 72px 96px; align-items: center; justify-items: stretch;
+    height: 64px; padding: 0 4px; pointer-events: auto;
+    background: var(--paper); border: 1px solid var(--ink); border-radius: 999px;
+  }
+  .dock .mode { display: block; height: 100%; padding: 0; }
+  .dock .mode.mode::after { bottom: 14px; left: calc(50% - 12px); width: 24px; height: 2px; }
+  .dock-mid { display: grid; place-items: center; }
+  .dock-mid > * { grid-area: 1 / 1; transition: opacity var(--t) var(--ease), transform var(--t) var(--ease); }
+  .mic { width: 52px; height: 52px; box-shadow: none; }
+  .tally { display: block; opacity: 0; transform: scale(.8); color: var(--soft); font-weight: 600; }
+  .tally.all { color: var(--ink); }
+  body[data-mode="write"] .mic { opacity: 0; transform: scale(.6); pointer-events: none; transition-duration: var(--t-out); }
+  body[data-mode="write"] .tally { opacity: 1; transform: none; }
+  body[data-mode="write"] .stage, .stage { padding-bottom: 120px; }
+}
+
 /* ---------- header: where you are · the view · tools for it ----------
    Left: the app and the open note (click to switch notes). Centre: Talk / Write.
    Right: tools for what's on screen, then Settings for everything that's a preference. */
@@ -275,13 +311,6 @@ body[data-mode="write"] .dock { display: none; }
 .icon-btn[aria-expanded="true"] { color: var(--ink); background: var(--wash); }
 .actions .icon-btn { margin-left: 4px; }
 
-.tool-icon { display: none; }
-@media (max-width: 760px) {
-  .tool { width: 40px; height: 40px; padding: 0; display: grid; place-items: center; }
-  .tool-icon { display: block; }
-  .tool-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  #marks[aria-pressed="true"] .tool-icon { opacity: .45; }
-}
 
 /* ---------- settings panel ---------- */
 .scrim { position: fixed; inset: 0; z-index: 20; background: color-mix(in srgb, var(--ink) 18%, transparent); opacity: 0; transition: opacity var(--t-out) var(--ease); }
@@ -309,8 +338,6 @@ body[data-mode="write"] .dock { display: none; }
   .set-foot a:hover { color: var(--ink); }
 }
 @media (max-width: 760px) {
-  .bar { grid-template-columns: minmax(0, 1fr) auto; }
-  .where .wordmark, .where .crumb { display: none; }
   .notes-pick { min-width: 0; }
   .note-switch { max-width: none; width: auto; margin-left: -10px; font-size: var(--fs); }
   .settings { top: auto; left: 0; width: 100%; max-height: 85dvh; border-left: 0; border-top: 1px solid var(--ink); border-radius: 14px 14px 0 0; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateY(24px); }
