@@ -2,11 +2,21 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "soft-menus",
+      "date": "2026-11-28",
+      "area": "interaction",
+      "title": "Menus are soft cards; the dock is a bar at every size",
+      "decision": "The notes switcher and Settings share one surface: a rounded (12px) paper card with a soft shadow and no hard rule, the only place in the app with depth. Settings drops down from its button on a desk and rises as a sheet on a phone. Inside, the appearance switch is a filled segmented control and the access code a filled field. On a desk the dock is now the same full-width bottom bar as the phone, so it never sits over your writing; connector lines only draw to words you can see.",
+      "why": "A sidebar and hard-ruled boxes read as a different product from the writing surface, and a floating pill covered the draft.",
+      "alternatives": "A side panel for Settings; a floating pill dock on desktop.",
+      "status": "current"
+    },
+    {
       "id": "one-control-system",
       "date": "2026-11-28",
       "area": "interaction",
       "title": "One control system at every size",
-      "decision": "Two bars, the same everywhere. Top bar = the document: the open note’s title (opens the notes switcher) on the left; tools for this view (Hide marks, Copy draft) and Settings on the right. Bottom dock = what you do: Talk | mic | Write, always in that order; in Write the mic’s slot shows how many ideas you’ve used. On a desk the dock floats as a pill; on a phone it’s a full-width bar. Things collapse rather than move: below about 860px the wordmark goes, below about 560px tool labels shrink to icons.",
+      "decision": "Two bars, the same everywhere. Top bar = the document: the open note’s title (opens the notes switcher) on the left; tools for this view (Hide marks, Copy draft) and Settings on the right. Bottom dock = what you do: Talk | mic | Write, always in that order; in Write the mic’s slot shows how many ideas you’ve used. The dock is a full-width bar at every size. Things collapse rather than move: below about 860px the wordmark goes, below about 560px tool labels shrink to icons.",
       "why": "Talk / Write sat in the header on a desk and in the dock on a phone, and the mic floated alone on a desk. Putting each control in one place at every size makes the app learnable once.",
       "alternatives": "Header tabs on desktop with a phone-only dock (the previous layout).",
       "status": "current",

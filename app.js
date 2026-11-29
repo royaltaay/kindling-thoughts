@@ -373,6 +373,9 @@ function drawLines() {
       if (!li || !to) continue;
       const from = li.querySelector('.label, .theme-name').getBoundingClientRect(), cy = from.top + from.height / 2;
       if (cy < rail.top - 4 || cy > rail.bottom + 4) continue;
+      // Only draw to words you can see: not under the header, not behind the dock.
+      const top = document.querySelector('.bar').getBoundingClientRect().bottom, floor = document.querySelector('.dock').getBoundingClientRect().top;
+      if (to.bottom < top || to.top > floor) continue;
       const row = Math.round(to.top), n = rows.get(row) || 0;
       rows.set(row, n + 1);
       // Every line leaves from the column's edge, so none cross the words.
