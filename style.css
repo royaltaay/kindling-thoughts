@@ -867,9 +867,9 @@ body.clean .theme .theme-count, body.clean .count, body.clean .tally { visibilit
     grid-template-columns: repeat(12, minmax(0, 1fr)) !important; column-gap: var(--col-gap); row-gap: 0;
     max-width: none; padding-top: calc(var(--u) * 3);
   }
-  /* Talk: ideas on columns 1–6, what you said on 8–12. */
+  /* Talk: ideas on columns 1–5, what you said on 7–12. */
   .rail { grid-column: 1 / 7; }
-  .pane-spill { grid-column: 8 / 13; }
+  .pane-spill { grid-column: 7 / 13; }   /* one clear column after the ideas (1–5) */
   [data-look="poster"] .pane-spill { max-width: 36em; }
   /* Write: ideas on 1–3, the gutter column 4 carries the lines, the draft starts on 5. */
   body[data-mode="write"] .rail { grid-column: 1 / 4; }
