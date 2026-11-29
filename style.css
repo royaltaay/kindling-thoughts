@@ -266,6 +266,13 @@ body[data-mode="write"] .dock { display: none; }
 .swatches[hidden] { display: none; }
 .swatch-row { display: flex; gap: 6px; }
 .scheme-row { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--ink); }
+.access-row { display: grid; gap: 4px; font-size: var(--fs-s); }
+.access-row label { font-weight: 600; }
+.access-field { display: grid; grid-template-columns: 1fr auto; border: 1px solid var(--ink); }
+.access-field input { min-width: 0; border: 0; background: none; padding: 6px 8px; font-size: var(--fs); }
+.access-field input:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.access-field button { padding: 0 12px; border-left: 1px solid var(--ink); font-weight: 600; }
+.access-row small { color: var(--soft); font-size: var(--s12, .75rem); }
 .scheme-row button { padding: 7px 0; font-size: var(--fs-s); font-weight: 600; color: var(--soft); transition: color var(--t-fast), background var(--t-fast); }
 .scheme-row button + button { border-left: 1px solid var(--ink); }
 .scheme-row button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }

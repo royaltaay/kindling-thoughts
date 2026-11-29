@@ -4,6 +4,7 @@
 // you said it well. Each idea carries cues that tell the app when your draft has covered it.
 // The prose stays yours: nothing here ever writes sentences.
 import Anthropic from '@anthropic-ai/sdk';
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 
@@ -41,6 +42,15 @@ You may be given themes and ideas already on the page. Do not repeat or rename t
 const words = (s) => (s.toLowerCase().replace(/’/g, "'").match(/[\p{L}\p{N}]+(?:'[\p{L}]+)*/gu) || []);
 const clean = (s) => s.trim().replace(/^[\s"'“”.,;:!?-]+|[\s"'“”.,;:!?-]+$/g, '').replace(/\s+/g, ' ');
 
+// While Kindling is private, the model only answers to someone holding the access code (ACCESS_CODE).
+// With no code configured (local development) the check is skipped.
+const digest = (v) => createHash('sha256').update(String(v)).digest();
+function unlocked(req) {
+  const need = process.env.ACCESS_CODE;
+  if (!need) return true;
+  return timingSafeEqual(digest(req.headers['x-access-code'] || ''), digest(need));
+}
+
 // Only pages served by this deployment (or a local dev server) may spend the key.
 function allowed(req) {
   const origin = req.headers.origin;
@@ -55,6 +65,7 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
   if (!allowed(req)) return res.status(403).json({ error: 'forbidden' });
+  if (!unlocked(req)) return res.status(401).json({ error: 'locked' });
   if (!String(req.headers['content-type'] || '').includes('application/json')) return res.status(415).json({ error: 'json only' });
 
   const text = typeof req.body?.text === 'string' ? req.body.text.trim() : '';

@@ -114,9 +114,10 @@ async function pullModel() {
   inFlight = true; asked = text; status('picker', 'Picking out your ideas…');
   try {
     const r = await fetch('/api/extract', {
-      method: 'POST', headers: { 'content-type': 'application/json' },
+      method: 'POST', headers: { 'content-type': 'application/json', 'x-access-code': pref('spill.access', '') },
       body: JSON.stringify({ text: text.slice(-12000), page: pageNow() }),
     });
+    if (r.status === 401) throw Object.assign(new Error('locked'), { off: true, locked: true });
     if ([503, 404, 405, 501, 403].includes(r.status)) throw Object.assign(new Error('off'), { off: true });
     if (r.status === 429) { asked = ''; status('picker', 'Busy. Phrases will catch up in a moment.'); return; }
     if (!r.ok) throw new Error('failed');
@@ -130,7 +131,8 @@ async function pullModel() {
     if (added) { renderPhrases(true); sync(); }
     save();
   } catch (e) {
-    if (e.off || model === 'unknown') { model = 'off'; status('picker', 'No model connected. Using the basic picker.'); }
+    if (e.locked) { model = 'off'; status('picker', 'Model locked. Add your access code under the colour dot.'); }
+    else if (e.off || model === 'unknown') { model = 'off'; status('picker', 'No model connected. Using the basic picker.'); }
     else status('picker', 'Model didn’t answer. Used the basic picker.');
     pullLocal(true);
   } finally {
@@ -673,6 +675,16 @@ schemeRow.addEventListener('click', (e) => {
   keep('spill.scheme', b.dataset.scheme); buzz();
   if (document.startViewTransition && !still.matches) quiet(document.startViewTransition(applyLook)); else applyLook();
 });
+// Access code: unlocks the model while Kindling is private. Kept on this device only.
+const accessForm = $('accessForm'), accessInput = $('accessInput'), accessState = $('accessState');
+const showAccess = () => { accessState.textContent = pref('spill.access', '') ? 'Saved on this device' : 'Needed to use the model'; };
+accessForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  keep('spill.access', accessInput.value.trim()); accessInput.value = '';
+  showAccess(); model = 'unknown'; asked = ''; status('picker', '');
+  if (state.transcript.trim()) pull(true, 0);
+});
+showAccess();
 darkQuery.addEventListener('change', () => { if (pref('spill.scheme', 'system') === 'system') applyLook(); });
 document.addEventListener('click', (e) => { if (!swatches.hidden && !e.target.closest('.accent-pick')) pickerOpen(false); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !swatches.hidden) { pickerOpen(false); accentBtn.focus(); } });

@@ -33,6 +33,11 @@
       <button id="accentBtn" class="accent-btn" aria-label="Colour and appearance" aria-haspopup="true" aria-expanded="false"><span></span></button>
       <div id="swatches" class="swatches" hidden>
         <div id="swatchRow" class="swatch-row" role="group" aria-label="Accent colour"></div>
+        <form id="accessForm" class="access-row">
+          <label for="accessInput">Access code</label>
+          <span class="access-field"><input id="accessInput" type="password" autocomplete="off" spellcheck="false"><button>Save</button></span>
+          <small id="accessState"></small>
+        </form>
         <div id="schemeRow" class="scheme-row" role="group" aria-label="Appearance">
           <button data-scheme="light">Light</button><button data-scheme="dark">Dark</button><button data-scheme="system">Device</button>
         </div>
