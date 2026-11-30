@@ -2,6 +2,14 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "polish-pass-2026-11-30",
+      "date": "2026-11-30",
+      "area": "motion",
+      "title": "Motion and touch polish pass",
+      "decision": "A polish pass over motion and touch, from an audit with Emil Kowalski's skills. Sheets follow the finger and finish what it started: phone Settings slides away from where you let go (on a flick or past 80px), one finger at a time, and an interruption puts it back; the transcript sheet can be caught mid-way without jumping, a pause before lifting no longer flings it, and its settle carries the finger's speed (never slower than a tap). The peek, the dim behind and the scrim follow the pull. Back closes the library, Settings and the sheet. Reduced motion keeps every fade and removes only movement (the old pane no longer shows through on a view switch). Hover only applies with a mouse; the floating bar clears the home indicator; tap targets reach 44px; the phone library scrolls; the formatting bar follows the draft when it scrolls on a phone. The header roll is made of transitions, so it turns round mid-way. The mic's middle column is a fixed width so Talk and Write never move, and its glow is a layer that grows and fades rather than a repainted shadow. Typing steps the chrome back over --t-slow and brings it back over --t (mouse only). The panes' hand-off belongs to view switches only, and the draft rises as soon as the old pane has gone. Connector lines draw once; back in view they only fade. The placed flash is --t; the source-word sweep steps 0/40/70/90/100ms. The two extra curves became named tokens: --ease-drawer and --ease-leave. Desk Settings closes in 0.7 of its opening.",
+      "why": "The audit found a Settings pull-down that froze then vanished, a library that couldn't scroll on a phone, reduced-motion holes, sticky hovers and several motions that couldn't be interrupted. These keep every settled choreography and fix how it behaves."
+    },
+    {
       "id": "settings-from-bar",
       "date": "2026-11-30",
       "area": "interaction",

@@ -125,7 +125,7 @@ function refreshBlank(now = false) {
 document.querySelectorAll('.hero-mark circle').forEach((c) => c.style.setProperty('--y', c.getAttribute('cy')));
 (() => {
   const svg = document.querySelector('.hero-mark');
-  if (!svg || still.matches || !svg.animate) return;
+  if (!svg || !svg.animate) return;
   const ns = 'http://www.w3.org/2000/svg';
   const tips = [...svg.querySelectorAll('circle')]
     .filter((c) => +c.getAttribute('cy') <= 16 || (+c.getAttribute('cx') >= 36 && +c.getAttribute('cy') <= 20))
@@ -159,11 +159,11 @@ document.querySelectorAll('.hero-mark circle').forEach((c) => c.style.setPropert
   };
   let timer = 0;
   const run = () => {
-    const go = document.body.classList.contains('blank') && !document.hidden;
+    const go = document.body.classList.contains('blank') && !document.hidden && !still.matches;   // reduced motion read live
     if (go && !timer) timer = setInterval(() => { burn(); if (Math.random() < .2) setTimeout(burn, 160); }, 900);
     if (!go && timer) { clearInterval(timer); timer = 0; }
   };
-  setTimeout(() => { run(); new MutationObserver(run).observe(document.body, { attributes: true, attributeFilter: ['class'] }); document.addEventListener('visibilitychange', run); }, 1200);
+  setTimeout(() => { run(); new MutationObserver(run).observe(document.body, { attributes: true, attributeFilter: ['class'] }); document.addEventListener('visibilitychange', run); still.addEventListener('change', run); }, 1200);
 })();
 
 /* ---------- phrases ---------- */
@@ -300,7 +300,8 @@ function paintSaid() {
   let html = '', at = 0;
   for (const t of taken) {
     const fresh = order.indexOf(t.id);
-    html += esc(text.slice(at, t.s)) + `<mark data-id="${t.id}"${fresh >= 0 ? ` class="fresh" style="--d:${fresh * 140}ms"` : ''}>${esc(text.slice(t.s, t.e))}</mark>`;
+    // the source words sweep in shrinking steps (0, 40, 70, 90, 100ms); from the sixth on they arrive with the fifth
+    html += esc(text.slice(at, t.s)) + `<mark data-id="${t.id}"${fresh >= 0 ? ` class="fresh" style="--d:${[0, 40, 70, 90, 100][Math.min(fresh, 4)]}ms"` : ''}>${esc(text.slice(t.s, t.e))}</mark>`;
     at = t.e;
   }
   el.said.innerHTML = html + esc(text.slice(at)) + ' ';
@@ -330,7 +331,7 @@ el.list.addEventListener('click', (e) => {
     state.removed.push(p.key);
     state.phrases = state.phrases.filter((x) => x !== p);
     li.classList.add('leaving');                 // fades out, then the list closes up
-    setTimeout(() => { renderPhrases(); sync(); }, still.matches ? 0 : T_OUT);
+    setTimeout(() => { renderPhrases(); sync(); }, T_OUT);   // reduced motion keeps the fade, so the wait stays
     save();
   }
 });
@@ -340,7 +341,7 @@ function insertPhrase(p) {
   if (!ed) return;
   ed.insert(p.text); buzz();
   const li = el.list.querySelector(`.phrase[data-id="${p.id}"]`);   // the chip answers the tap
-  if (li) { li.classList.remove('placed'); void li.offsetWidth; li.classList.add('placed'); setTimeout(() => li.classList.remove('placed'), 700); }
+  if (li) { li.classList.remove('placed'); void li.offsetWidth; li.classList.add('placed'); setTimeout(() => li.classList.remove('placed'), 300); }
 }
 el.list.addEventListener('keydown', (e) => {
   if (e.key !== 'Enter' || !e.target.matches('.label')) return;
@@ -421,7 +422,6 @@ function sync() {
     const on = matched.has(p.id) || p.ticked;
     if (on) used++;
     li.classList.toggle('used', on);
-    if (on && !usedBefore.has(p.id) && !quietSync) { li.classList.remove('pop'); void li.offsetWidth; li.classList.add('pop'); }
     li.querySelector('.dot').setAttribute('aria-pressed', on);
   }
   usedBefore = new Set([...matched, ...state.phrases.filter((p) => p.ticked).map((p) => p.id)]);
@@ -444,6 +444,8 @@ function sync() {
    in the draft says which words. They stay hairline-quiet, step back further while you type, and
    come forward only for the idea under your pointer. */
 const paths = new Map();
+// A line draws itself once, when its idea is first covered. Scrolled away and back, it just fades in.
+const drawn = new Set();
 let linesQueued = false;
 function queueLines() { if (!linesQueued) { linesQueued = true; requestAnimationFrame(() => { linesQueued = false; drawLines(); }); } }
 const svg = (tag, cls) => { const n = document.createElementNS('http://www.w3.org/2000/svg', tag); if (cls) n.setAttribute('class', cls); return n; };
@@ -471,6 +473,7 @@ function drawLines() {
         const ln = svg('path', 'ln'); ln.setAttribute('pathLength', '1');
         g.append(ln, svg('circle', 'end'));
         el.lines.appendChild(g); paths.set(mark.dataset.id, g);
+        if (drawn.has(mark.dataset.id)) g.classList.add('seen'); else drawn.add(mark.dataset.id);
         requestAnimationFrame(() => requestAnimationFrame(() => g.classList.add('on')));
       }
       g.firstChild.setAttribute('d', `M${sx},${cy} C${sx + k},${cy} ${ex - k},${ey} ${ex},${ey}`);
@@ -478,6 +481,8 @@ function drawLines() {
       live.add(mark.dataset.id);
     }
   }
+  const inDraft = new Set([...el.draft.querySelectorAll('mark[data-id]')].map((m) => m.dataset.id));
+  for (const id of drawn) if (!inDraft.has(id)) drawn.delete(id);   // uncovered: next time it draws again
   for (const [id, g] of paths) if (!live.has(id)) {
     paths.delete(id); g.classList.add('off');      // fades, then goes
     setTimeout(() => g.remove(), T_OUT + 20);
@@ -585,7 +590,9 @@ el.fmt.addEventListener('click', (e) => {
   ({ bold: () => c.toggleBold(), italic: () => c.toggleItalic(), heading: () => c.toggleHeading({ level: 2 }), bulletList: () => c.toggleBulletList(), blockquote: () => c.toggleBlockquote() })[cmd]().run();
   markFmt();
 });
-addEventListener('scroll', () => { if (!el.fmt.hidden) placeFmt(); }, { passive: true });
+// On a phone the draft scrolls inside .stage, not the window; follow either, once a frame.
+{ let q = false; const f = () => { q = false; if (!el.fmt.hidden) placeFmt(); };
+  for (const s of [window, el.stage]) s.addEventListener('scroll', () => { if (!q) { q = true; requestAnimationFrame(f); } }, { passive: true }); }
 
 /* ---------- options for a selection, in your voice ----------
    Select some of your draft and choose Tighten (the model may only delete words) or In my words
@@ -642,7 +649,8 @@ addEventListener('keydown', (e) => {
   else if (!e.metaKey && !e.ctrlKey && e.key.length === 1) endAlt(true);   // typing on keeps what's there
 }, true);
 document.addEventListener('mousedown', (e) => { if (alt && !altBar.contains(e.target)) endAlt(true); });
-addEventListener('scroll', () => placeAlt(), { passive: true });
+{ let q = false; const f = () => { q = false; placeAlt(); };
+  for (const s of [window, el.stage]) s.addEventListener('scroll', () => { if (!q) { q = true; requestAnimationFrame(f); } }, { passive: true }); }
 
 let typeT;
 function showPeek() {
@@ -759,10 +767,60 @@ if (!SR) {
   });
 }
 
+/* ---------- gestures: shared helpers ----------
+   Release goes where the finger was heading (speed over the last 100ms, projected), and the settle
+   carries that speed: on --ease (which starts at slope 1/.22 ≈ 4.5) a distance d at speed v takes
+   4.5·d/v, never longer than the same move on a tap and never shorter than --t-fast. A finger that
+   stops before lifting has no speed. */
+const T_FAST = 120, T = 240;                          // match --t-fast and --t
+const speed = (samples, up) => {
+  const recent = samples.filter((p) => up.t - p.t <= 100);
+  recent.push(up);
+  const a = recent[0], b = recent[recent.length - 1];
+  return b.t - a.t > 0 ? (b.y - a.y) / (b.t - a.t) : 0;   // px/ms
+};
+// Never slower than the tap's own timing (the cap); a fast flick only makes it quicker. No speed: leave it to the CSS.
+const paced = (d, v, lo, hi) => (Math.abs(v) > 0.05 ? Math.min(hi, Math.max(lo, 4.5 * Math.abs(d) / Math.abs(v))) : null);
+// Run one settle at its own length (inline !important beats the stylesheet), then hand back to the CSS.
+const settleFor = (node, ms) => {
+  if (ms == null) return;
+  node.style.setProperty('transition-duration', ms + 'ms', 'important');
+  clearTimeout(node._settle); node._settle = setTimeout(() => node.style.removeProperty('transition-duration'), ms + 60);
+};
+
+/* ---------- overlays are steps in history ----------
+   Opening the library, Settings or the phone's sheet adds a step, so Back (or the Android back swipe)
+   closes it instead of leaving the app. Closing any other way takes the step back off. */
+const ovStack = [];
+if (history.state?.ov) history.replaceState(null, '');   // a reload starts with nothing open
+let ovSkipPop = false, ovFromPop = false;
+function ovOpen(name) {
+  if (ovStack.includes(name)) return;
+  ovStack.push(name); history.pushState({ ov: name }, '');
+}
+function ovClose(name) {
+  const i = ovStack.indexOf(name); if (i < 0) return;
+  ovStack.splice(i, 1);
+  if (!ovFromPop && history.state?.ov === name) { ovSkipPop = true; history.back(); }
+}
+addEventListener('popstate', () => {
+  if (ovSkipPop) { ovSkipPop = false; return; }
+  const top = ovStack[ovStack.length - 1]; if (!top) return;
+  ovFromPop = true;
+  try {
+    if (top === 'settings') settingsOpen(false);
+    else if (top === 'library') showLibrary(false);
+    else if (top === 'sheet') openSheet(false);
+  } finally { ovFromPop = false; const i = ovStack.lastIndexOf(top); if (i >= 0) ovStack.splice(i, 1); }
+});
+
 /* ---------- phone: the sheet holding what you said ----------
    It follows the finger, and on release goes where the finger was heading. */
 function openSheet(on) {
+  const was = el.sheet.classList.contains('open');
   el.sheet.classList.toggle('open', on);
+  if (phone.matches && on && !was) ovOpen('sheet');
+  if (!on && was) ovClose('sheet');
   el.body.inert = phone.matches && !on;            // closed: its text can't take focus
   if (!on && document.activeElement === el.transcript) el.transcript.blur();
 }
@@ -778,10 +836,17 @@ for (const zone of [el.grab, el.peek]) {
     if (!drag || e.pointerId !== drag.id) return;
     const dy = e.clientY - drag.y0;
     if (!drag.moved && Math.abs(dy) < 8) return;   // slop, so a tap stays a tap
-    if (!drag.moved) { drag.moved = true; drag.y0 = e.clientY; el.sheet.classList.add('dragging'); return; }
+    if (!drag.moved) {
+      // catch it where it is now, not where it was at pointerdown: a settle may still have been running
+      drag.moved = true; drag.y0 = e.clientY;
+      drag.from = new DOMMatrixReadOnly(getComputedStyle(el.sheet).transform).m42;
+      el.sheet.style.transform = `translateY(${drag.from}px)`;
+      el.sheet.classList.add('dragging'); return;
+    }
     let y = drag.from + dy;
     if (y < 0) y = -Math.sqrt(-y) * 2;             // past fully open it resists
     el.sheet.style.transform = `translateY(${Math.min(y, drag.max)}px)`;
+    document.body.style.setProperty('--p', Math.max(0, Math.min(1, 1 - y / drag.max)).toFixed(3));   // how open: the peek and the dim behind follow
     drag.samples.push({ t: e.timeStamp, y: e.clientY });
     while (drag.samples.length > 2 && e.timeStamp - drag.samples[0].t > 100) drag.samples.shift();
   });
@@ -791,12 +856,12 @@ for (const zone of [el.grab, el.peek]) {
     const was = el.sheet.classList.contains('open');
     let open = !was;                               // a tap toggles
     if (d.moved) {
-      const a = d.samples[0], b = d.samples[d.samples.length - 1];
-      const v = a && b && b.t > a.t ? (b.y - a.y) / (b.t - a.t) : 0;             // px/ms over the last 100ms
-      const rest = new DOMMatrixReadOnly(getComputedStyle(el.sheet).transform).m42 + v * 99;
-      open = cancelled ? was : rest < d.max / 2;
+      const v = speed(d.samples, { t: e.timeStamp, y: e.clientY });                // px/ms over the last 100ms
+      const now = new DOMMatrixReadOnly(getComputedStyle(el.sheet).transform).m42;
+      open = cancelled ? was : now + v * 99 < d.max / 2;
+      settleFor(el.sheet, paced(open ? now : d.max - now, v, T_FAST, open ? T : T_OUT));
     } else if (cancelled) open = was;
-    el.sheet.classList.remove('dragging'); el.sheet.style.transform = '';
+    el.sheet.classList.remove('dragging'); el.sheet.style.transform = ''; document.body.style.removeProperty('--p');
     openSheet(open);
   };
   zone.addEventListener('pointerup', (e) => end(e, false));
@@ -808,15 +873,20 @@ phone.addEventListener('change', () => openSheet(false));
 // Track the on-screen keyboard: the visible area shrinking from its tallest seen size at this width.
 const vv = window.visualViewport;
 if (vv) {
-  let tallest = vv.height, width = vv.width;
+  // iOS pans the visual viewport as you type; writing a root variable each time restyles the whole page,
+  // so it's read once a frame and written only when the number actually changes.
+  let tallest = vv.height, width = vv.width, lastKb = -1, lastUp = null, queued = false;
   const onVV = () => {
+    queued = false;
     if (vv.width !== width) { width = vv.width; tallest = vv.height; }
     tallest = Math.max(tallest, vv.height);
     const up = phone.matches && tallest - vv.height > 120;
-    document.documentElement.style.setProperty('--kb', (up ? Math.max(0, innerHeight - vv.height - vv.offsetTop) : 0) + 'px');
-    document.body.classList.toggle('kb', up);
+    const kb = up ? Math.round(Math.max(0, innerHeight - vv.height - vv.offsetTop)) : 0;
+    if (kb !== lastKb) { lastKb = kb; document.documentElement.style.setProperty('--kb', kb + 'px'); }
+    if (up !== lastUp) { lastUp = up; document.body.classList.toggle('kb', up); }
   };
-  vv.addEventListener('resize', onVV); vv.addEventListener('scroll', onVV);
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(onVV); } };
+  vv.addEventListener('resize', queue); vv.addEventListener('scroll', queue);
 }
 
 /* ---------- modes ---------- */
@@ -835,7 +905,8 @@ function go(mode, auto = false) {
   document.documentElement.classList.toggle('auto-advance', auto);
   if (!document.startViewTransition || document.hidden) return setMode(mode);
   travelling = true;
-  const done = () => { travelling = false; document.documentElement.classList.remove('auto-advance'); queueLines(); };
+  document.documentElement.classList.add('switching');   // the panes' hand-off belongs to a view switch only
+  const done = () => { travelling = false; document.documentElement.classList.remove('auto-advance', 'switching'); queueLines(); };
   // Every idea travels, so the list moves as one: ideas that were out of sight start from where they
   // really were (below the fold, or scrolled away) and fade in on the way, rather than popping in late.
   tagVisible(true);
@@ -900,12 +971,18 @@ function band(el, btn, on) {
   clearTimeout(el._t);
   if (on) {
     lastFocus = document.activeElement; openBand = { el, btn };
-    el.hidden = false; scrim.hidden = false; el.classList.remove('closing');
-    requestAnimationFrame(() => requestAnimationFrame(() => { el.classList.add('open'); scrim.classList.add('open'); }));
+    el.hidden = false; scrim.hidden = false; scrim.style.pointerEvents = ''; el.classList.remove('closing');
+    cancelAnimationFrame(el._raf);
+    el._raf = requestAnimationFrame(() => { el._raf = requestAnimationFrame(() => { el.classList.add('open'); scrim.classList.add('open'); }); });
+    if (el === settings) ovOpen('settings');
   } else {
+    cancelAnimationFrame(el._raf);                 // closed before it finished opening: don't reopen it
     if (openBand?.el === el) openBand = null;
     el.classList.remove('open'); el.classList.add('closing'); scrim.classList.remove('open');
-    el._t = setTimeout(() => { el.hidden = true; el.classList.remove('closing'); el.style.transform = ''; if (!openBand) scrim.hidden = true; }, still.matches ? 0 : +(el.dataset.out || T_OUT));
+    scrim.style.pointerEvents = 'none';            // a closing scrim never swallows the next click
+    // reduced motion keeps the fade, so the wait stays; only the movement is gone
+    el._t = setTimeout(() => { el.hidden = true; el.classList.remove('closing'); el.style.removeProperty('transform'); if (!openBand) { scrim.hidden = true; scrim.style.pointerEvents = ''; } }, +(el.dataset.out || T_OUT));
+    if (el === settings) ovClose('settings');
   }
 }
 const settingsOpen = (on) => { band(settings, settingsBtn, on); if (on) applyLook(); };
@@ -913,24 +990,42 @@ settingsBtn.addEventListener('click', () => settingsOpen(settings.hidden || sett
 scrim.addEventListener('click', () => { if (openBand) band(openBand.el, openBand.btn, false); });
 $('setDone').addEventListener('click', () => settingsOpen(false));
 // On a phone Settings is a sheet: pull it down by its top to put it away.
+// It follows the finger 1:1 (and resists upward), goes on a flick or past 80px, and slides away from
+// wherever the finger let go, at the finger's speed. One finger at a time; an interruption puts it back.
 {
-  const head = $('setHead'); let y0 = null, dy = 0;
+  const head = $('setHead'); let g = null;
   head.addEventListener('pointerdown', (e) => {
-    if (!phone.matches || e.target.closest('button')) return;
-    y0 = e.clientY; dy = 0; head.setPointerCapture(e.pointerId); settings.classList.add('dragging');
+    if (!phone.matches || g || e.target.closest('button')) return;
+    g = { id: e.pointerId, y0: e.clientY, dy: 0, samples: [{ t: e.timeStamp, y: e.clientY }] };
+    head.setPointerCapture(e.pointerId); settings.classList.add('dragging');
   });
   head.addEventListener('pointermove', (e) => {
-    if (y0 === null) return;
-    dy = Math.max(0, e.clientY - y0); settings.style.transform = `translateY(${dy}px)`;
+    if (!g || e.pointerId !== g.id) return;
+    const d = e.clientY - g.y0;
+    g.dy = d < 0 ? -Math.sqrt(-d) * 2 : d;
+    settings.style.setProperty('transform', `translateY(${g.dy}px)`, 'important');   // tracks even under reduced motion
+    scrim.style.setProperty('opacity', (0.55 * Math.max(0, 1 - g.dy / settings.offsetHeight)).toFixed(3), 'important');
+    g.samples.push({ t: e.timeStamp, y: e.clientY });
+    while (g.samples.length > 2 && e.timeStamp - g.samples[0].t > 100) g.samples.shift();
   });
-  const end = () => {
-    if (y0 === null) return;
-    y0 = null; settings.classList.remove('dragging');
-    if (dy > 80) settingsOpen(false); else settings.style.transform = '';
+  const end = (e, cancelled) => {
+    if (!g || e.pointerId !== g.id) return;
+    const d = g; g = null;
+    const v = speed(d.samples, { t: e.timeStamp, y: e.clientY });
+    const go = !cancelled && (d.dy + v * 99 > 80 || v > 0.5);
+    settings.classList.remove('dragging'); scrim.style.removeProperty('opacity');
+    settleFor(settings, go ? paced(settings.offsetHeight - d.dy, v, T_FAST, 280) : T);
+    settings.style.removeProperty('transform');    // the slide starts from where the finger let go
+    if (go) settingsOpen(false);
   };
-  head.addEventListener('pointerup', end); head.addEventListener('pointercancel', end);
+  head.addEventListener('pointerup', (e) => end(e, false));
+  head.addEventListener('pointercancel', (e) => end(e, true));
 }
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && openBand) { const b = openBand.btn; band(openBand.el, b, false); b.focus(); } });
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (openBand) { const b = openBand.btn; band(openBand.el, b, false); b.focus(); }
+  else if (phone.matches && el.sheet.classList.contains('open') && !document.body.classList.contains('in-library')) openSheet(false);
+});
 swatchRow.addEventListener('click', (e) => {
   const b = e.target.closest('.swatch'); if (!b) return;
   keep('spill.accent.' + (isDark() ? 'dark' : 'light'), b.dataset.hex); applyLook(); buzz();
@@ -938,7 +1033,7 @@ swatchRow.addEventListener('click', (e) => {
 schemeRow.addEventListener('click', (e) => {
   const b = e.target.closest('[data-scheme]'); if (!b) return;
   keep('spill.scheme', b.dataset.scheme); buzz();
-  if (document.startViewTransition && !still.matches) quiet(document.startViewTransition(applyLook)); else applyLook();
+  if (document.startViewTransition && !document.hidden) quiet(document.startViewTransition(applyLook)); else applyLook();   // a crossfade, so reduced motion keeps it
 });
 // Access code: unlocks the model while Kindling is private. Kept on this device only.
 const accessForm = $('accessForm'), accessInput = $('accessInput'), accessState = $('accessState');
@@ -1001,7 +1096,8 @@ function showLibrary(on) {
   if (on === document.body.classList.contains('in-library')) return;
   if (on) { armedId = null; renderNotes(); if (listening) el.mic.click(); if (openBand) band(openBand.el, openBand.btn, false); }
   const apply = () => { document.body.classList.toggle('in-library', on); library.hidden = !on; queueLines(); };
-  if (document.startViewTransition && !document.hidden && !still.matches) quiet(document.startViewTransition(apply)); else apply();
+  if (on) ovOpen('library'); else ovClose('library');
+  if (document.startViewTransition && !document.hidden) quiet(document.startViewTransition(apply)); else apply();   // a crossfade: reduced motion keeps it
   if (on) setTimeout(() => library.querySelector('.current .lib-title')?.focus({ preventScroll: true }), 50);
 }
 function openNote(n) {

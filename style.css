@@ -35,6 +35,8 @@
   --t-out: 170ms;       /* leaving: 0.7 of --t */
   --ease: cubic-bezier(.22, 1, .36, 1);
   --spring: cubic-bezier(.34, 1.56, .64, 1);
+  --ease-drawer: cubic-bezier(.32, .72, 0, 1);   /* sheets and panels that slide in from an edge */
+  --ease-leave: cubic-bezier(.4, 0, .2, 1);      /* the header and the first page stepping away */
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--paper); color: var(--ink); }
@@ -114,8 +116,6 @@ body.blank .rail { overflow: visible; }
 .dot svg { width: 10px; height: 10px; opacity: 0; transform: scale(.4); transition: opacity var(--t-out) var(--ease), transform var(--t-out) var(--ease); }
 .phrase.used .dot { background: var(--c); }
 .phrase.used .dot svg { opacity: 1; transform: none; transition: opacity var(--t) var(--ease), transform var(--t-slow) var(--spring); }
-.phrase.pop .dot { animation: tick var(--t-slow) var(--spring); }
-@keyframes tick { 40% { transform: scale(1.5); } }
 
 .label {
   color: var(--c); font-weight: 700; font-size: var(--fs-d); line-height: 1.12; letter-spacing: -.035em;
@@ -202,6 +202,8 @@ textarea::placeholder { color: var(--faint); }
   position: absolute; inset: 0; pointer-events: none; color: transparent;
   white-space: pre-wrap; overflow-wrap: break-word;
 }
+/* registered, so a mark's tint can fade (an unregistered custom property only snaps) */
+@property --tint { syntax: '<color>'; inherits: false; initial-value: transparent; }
 .said-mirror mark {
   color: transparent; border-radius: 2px; -webkit-box-decoration-break: clone; box-decoration-break: clone;
   background: linear-gradient(var(--tint), var(--tint)) no-repeat left / 100% 100%;
@@ -228,6 +230,7 @@ body.linking .lines .link.hot { opacity: 1; }
   stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset var(--t-slow) var(--ease);
 }
 .lines .link.on .ln { stroke-dashoffset: 0; }
+.lines .link.seen .ln { transition: none; stroke-dashoffset: 0; }   /* drawn once already: back in view, it only fades */
 .lines .end { fill: currentColor; }
 #draft mark { transition: box-shadow var(--t) var(--ease), background var(--t) var(--ease); }
 .phrase .label { transition: opacity var(--t) var(--ease), background var(--t-fast); }
@@ -248,11 +251,6 @@ body[data-mode="write"] .dock { display: none; }
 .mic svg { grid-area: 1 / 1; transition: opacity var(--t) var(--ease), transform var(--t) var(--ease); }
 .mic .i-stop, .mic[aria-pressed="true"] .i-mic { opacity: 0; transform: scale(.6); }
 .mic[aria-pressed="true"] .i-stop { opacity: 1; transform: none; }
-.mic[aria-pressed="true"]::before, .mic[aria-pressed="true"]::after {
-  content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--ink); animation: ring 1.8s ease-out infinite;
-}
-.mic[aria-pressed="true"]::after { animation-delay: .9s; }
-@keyframes ring { from { opacity: .5; } to { transform: scale(1.9); opacity: 0; } }
 .mic[disabled] { background: var(--faint); box-shadow: none; cursor: not-allowed; }
 
 /* ================= one control system, every size =================
@@ -390,12 +388,6 @@ body[data-mode="write"] .dock { display: none; }
 @media (prefers-reduced-motion: reduce) { .band, .band.open { transform: none; clip-path: none; } }
 
 /* ---------- accent picker: one colour for everything that means "used" ---------- */
-.swatches {
-  position: absolute; right: 0; top: calc(100% + 8px); z-index: 8; display: grid; gap: 10px; padding: 10px;
-  background: var(--paper); border: 1px solid var(--ink); transform-origin: top right;
-  animation: pop-in var(--t) var(--ease);
-}
-.swatches[hidden] { display: none; }
 .swatch-row { display: flex; gap: 6px; }
 .scheme-row { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--ink); }
 .access-row { display: grid; gap: 4px; font-size: var(--fs-s); }
@@ -431,13 +423,15 @@ body[data-mode="write"] .dock { display: none; }
 ::view-transition-old(*), ::view-transition-new(*) { animation-duration: var(--t); animation-timing-function: var(--ease); }
 ::view-transition-old(root) { animation-duration: var(--t-out); }
 /* The panes hand off rather than crossfade: what you said lifts away first, then the draft rises in
-   once the ideas are already on their way to the rail. */
+   as soon as it has gone (it's what you came to Write for, so it doesn't wait for the ideas to land).
+   Only a view switch (or leaving the first page) hands off; the library or an appearance change is a
+   plain crossfade. */
 .pane-spill { view-transition-name: said; }
 .pane-write { view-transition-name: draft; }
-::view-transition-old(said) { animation: pane-out var(--t-out) var(--ease) both; }
-::view-transition-new(said) { animation: pane-in var(--t) var(--ease) both; animation-delay: 160ms; }
-::view-transition-old(draft) { animation: pane-out var(--t-out) var(--ease) both; }
-::view-transition-new(draft) { animation: pane-in var(--t-slow) var(--ease) both; animation-delay: 220ms; }
+html:is(.switching, .from-first)::view-transition-old(said) { animation: pane-out var(--t-out) var(--ease) both; }
+html:is(.switching, .from-first)::view-transition-new(said) { animation: pane-in var(--t) var(--ease) both; animation-delay: 160ms; }
+html:is(.switching, .from-first)::view-transition-old(draft) { animation: pane-out var(--t-out) var(--ease) both; }
+html:is(.switching, .from-first)::view-transition-new(draft) { animation: pane-in var(--t-slow) var(--ease) both; animation-delay: var(--t-out); }
 @keyframes pane-out { to { opacity: 0; transform: translateY(-10px); } }
 @keyframes pane-in { from { opacity: 0; transform: translateY(14px); } }
 /* The automatic move after you finish talking takes its time, so you see where everything goes. */
@@ -479,8 +473,8 @@ html.auto-advance::view-transition-new(draft) { animation-duration: 560ms; anima
     height: min(72dvh, calc(100dvh - 140px)); padding: 0;
     background: var(--paper); border-top: 1px solid var(--hair); border-radius: 20px 20px 0 0;
     transform: translateY(calc(100% - var(--peek))); transition: transform var(--t-out) var(--ease);
-    will-change: transform;
   }
+  .pane-spill.dragging { will-change: transform; }   /* a layer only while a finger has it */
   .pane-spill.open { transform: none; transition-duration: var(--t); }
   .pane-spill.dragging { transition: none; }
   .grab { position: absolute; top: 0; left: 0; right: 0; height: 44px; min-height: 0; margin: 0; padding: 20px var(--gutter) 0; z-index: 2; background: var(--paper); border-radius: 20px 20px 0 0; touch-action: none; }
@@ -793,20 +787,24 @@ body.clean .theme .theme-count, body.clean .count, body.clean .tally { visibilit
   --p0: var(--ink); --p1: var(--ink); --p2: var(--ink); --p3: var(--ink); --p4: var(--ink); --p5: var(--ink);
 }
 :root[data-dark] .fmt { box-shadow: 0 6px 20px rgba(0,0,0,.5); }
-/* Switching appearance fades the whole page rather than snapping. */
-::view-transition-old(root).scheme, ::view-transition-new(root).scheme { animation-duration: var(--t); }
 
 /* Reduced motion: nothing travels, bounces or pulses. Fades stay, so changes still read. */
 @media (prefers-reduced-motion: reduce) {
   .phrase { animation-name: appear; animation-timing-function: var(--ease); animation-duration: var(--t); }
   @keyframes appear { from { opacity: 0; } }
-  .phrase.pop .dot, .mic[aria-pressed="true"]::before, .mic[aria-pressed="true"]::after { animation: none; }
+  [data-look="poster"] .phrases.grouped .theme:not(.settled) { animation: appear var(--t) var(--ease) both; }
   .phrase.leaving, .dot svg, .phrase.used .dot svg, .mic svg, .dock-mid > *, .mic, .mic:active, body[data-mode="write"] .phrase:active { transform: none !important; }
-  .pane-spill, .mode::after { transition: none; }
+  .mode::after { transition: none !important; }
+  #settingsBtn svg circle, #settingsBtn svg path { transition: none; }
+  .tool.failed .tool-icon { animation: none; }
+  .pane-spill { transition: transform var(--t-fast) linear; }   /* a short settle, never a jump */
   .said-mirror mark.fresh { animation: appear var(--t) var(--ease) both; }
   .lines .ln { transition: none; stroke-dashoffset: 0; }
   ::view-transition-group(*) { animation: none; }
-  ::view-transition-old(said), ::view-transition-new(said), ::view-transition-old(draft), ::view-transition-new(draft) { animation-name: appear; }
+  /* the panes crossfade in place: old out, new in, no waiting */
+  @keyframes vanish { to { opacity: 0; } }
+  html::view-transition-old(said), html::view-transition-old(draft) { animation: vanish var(--t-out) var(--ease) both !important; }
+  html::view-transition-new(said), html::view-transition-new(draft) { animation: appear var(--t) var(--ease) both !important; }
 }
 
 /* ================= the two bars, revised =================
@@ -1029,11 +1027,15 @@ body.in-library .dock .mode, body.in-library .dock-mid, body.in-library .dock-ri
   body[data-mode="write"].draft-long #draft { padding-bottom: 45vh; }
 }
 
-/* While you type, everything that isn't your sentence steps back. Move the pointer and it returns. */
-body .bar, body .dock, body .rail, body .lines { transition: opacity 600ms var(--ease); }
-body.typing .bar, body.typing .dock { opacity: 0; }
-body.typing .rail, body.typing .lines { opacity: .28; }
-body.typing .bar:hover, body.typing .dock:hover, body.typing .rail:hover { opacity: 1; }
+/* While you type, everything that isn't your sentence steps back. Move the pointer and it returns.
+   It leaves slowly and comes back quickly, and only with a mouse: a finger can't hover to bring it back. */
+@media (hover: hover) and (pointer: fine) {
+  body .bar, body .dock, body .rail, body .lines { transition: opacity var(--t) var(--ease); }
+  body.typing :is(.bar, .dock, .rail, .lines) { transition-duration: var(--t-slow); }
+  body.typing .bar, body.typing .dock { opacity: 0; }
+  body.typing .rail, body.typing .lines { opacity: .28; }
+  body.typing .bar:hover, body.typing .dock:hover, body.typing .rail:hover { opacity: 1; }
+}
 @media (max-width: 760px) { body.typing .bar, body.typing .dock { opacity: 1; } }
 
 /* ================= the phone, revisited =================
@@ -1051,10 +1053,6 @@ body.typing .bar:hover, body.typing .dock:hover, body.typing .rail:hover { opaci
 #settingsBtn[aria-expanded="true"] svg circle:first-of-type { transform: translateX(-7px); }
 #settingsBtn[aria-expanded="true"] svg circle:last-of-type { transform: translateX(7px); }
 
-/* Hide marks: the eye closes. */
-#marks .tool-icon path, #marks .tool-icon circle { transform-box: fill-box; transform-origin: center; transition: transform 300ms var(--spring), opacity var(--t-fast); }
-#marks[aria-pressed="true"] .tool-icon path { transform: scaleY(.12); }
-#marks[aria-pressed="true"] .tool-icon circle { transform: scale(0); opacity: 0; }
 
 /* Copy: the icon becomes a tick for a moment. */
 .tool-done { display: none; }
@@ -1076,7 +1074,7 @@ body.scrolled .bar { box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 9%, trans
 
 /* A chip you tap flashes the accent as its words land in the draft. */
 @keyframes placed { 0% { transform: scale(.94); background: color-mix(in srgb, var(--accent) 22%, var(--paper)); } 100% { transform: none; } }
-body[data-mode="write"] .phrase.placed { animation: placed 600ms var(--spring); }
+body[data-mode="write"] .phrase.placed { animation: placed var(--t) var(--spring); }
 
 @media (max-width: 760px) {
   /* ---- Talk: more ideas on a screen ---- */
@@ -1098,8 +1096,8 @@ body[data-mode="write"] .phrase.placed { animation: placed 600ms var(--spring); 
 
   /* ---- What you said: a soft sheet; the list behind it dims when it's open ---- */
   .pane-spill { border-top: 0 !important; box-shadow: 0 -1px 0 color-mix(in srgb, var(--ink) 8%, transparent), 0 -12px 32px -16px color-mix(in srgb, var(--ink) 22%, transparent); }
-  .grabber { background: color-mix(in srgb, var(--ink) 18%, transparent); transition: width var(--t) var(--spring), left var(--t) var(--spring); }
-  .pane-spill.open .grabber { width: 48px; left: calc(50% - 24px); }
+  .grabber { background: color-mix(in srgb, var(--ink) 18%, transparent); transition: transform var(--t) var(--spring); }
+  .pane-spill.open .grabber { transform: scaleX(1.333); }   /* 36 → 48px, by scale (only transform and opacity animate) */
   .peek { padding-bottom: 26px; }
   .peek::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 8px; background: linear-gradient(var(--paper), transparent); pointer-events: none; }
   /* Closed, the sheet shows only its peek: the full text underneath stays out of sight until you pull. */
@@ -1127,7 +1125,6 @@ body[data-mode="write"] .phrase.placed { animation: placed 600ms var(--spring); 
   body[data-mode="write"] .stage { padding-top: 16px; }
   body[data-mode="write"] .rail {
     border-top: 0 !important; box-shadow: 0 -1px 0 color-mix(in srgb, var(--ink) 8%, transparent);
-    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
     scroll-snap-type: x proximity; scroll-padding-left: var(--gutter);
   }
   body[data-mode="write"] .phrases { padding-right: 28px; }
@@ -1139,8 +1136,10 @@ body[data-mode="write"] .phrase.placed { animation: placed 600ms var(--spring); 
   [data-look="poster"] body[data-mode="write"] .phrases.grouped .phrase:first-child { border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent) !important; padding: 0 14px 0 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .mode:active, .icon-btn:active, .tool:active, .mic:active, body[data-mode="write"] .phrase.placed { transform: none !important; animation: none; }
-  #settingsBtn svg *, #marks .tool-icon * { transition: none; }
+  .mode:active, .icon-btn:active, .tool:active, .mic:active, body[data-mode="write"] .phrase:active { transform: none !important; }
+  body[data-mode="write"] .phrase.placed { animation: placed-tint var(--t) var(--ease); }   /* the flash stays, without the squeeze */
+  @keyframes placed-tint { from { background: color-mix(in srgb, var(--accent) 22%, var(--paper)); } }
+  #settingsBtn svg *, #marks .tool-icon * { transition: none !important; }
 }
 
 /* ================= Settings, as part of the app =================
@@ -1210,9 +1209,9 @@ body[data-mode="write"] .phrase.placed { animation: placed 600ms var(--spring); 
     padding-bottom: env(safe-area-inset-bottom, 0px);
     box-shadow: 0 -12px 40px -12px color-mix(in srgb, var(--ink) 30%, transparent);
     opacity: 1; transform: translateY(100%);
-    transition: transform 280ms cubic-bezier(.32, .72, 0, 1) !important;
+    transition: transform 280ms var(--ease-drawer) !important;
   }
-  #settings.open { transform: none; transition: transform 460ms cubic-bezier(.32, .72, 0, 1) !important; }
+  #settings.open { transform: none; transition: transform 460ms var(--ease-drawer) !important; }
   .set-head { position: relative; padding: 28px 20px 8px; touch-action: none; }
   .set-grabber { display: block; position: absolute; left: calc(50% - 18px); top: 8px; width: 36px; height: 4px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 18%, transparent); }
   .set-body { padding: 4px 20px 24px; }
@@ -1241,16 +1240,18 @@ body.scrolled .bar::after { opacity: 1; }
      and they roll back down into place from where they left, flame still leading. */
   body .bar { transition: transform 260ms var(--ease), opacity 220ms var(--ease); }
   body[data-mode="write"].bar-away .bar { transform: translateY(-6px); opacity: 0; pointer-events: none;
-    transition: transform 420ms cubic-bezier(.4, 0, .2, 1) 140ms, opacity 340ms cubic-bezier(.4, 0, .2, 1) 160ms; }
-  body[data-mode="write"].bar-away .bar .where > * { animation: roll-out 300ms cubic-bezier(.4, 0, .2, 1) both; }
-  body[data-mode="write"].bar-back .bar .where > * { animation: roll-in 420ms cubic-bezier(.22, 1, .36, 1) both; }
-  .bar .where > .crumb { animation-delay: 45ms !important; }
-  .bar .where > .note-current { animation-delay: 90ms !important; }
+    transition: transform 420ms var(--ease-leave) 140ms, opacity 340ms var(--ease-leave) 160ms; }
+  /* Transitions, not keyframes: scroll back mid-roll and the pieces turn round from where they are. */
+  body[data-mode="write"] .bar .where > * { transition: opacity var(--t) var(--ease), transform 420ms var(--ease); }
+  body[data-mode="write"].bar-away .bar .where > * { opacity: 0; transform: translateY(-10px);
+    transition: opacity 300ms var(--ease-leave), transform 300ms var(--ease-leave); }
+  body[data-mode="write"] .bar .where > .crumb { transition-delay: 45ms; }
+  body[data-mode="write"] .bar .where > .note-current { transition-delay: 90ms; }
   body[data-mode="write"].bar-away .bar::after { opacity: 0; }
   body[data-mode="write"] .rail { top: calc(var(--bar) + var(--u) * 8);
     max-height: calc(100vh - var(--bar) - var(--u) * 8 - var(--dock-h, 72px) - 24px); }
 }
-@media (prefers-reduced-motion: reduce) { .bar, body[data-mode="write"].bar-away .bar { transition: opacity 150ms linear; transform: none; } body .bar .where > * { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .bar, body[data-mode="write"].bar-away .bar { transition: opacity 150ms linear; transform: none; } body .bar .where > * { transform: none !important; } }
 
 /* ================= the flame =================
    Inside a note the header leads with the flame instead of the full name, so the note's own title
@@ -1259,9 +1260,7 @@ body.scrolled .bar::after { opacity: 1; }
 #homeBtn { display: inline-flex; align-items: center; }
 body:not(.in-library):not(.blank) #homeBtn .wm-text { display: none; }
 body:not(.in-library):not(.blank) #homeBtn .wm-flame { display: block; }
-#homeBtn:hover .wm-flame { color: var(--accent); }
-@keyframes roll-out { to { opacity: 0; transform: translateY(-10px); } }
-@keyframes roll-in { from { opacity: 0; transform: translateY(-10px); } }
+@media (hover: hover) and (pointer: fine) { #homeBtn:hover .wm-flame { color: var(--accent); } }
 /* The dot-matrix flame leads the blank first page, above the invitation. Its dots are the same
    dots that mark ideas, so the mark and the work share one vocabulary. */
 .hero-mark { display: block; width: clamp(72px, 8vw, 112px); height: auto; aspect-ratio: 1; color: var(--ink); margin: 0 0 clamp(24px, 3vw, 40px) -4px; }
@@ -1281,7 +1280,7 @@ body.blank .hero-mark { width: 64px; margin: 0 auto 20px; }
   border-radius: 999px; background: var(--accent); color: #fff; font-size: var(--s16); font-weight: 700; letter-spacing: -.01em;
   box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 28%, transparent);
   transition: transform 320ms var(--spring), box-shadow var(--t) var(--ease); }
-.start-talk:hover { transform: translateY(-1px); box-shadow: 0 10px 24px color-mix(in srgb, var(--accent) 34%, transparent); }
+@media (hover: hover) and (pointer: fine) { .start-talk:hover { transform: translateY(-1px); box-shadow: 0 10px 24px color-mix(in srgb, var(--accent) 34%, transparent); } }
 .start-talk:active { transform: scale(.96); transition-duration: 90ms; }
 .start-talk:focus-visible { outline-offset: 4px; border-radius: 999px; }
 .starts .link { font-size: var(--s14); color: var(--soft); text-decoration-thickness: 1px; text-underline-offset: 4px; }
@@ -1306,10 +1305,10 @@ body.controls-in .bar .crumb, body.controls-in .bar #noteTitle { animation: cont
    on wisps and their places catch again (app.js). */
 .hero-mark { overflow: visible; }
 .hero-mark circle { transform-box: fill-box; transform-origin: center;
-  animation: dot-rise 560ms cubic-bezier(.22, 1, .36, 1) backwards; animation-delay: calc((48 - var(--y, 24)) * 14ms); }
+  animation: dot-rise 560ms var(--ease) backwards; animation-delay: calc((48 - var(--y, 24)) * 14ms); }
 @keyframes dot-rise { from { opacity: 0; transform: translateY(6px) scale(.4); } }
 .hero-mark .wisps circle { animation: none; }
-@media (prefers-reduced-motion: reduce) { .hero-mark circle { animation: none; } body.controls-in .dock, body.controls-in .bar .crumb, body.controls-in .bar #noteTitle { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .hero-mark circle { animation: none; } body.controls-in :is(.dock, .bar .crumb, .bar #noteTitle, #homeBtn) { animation: appear var(--t) var(--ease) both !important; } }
 /* A short draft doesn't scroll: the room under the stage only exists once the draft is long. */
 @media (min-width: 761px) { body[data-mode="write"]:not(.draft-long) .stage, body[data-mode="write"]:not(.draft-long) .pane-write { padding-bottom: 0; } }
 
@@ -1342,7 +1341,7 @@ body.blank .hero-mark { margin: 0 0 20px -6px; }
 .starts { justify-content: start; }
 .start-talk { justify-self: start; }
 /* …and that column sits in the middle of the window, a little above true centre so it reads as centred. */
-body.blank .stage { display: grid !important; grid-template-columns: minmax(0, 30rem) !important; justify-content: center; align-content: center;
+body.blank:not(.in-library) .stage { display: grid !important; grid-template-columns: minmax(0, 30rem) !important; justify-content: center; align-content: center;
   min-height: calc(100svh - var(--bar)); max-width: none !important; margin: 0 !important; padding: 0 var(--gutter) 8vh !important; }
 [data-look="poster"] body.blank .empty, body.blank .empty { margin: 0 !important; padding-top: 0 !important; }
 [data-look="poster"] body.blank .rail, body.blank .rail { margin-left: 0 !important; padding-left: 0 !important; }
@@ -1352,7 +1351,7 @@ body.blank .hero-mark { margin-left: calc(var(--hero, 64px) * -6.24 / 48) !impor
 /* Leaving the first page: the page lifts away, then the working view settles in under it and the
    controls rise once it has gone. */
 body.blank .empty { view-transition-name: first-page; }
-html.from-first::view-transition-old(first-page) { animation: first-out 360ms cubic-bezier(.4, 0, .2, 1) both; }
+html.from-first::view-transition-old(first-page) { animation: first-out 360ms var(--ease-leave) both; }
 @keyframes first-out { to { opacity: 0; transform: translateY(-16px); } }
 html.from-first::view-transition-old(root) { animation: none; opacity: 0; }
 html.from-first::view-transition-new(root) { animation: first-in 460ms var(--ease) 220ms both; }
@@ -1386,7 +1385,7 @@ html.from-first body.controls-in #homeBtn { animation-delay: 240ms; }
    will land, with words in progress faint until they settle. */
 @media (min-width: 761px) {
   .dock, body[data-mode="write"] .dock {
-    left: 0 !important; right: 0 !important; margin: 0 auto; bottom: 16px !important; width: min(600px, calc(100vw - 32px));
+    left: 0 !important; right: 0 !important; margin: 0 auto; bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important; width: min(600px, calc(100vw - 32px));
     height: 60px; padding: 0 10px !important; border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent) !important;
     border-radius: 999px; background: var(--paper);
     box-shadow: 0 10px 30px color-mix(in srgb, var(--ink) 10%, transparent), 0 1px 2px color-mix(in srgb, var(--ink) 6%, transparent);
@@ -1398,7 +1397,7 @@ html.from-first body.controls-in #homeBtn { animation-delay: 240ms; }
 
 .mic-time { position: absolute; right: 18px; top: 50%; translate: 0 -50%; font-size: var(--s14); font-weight: 700;
   font-variant-numeric: tabular-nums; letter-spacing: .01em; opacity: 0; transition: opacity var(--t) var(--ease); pointer-events: none; }
-.mic { transition: width 360ms var(--spring), border-radius 360ms var(--ease), transform 320ms var(--spring), box-shadow var(--t) var(--ease), background var(--t) var(--ease), opacity var(--t) var(--ease) !important; }
+.mic { transition: width var(--t) var(--ease), border-radius var(--t) var(--ease), transform 320ms var(--spring), background var(--t) var(--ease), opacity var(--t) var(--ease) !important; }
 .mic[aria-pressed="true"] { width: 104px !important; border-radius: 999px; animation: mic-glow 1.8s ease-out infinite; }
 .mic[aria-pressed="true"] .i-stop { transform: translateX(-20px) scale(.8) !important; }
 .mic[aria-pressed="true"] .mic-time { opacity: 1; }
@@ -1431,19 +1430,19 @@ body.listening #transcript { min-height: 0 !important; }   /* words in progress 
    upward from the bar's edge. Its button stays filled while it's open. */
 @media (min-width: 761px) {
   .dock .icon-btn, .dock .tool { width: 40px !important; height: 40px !important; padding: 0 !important; border-radius: 999px !important; justify-content: center; }
-  .dock .icon-btn:hover, .dock .tool:hover, #settingsBtn[aria-expanded="true"] { background: var(--wash); color: var(--ink); }
+  #settingsBtn[aria-expanded="true"] { background: var(--wash); color: var(--ink); }
   .dock .icon-btn:focus-visible, .dock .tool:focus-visible, .dock .mode:focus-visible { border-radius: 999px; outline-offset: 2px; }
   .dock .tool-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
   #settings {
-    left: 0 !important; right: 0 !important; margin: 0 auto !important; bottom: calc(16px + 60px + 8px) !important;
+    left: 0 !important; right: 0 !important; margin: 0 auto !important; bottom: calc(16px + 60px + 8px + env(safe-area-inset-bottom, 0px)) !important;
     width: min(600px, calc(100vw - 32px)) !important; border-radius: 28px !important;
     transform-origin: 50% 100% !important; transform: translateY(10px) !important; opacity: 0;
     clip-path: inset(100% 0 0 0 round 28px) !important;
-    transition: clip-path 200ms var(--ease), opacity 160ms var(--ease), transform 220ms var(--ease) !important;
+    transition: clip-path 290ms var(--ease), opacity 200ms var(--ease), transform 290ms var(--ease) !important;   /* 0.7 of its 420ms way in */
   }
   #settings.open { transform: none !important; opacity: 1; clip-path: inset(0 0 0 0 round 28px) !important;
-    transition: clip-path 420ms cubic-bezier(.32, .72, 0, 1), opacity 180ms var(--ease), transform 420ms cubic-bezier(.32, .72, 0, 1) !important; }
+    transition: clip-path 420ms var(--ease-drawer), opacity 180ms var(--ease), transform 420ms var(--ease-drawer) !important; }
   #settings .set-head { padding-top: 22px; }
 }
 @media (min-width: 761px) and (prefers-reduced-motion: reduce) {
@@ -1478,3 +1477,62 @@ body.listening #transcript { min-height: 0 !important; }   /* words in progress 
 @media (max-width: 760px) { body:has(#transcript:placeholder-shown) .grab .status { visibility: hidden; } }
 body:not(.listening) .interim:empty::before { content: attr(data-msg); color: var(--soft); font-family: inherit; }
 body:has(#transcript:placeholder-shown):not(.listening) .interim:empty::before { content: none; }
+
+/* ================= polish pass (2026-11-30) =================
+   Fixes from the motion and touch audit. Each states the rule it keeps. */
+
+/* Hover only where there's a mouse: a tap must not leave a bar icon filled. */
+@media (min-width: 761px) and (hover: hover) and (pointer: fine) {
+  .dock .icon-btn:hover, .dock .tool:hover { background: var(--wash); color: var(--ink); }
+}
+
+/* The middle of the bar is a fixed width, so the mic can stretch into its recording pill without
+   nudging Talk and Write. */
+@media (min-width: 761px) { .dock .dock-mid { width: 112px !important; } }
+
+/* The recording glow is a layer behind the mic that grows and fades (transform and opacity only),
+   instead of repainting a shadow every frame for the whole recording. */
+.mic { position: relative; z-index: 1; }
+.mic[aria-pressed="true"] { animation: none !important; }
+body.listening .dock-mid::before { content: ""; grid-area: 1 / 1; place-self: center; width: 104px; height: 52px; border-radius: 999px;
+  background: var(--accent); pointer-events: none; animation: mic-glow 1.8s var(--ease) infinite; }
+@keyframes mic-glow { from { opacity: .45; transform: none; } to { opacity: 0; transform: scale(1.23, 1.46); } }
+@media (max-width: 760px) { body.listening .dock-mid::before { width: 60px; height: 60px; margin-top: -22px; animation-name: mic-glow-round; } }   /* sits where the raised mic sits */
+@keyframes mic-glow-round { from { opacity: .45; transform: none; } to { opacity: 0; transform: scale(1.4); } }
+body[data-mode="write"] .dock-mid::before { display: none; }
+@media (prefers-reduced-motion: reduce) { body.listening .dock-mid::before { animation: none; opacity: .25; transform: scale(1.3); } }   /* a still halo, clear of the mic's paper ring */
+
+/* The phone's sheet: the peek fades and the list behind dims as you pull it, not only on release. */
+@media (max-width: 760px) {
+  .pane-spill.dragging .peek { opacity: calc(1 - var(--p, 0)); transition: none; }
+  body:has(.pane-spill.dragging) .rail { opacity: calc(1 - .65 * var(--p, 0)); transition: none; }
+}
+
+/* Phone: the notes library scrolls (the page itself never does). */
+@media (max-width: 760px) {
+  .library { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; }
+  /* The first page fits the space it's given, so a notch never makes it rubber-band. */
+  body.blank .stage { min-height: 0 !important; }
+}
+
+/* Write on a phone: chips are controls, not text. No double-tap zoom, no selection or callout. */
+@media (max-width: 760px) {
+  body[data-mode="write"] .phrase { touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  /* the strip fades at its edge with an overlay, not a mask on the scroller */
+  body[data-mode="write"] .phrases::after { content: ""; position: sticky; right: 0; flex: none; align-self: stretch; width: 28px; margin-left: -28px;
+    background: linear-gradient(to right, color-mix(in srgb, var(--paper) 0%, transparent), var(--paper)); pointer-events: none; }
+}
+
+/* 44px to tap, without moving anything: invisible hit areas, as .dot and .remove already have. */
+.or .link, #homeBtn, .lib-del, .set-done { position: relative; }
+.or .link::before, #homeBtn::before, .lib-del::before, .set-done::before { content: ""; position: absolute; }
+.or .link::before { inset: -12px -8px; }
+#homeBtn::before { inset: -8px; }
+.lib-del::before { inset: -14px -8px; }
+.set-done::before { inset: -4px; }
+#settings .swatch::before { inset: -9px; }
+#settings .accent-row { gap: 18px; }
+@media (max-width: 760px) {
+  #settings .seg button, #settings .set-field button { min-height: 44px; }
+  .fmt button { height: 44px; }
+}

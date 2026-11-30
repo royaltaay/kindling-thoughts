@@ -35,7 +35,7 @@ function render() {
   }).join('');
 
   // Space and motion
-  const space = [['--gutter', 'Page gutter'], ['--bar', 'Header height'], ['--t-fast', 'Presses, colour'], ['--t', 'A state changing'], ['--t-slow', 'Something travelling'], ['--t-out', 'Leaving (0.7 of --t)'], ['--ease', 'Everything that moves'], ['--spring', 'An idea landing or being ticked']];
+  const space = [['--gutter', 'Page gutter'], ['--bar', 'Header height'], ['--t-fast', 'Presses, colour'], ['--t', 'A state changing'], ['--t-slow', 'Something travelling'], ['--t-out', 'Leaving (0.7 of --t)'], ['--ease', 'Everything that moves'], ['--spring', 'An idea landing or being ticked'], ['--ease-drawer', 'Sheets and panels from an edge'], ['--ease-leave', 'The header and the first page stepping away']];
   $('spaceTokens').innerHTML = '<tr><th>Token</th><th>Value</th><th>Used for</th></tr>' +
     space.map(([n, use]) => `<tr><td><code>${n}</code></td><td><code>${esc(tok(n))}</code></td><td>${use}</td></tr>`).join('');
   $('motionDemos').innerHTML = [['--t-fast', '--ease'], ['--t', '--ease'], ['--t-slow', '--ease'], ['--t-slow', '--spring']]
