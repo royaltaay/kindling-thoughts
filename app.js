@@ -1116,6 +1116,23 @@ swatchRow.addEventListener('click', (e) => {
   const b = e.target.closest('.swatch'); if (!b) return;
   keep('spill.accent.' + (isDark() ? 'dark' : 'light'), b.dataset.hex); applyLook(); buzz();
 });
+// Writing font and text size: for what you write and what you said (the app's own labels stay put).
+// Applied to the root before first paint by the head script; here they're switched and remembered.
+const fontRow = $('fontRow'), sizeRow = $('sizeRow');
+function applyType() {
+  const root = document.documentElement, font = pref('spill.font', 'serif'), size = pref('spill.size', 'm');
+  if (font === 'serif') delete root.dataset.font; else root.dataset.font = font;
+  if (size === 'm') delete root.dataset.size; else root.dataset.size = size;
+  for (const [row, key, val] of [[fontRow, 'font', font], [sizeRow, 'size', size]]) {
+    const opts = [...row.querySelectorAll(`[data-${key}]`)];
+    opts.forEach((b) => b.setAttribute('aria-pressed', b.dataset[key] === val));
+    row.style.setProperty('--i', Math.max(0, opts.findIndex((b) => b.dataset[key] === val)));
+  }
+  grow(el.transcript); paintSaid(); queueLines();   // the text reflows: the transcript, its marks and the lines follow
+}
+fontRow.addEventListener('click', (e) => { const b = e.target.closest('[data-font]'); if (!b) return; keep('spill.font', b.dataset.font); buzz(); applyType(); });
+sizeRow.addEventListener('click', (e) => { const b = e.target.closest('[data-size]'); if (!b) return; keep('spill.size', b.dataset.size); buzz(); applyType(); });
+applyType();
 schemeRow.addEventListener('click', (e) => {
   const b = e.target.closest('[data-scheme]'); if (!b) return;
   keep('spill.scheme', b.dataset.scheme); buzz();

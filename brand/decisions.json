@@ -2,6 +2,14 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "writing-font-size",
+      "date": "2026-11-30",
+      "area": "visual",
+      "title": "Choose the writing font and size",
+      "decision": "Settings has two more rows, as three-way switches like Appearance. Writing font: Serif (Source Serif 4, the default), Sans (Geist) or Mono (Geist Mono). Text size: Small, Medium (the default) or Large, kept on the type scale: the draft is 18/21/24px on a desk (16/18/21 on a phone) and what you said is 16/18/21. They change only the writing, your draft and what you said; the app's own labels and controls stay as they are. The choice applies before the page draws, so there's no flash.",
+      "why": "Writing comfort is personal; a font and size you like to read is the one setting that changes the writing experience most, without opening up the design."
+    },
+    {
       "id": "speech-paragraphs",
       "date": "2026-11-30",
       "area": "interaction",

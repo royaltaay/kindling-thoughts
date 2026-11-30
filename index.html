@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800;900&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400;1,8..60,600&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<script>/* Poster is the look: Bierut, refined. Earlier looks stay reachable with ?look=bierut|colour|mono|geist. */try{document.documentElement.dataset.look=new URLSearchParams(location.search).get('look')||'poster'}catch(e){document.documentElement.dataset.look='poster'}try{var r=document.documentElement,s=localStorage.getItem('spill.scheme')||'system',d=s==='dark'||(s==='system'&&matchMedia('(prefers-color-scheme: dark)').matches),D={'#1f3fff':'#7b8cff','#e4002b':'#ff4a5a','#d9480f':'#f0692a','#0b7a4f':'#43b581','#6a2ff0':'#a78bfa','#1c1915':'#e6e8ec'};if(d)r.dataset.dark='';var a=localStorage.getItem(d?'spill.accent.dark':'spill.accent.light')||(d?'#e4002b':localStorage.getItem('spill.accent')||'#1f3fff');r.style.setProperty('--accent',d?(D[a]||a):a);var m=document.getElementById('themeColor');if(m)m.content=d?'#0e1013':'#fcfbf8'}catch(e){}</script>
+<script>/* Poster is the look: Bierut, refined. Earlier looks stay reachable with ?look=bierut|colour|mono|geist. */try{document.documentElement.dataset.look=new URLSearchParams(location.search).get('look')||'poster'}catch(e){document.documentElement.dataset.look='poster'}try{var r=document.documentElement,s=localStorage.getItem('spill.scheme')||'system',d=s==='dark'||(s==='system'&&matchMedia('(prefers-color-scheme: dark)').matches),D={'#1f3fff':'#7b8cff','#e4002b':'#ff4a5a','#d9480f':'#f0692a','#0b7a4f':'#43b581','#6a2ff0':'#a78bfa','#1c1915':'#e6e8ec'};if(d)r.dataset.dark='';var a=localStorage.getItem(d?'spill.accent.dark':'spill.accent.light')||(d?'#e4002b':localStorage.getItem('spill.accent')||'#1f3fff');r.style.setProperty('--accent',d?(D[a]||a):a);var f=localStorage.getItem('spill.font'),z=localStorage.getItem('spill.size');if(f&&f!=='serif')r.dataset.font=f;if(z&&z!=='m')r.dataset.size=z;var m=document.getElementById('themeColor');if(m)m.content=d?'#0e1013':'#fcfbf8'}catch(e){}</script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-mode="spill">
@@ -47,6 +47,20 @@
     <div class="set-row">
       <span class="set-label">Accent <span id="accentFor" class="set-aside"></span></span>
       <div id="swatchRow" class="accent-row" role="group" aria-label="Accent colour"></div>
+    </div>
+    <div class="set-row">
+      <span class="set-label" id="fontLabel">Writing font</span>
+      <div id="fontRow" class="seg" role="group" aria-labelledby="fontLabel">
+        <span class="seg-thumb" aria-hidden="true"></span>
+        <button type="button" data-font="serif" class="f-serif">Serif</button><button type="button" data-font="sans" class="f-sans">Sans</button><button type="button" data-font="mono" class="f-mono">Mono</button>
+      </div>
+    </div>
+    <div class="set-row">
+      <span class="set-label" id="sizeLabel">Text size</span>
+      <div id="sizeRow" class="seg" role="group" aria-labelledby="sizeLabel">
+        <span class="seg-thumb" aria-hidden="true"></span>
+        <button type="button" data-size="s">Small</button><button type="button" data-size="m">Medium</button><button type="button" data-size="l">Large</button>
+      </div>
     </div>
     <form id="accessForm" class="set-row set-stack">
       <label for="accessInput" class="set-label">Access code</label>

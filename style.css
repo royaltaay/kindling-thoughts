@@ -1607,3 +1607,20 @@ body.in-library .dock { visibility: hidden !important; opacity: 0 !important; po
 @media (max-width: 760px) {
   .lib-head { padding: 0 12px 8px !important; }
 }
+
+/* ================= writing font and text size (Settings) =================
+   They change only the writing: your draft and what you said. Sizes stay on the type scale. */
+:root[data-look][data-font="sans"] { --prose: "Geist", ui-sans-serif, system-ui, sans-serif; }
+:root[data-look][data-font="mono"] { --prose: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace; }
+:root[data-font="mono"] #draft, :root[data-font="mono"] :is(#transcript, .said-mirror, .peek, .interim) { letter-spacing: -.01em; }
+:root { --fs-said: var(--s18); }
+:root[data-look][data-size="s"] { --fs-prose: var(--s18); --fs-said: var(--s16); }
+:root[data-look][data-size="l"] { --fs-prose: var(--s24); --fs-said: var(--s21); }
+@media (max-width: 760px) {
+  :root[data-look][data-size="s"] { --fs-prose: var(--s16); --fs-said: var(--s16); }
+  :root[data-look][data-size="l"] { --fs-prose: var(--s21); --fs-said: var(--s21); }
+}
+[data-look="poster"] :is(#transcript, .said-mirror, .peek, .interim) { font-size: var(--fs-said); }
+#fontRow .f-serif { font-family: "Source Serif 4", Georgia, serif; }
+#fontRow .f-sans { font-family: "Geist", ui-sans-serif, system-ui, sans-serif; }
+#fontRow .f-mono { font-family: "Geist Mono", ui-monospace, monospace; font-size: var(--s12); }
