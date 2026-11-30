@@ -1133,6 +1133,10 @@ body[data-mode="write"] .phrase.placed { animation: placed 600ms var(--spring); 
   body[data-mode="write"] .phrases { padding-right: 28px; }
   body[data-mode="write"] .phrase { scroll-snap-align: start; }
   body[data-mode="write"] .phrase:active { transform: scale(.94); transition-duration: 90ms; }
+  /* Chips keep their whole outline: the 'space, not rules' reset above must not slice their top edge. */
+  [data-look="poster"] body[data-mode="write"] .phrases .phrase,
+  [data-look="poster"] body[data-mode="write"] .phrases.grouped .phrase,
+  [data-look="poster"] body[data-mode="write"] .phrases.grouped .phrase:first-child { border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent) !important; padding: 0 14px 0 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .mode:active, .icon-btn:active, .tool:active, .mic:active, body[data-mode="write"] .phrase.placed { transform: none !important; animation: none; }
