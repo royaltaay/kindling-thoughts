@@ -2,6 +2,14 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "first-page-name",
+      "date": "2026-11-30",
+      "area": "voice",
+      "title": "The first page leads with the name",
+      "decision": "The first page's headline is \"Kindling Thoughts\" instead of \"Think out loud.\" The line beneath it still says what to do.",
+      "why": "Landing on the product, the name is the clearest anchor; the line and the Start talking button carry the invitation."
+    },
+    {
       "id": "flame-full-stop-reverted",
       "date": "2026-11-30",
       "area": "visual",
