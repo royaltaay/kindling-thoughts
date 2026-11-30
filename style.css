@@ -1311,10 +1311,7 @@ body.controls-in .bar .crumb, body.controls-in .bar #noteTitle { animation: cont
 .hero-mark circle { transform-box: fill-box; transform-origin: center;
   animation: dot-rise 560ms cubic-bezier(.22, 1, .36, 1) backwards; animation-delay: calc((48 - var(--y, 24)) * 14ms); }
 @keyframes dot-rise { from { opacity: 0; transform: translateY(6px) scale(.4); } }
-.hero-mark circle.out { opacity: .35; transition: opacity 260ms ease-out; }
-.hero-mark circle:not(.out) { transition: opacity 420ms ease-in; }
-.hero-mark .sparks circle { animation: none; fill: currentColor; }
-.hero-mark .sparks circle.hot { fill: var(--accent); }
+.hero-mark .wisps circle { animation: none; }
 @media (prefers-reduced-motion: reduce) { .hero-mark circle { animation: none; } body.controls-in .dock, body.controls-in .bar .crumb, body.controls-in .bar #noteTitle { animation: none; } }
 /* A short draft doesn't scroll: the room under the stage only exists once the draft is long. */
 @media (min-width: 761px) { body[data-mode="write"]:not(.draft-long) .stage, body[data-mode="write"]:not(.draft-long) .pane-write { padding-bottom: 0; } }

@@ -105,42 +105,43 @@ function refreshBlank(now = false) {
 }
 
 /* ---------- the flame on the first page ----------
-   Its dots rise into place from the bottom row up. Then the body holds still and only the top burns:
-   dots across the upper rows dim for a beat and catch again, and sparks lift off them, drifting up and
-   out, holding their size most of the way and only shrinking as they fade. It runs only while the first
-   page is on screen. */
+   Its dots rise into place from the bottom row up. Then the flame burns from its own tip: one of its top
+   dots comes away and drifts up on a wisp, swaying side to side as it rises, shrinking and fading like a
+   curl of smoke; behind it the empty place slowly catches again. Only the mark's own dots ever move. */
 document.querySelectorAll('.hero-mark circle').forEach((c) => c.style.setProperty('--y', c.getAttribute('cy')));
 (() => {
   const svg = document.querySelector('.hero-mark');
-  if (!svg || still.matches) return;
-  const ns = 'http://www.w3.org/2000/svg', all = [...svg.querySelectorAll('circle')];
-  const tips = all.filter((c) => +c.getAttribute('cy') <= 16 || (+c.getAttribute('cx') >= 36 && +c.getAttribute('cy') <= 20));
-  const sparks = document.createElementNS(ns, 'g'); sparks.setAttribute('class', 'sparks'); svg.appendChild(sparks);
-  let count = 0;
-  const spawn = () => {
-    if (count >= 5) return;
-    // sparks favour the highest dots, so the tip throws most of them
-    const from = tips.slice().sort((p, q) => +p.getAttribute('cy') - +q.getAttribute('cy'))[Math.floor(Math.random() ** 1.6 * tips.length)];
-    const c = document.createElementNS(ns, 'circle'), hot = Math.random() < .3;
-    c.setAttribute('cx', from.getAttribute('cx')); c.setAttribute('cy', +from.getAttribute('cy') - 2);
-    c.setAttribute('r', hot ? 1.5 : 1.3); if (hot) c.setAttribute('class', 'hot');
-    sparks.appendChild(c); count++;
-    const rise = 14 + Math.random() * 12, drift = (Math.random() - .5) * 14, ms = 2200 + Math.random() * 1400;
-    c.animate([
-      { transform: 'translate(0, 0) scale(1)', opacity: 0 },
-      { transform: `translate(${drift * .2}px, ${-rise * .3}px) scale(1)`, opacity: .9, offset: .15 },
-      { transform: `translate(${drift * .6}px, ${-rise * .7}px) scale(.9)`, opacity: .6, offset: .65 },
-      { transform: `translate(${drift}px, ${-rise}px) scale(.35)`, opacity: 0 },
-    ], { duration: ms, easing: 'cubic-bezier(.25, .6, .45, 1)', fill: 'both' }).onfinish = () => { c.remove(); count--; };
+  if (!svg || still.matches || !svg.animate) return;
+  const ns = 'http://www.w3.org/2000/svg';
+  const tips = [...svg.querySelectorAll('circle')]
+    .filter((c) => +c.getAttribute('cy') <= 16 || (+c.getAttribute('cx') >= 36 && +c.getAttribute('cy') <= 20))
+    .sort((p, q) => +p.getAttribute('cy') - +q.getAttribute('cy'));
+  const wisps = document.createElementNS(ns, 'g'); wisps.setAttribute('class', 'wisps'); svg.appendChild(wisps);
+  const busy = new Set();
+  const burn = () => {
+    const free = tips.filter((t) => !busy.has(t)); if (!free.length) return;
+    const dot = free[Math.floor(Math.random() ** 1.8 * free.length)];   // mostly the highest dots
+    busy.add(dot);
+    const w = dot.cloneNode(); w.removeAttribute('style'); w.removeAttribute('class');
+    w.setAttribute('fill', dot.parentNode.getAttribute('fill')); wisps.appendChild(w);
+    const rise = 18 + Math.random() * 8, sway = (2.2 + Math.random() * 1.6) * (Math.random() < .5 ? -1 : 1), ms = 2600 + Math.random() * 1000;
+    const frames = [0, .18, .36, .54, .72, .88, 1].map((k) => ({
+      offset: k,
+      transform: `translate(${(Math.sin(k * Math.PI * 1.6) * sway * (0.4 + k)).toFixed(2)}px, ${(-rise * (1 - (1 - k) ** 1.6)).toFixed(2)}px) scale(${(k < .3 ? 1 : 1 - (k - .3) / .7 * .8).toFixed(3)})`,
+      opacity: k < .35 ? 1 : Math.max(0, 1 - (k - .35) / .65),
+    }));
+    w.animate(frames, { duration: ms, easing: 'cubic-bezier(.33, .1, .45, 1)', fill: 'both' }).onfinish = () => w.remove();
+    // the place it left catches again, slowly, once the wisp is well away
+    dot.animate([{ opacity: 0, transform: 'scale(.3)' }, { opacity: 0, transform: 'scale(.3)', offset: .25 }, { opacity: 1, transform: 'scale(1)' }],
+      { duration: 1300, easing: 'cubic-bezier(.22, 1, .36, 1)' }).onfinish = () => setTimeout(() => busy.delete(dot), 900);
   };
-  let flick = 0, spark = 0;
-  const flicker = () => { for (const t of tips) t.classList.toggle('out', Math.random() < (+t.getAttribute('cy') <= 8 ? .16 : .07)); };
+  let timer = 0;
   const run = () => {
     const go = document.body.classList.contains('blank') && !document.hidden;
-    if (go && !flick) { flick = setInterval(flicker, 320); spark = setInterval(spawn, 520); }
-    if (!go && flick) { clearInterval(flick); clearInterval(spark); flick = spark = 0; tips.forEach((t) => t.classList.remove('out')); }
+    if (go && !timer) timer = setInterval(burn, 1050);
+    if (!go && timer) { clearInterval(timer); timer = 0; }
   };
-  setTimeout(() => { run(); new MutationObserver(run).observe(document.body, { attributes: true, attributeFilter: ['class'] }); document.addEventListener('visibilitychange', run); }, 1100);
+  setTimeout(() => { run(); new MutationObserver(run).observe(document.body, { attributes: true, attributeFilter: ['class'] }); document.addEventListener('visibilitychange', run); }, 1200);
 })();
 
 /* ---------- phrases ---------- */
