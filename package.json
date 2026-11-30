@@ -15,6 +15,10 @@
     "esbuild": "^0.28.2"
   },
   "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
     "build:editor": "esbuild src/editor.js --bundle --format=esm --minify --target=es2020 --outfile=vendor/editor.js"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }

@@ -3,10 +3,10 @@
 // about pay, revenue and rent). Ideas: the bite-sized points under each theme, in your words where
 // you said it well. Each idea carries cues that tell the app when your draft has covered it.
 // The prose stays yours: nothing here ever writes sentences.
-import Anthropic from '@anthropic-ai/sdk';
+// Which model answers is set by environment variables; see lib/model.js and .env.example.
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
-import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
+import { ask, ModelError } from '../lib/model.js';
 
 const MAX_CHARS = 12000;          // about 2,000 spoken words: one long dump
 const MAX_HAVE = 40;              // ideas already on the page
@@ -79,18 +79,13 @@ async function iterate(req, res) {
   const after = typeof req.body?.after === 'string' ? req.body.after.slice(0, 600) : '';
   const said = typeof req.body?.transcript === 'string' ? req.body.transcript.slice(-MAX_CHARS) : '';
   if (!sel || sel.length > 1200) return res.status(400).json({ error: 'selection' });
-  const client = new Anthropic({ maxRetries: 1, timeout: 25_000 });
-  const response = await client.beta.messages.parse({
-    model: 'claude-opus-5-5', max_tokens: 1500,
-    output_config: { effort: 'low', format: betaZodOutputFormat(Alts) },
-    betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
-    system: ITERATE[mode],
-    messages: [{ role: 'user', content: `${mode === 'yours' ? `<what_they_said>\n${said || '(nothing)'}\n</what_they_said>\n\n` : ''}<before>${before}</before>\n<passage>${sel}</passage>\n<after>${after}</after>` }],
+  const out = await ask({
+    system: ITERATE[mode], schema: Alts, name: 'options', maxTokens: 1500, effort: 'low',
+    user: `${mode === 'yours' ? `<what_they_said>\n${said || '(nothing)'}\n</what_they_said>\n\n` : ''}<before>${before}</before>\n<passage>${sel}</passage>\n<after>${after}</after>`,
   });
-  if (response.stop_reason === 'refusal' || !response.parsed_output) return res.status(502).json({ error: 'no_result' });
   const selWords = words(sel), own = new Set([...words(said), ...selWords]);
   const options = [];
-  for (const raw of response.parsed_output.options.slice(0, 5)) {
+  for (const raw of out.options.slice(0, 5)) {
     const o = raw.trim().replace(/^["“]|["”]$/g, '');
     const w = words(o);
     if (!o || o === sel || options.includes(o) || o.length > sel.length * 1.4 + 20) continue;
@@ -115,13 +110,7 @@ export default async function handler(req, res) {
 
   if (req.body?.action === 'iterate') {
     try { return await iterate(req, res); }
-    catch (err) {
-      if (err instanceof Anthropic.RateLimitError) return res.status(429).json({ error: 'busy' });
-      if (err instanceof Anthropic.AuthenticationError) return res.status(503).json({ error: 'no_model' });
-      if (!(err instanceof Anthropic.APIError) && /api.?key|auth|credential/i.test(String(err?.message))) return res.status(503).json({ error: 'no_model' });
-      console.error('iterate failed', err?.status, err?.message);
-      return res.status(502).json({ error: 'failed' });
-    }
+    catch (err) { return fail(res, err, 'iterate'); }
   }
   const text = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
   // What's already on the page: [{ name, ideas: [label] }], with name '' for ideas outside any theme.
@@ -136,25 +125,15 @@ export default async function handler(req, res) {
   if (text.length > MAX_CHARS) return res.status(413).json({ error: 'too_long' });
 
   try {
-    const client = new Anthropic({ maxRetries: 1, timeout: 25_000 });
-    const response = await client.beta.messages.parse({
-      model: 'claude-opus-5-5',
-      max_tokens: 2000,
-      output_config: { effort: 'medium', format: betaZodOutputFormat(Out) },
-      betas: ['server-side-fallback-2026-07-01'],
-      fallbacks: 'default',
-      system: SYSTEM,
-      messages: [{
-        role: 'user',
-        content: `<transcript>\n${text}\n</transcript>\n\n<already_on_the_page>\n${pageText}\n</already_on_the_page>`,
-      }],
+    const out = await ask({
+      system: SYSTEM, schema: Out, name: 'notes', maxTokens: 2000, effort: 'medium',
+      user: `<transcript>\n${text}\n</transcript>\n\n<already_on_the_page>\n${pageText}\n</already_on_the_page>`,
     });
-    if (response.stop_reason === 'refusal' || !response.parsed_output) return res.status(502).json({ error: 'no_result' });
 
     // Hold the model to the shape the page needs.
     const seen = new Set(have.map((p) => words(p).join(' ')));
     const themes = [];
-    for (const t of response.parsed_output.themes.slice(0, MAX_THEMES)) {
+    for (const t of out.themes.slice(0, MAX_THEMES)) {
       const name = clean(t.name), n = words(name).length;
       if (!n || n > 4 || name.length > 40) continue;
       const ideas = [];
@@ -168,12 +147,12 @@ export default async function handler(req, res) {
       if (ideas.length) themes.push({ name, ideas });
     }
     return res.status(200).json({ themes });
-  } catch (err) {
-    if (err instanceof Anthropic.RateLimitError) return res.status(429).json({ error: 'busy' });
-    if (err instanceof Anthropic.AuthenticationError) return res.status(503).json({ error: 'no_model' });
-    // No credentials at all (no key, no signed-in profile): the client throws before any request.
-    if (!(err instanceof Anthropic.APIError) && /api.?key|auth|credential/i.test(String(err?.message))) return res.status(503).json({ error: 'no_model' });
-    console.error('extract failed', err?.status, err?.error?.error?.type || err?.message);
-    return res.status(502).json({ error: 'failed' });
-  }
+  } catch (err) { return fail(res, err, 'extract'); }
+}
+
+// busy → the page waits and retries; no_model → it quietly uses its built-in picker; failed → it says so.
+function fail(res, err, what) {
+  const kind = err instanceof ModelError ? err.kind : 'failed';
+  if (kind !== 'busy') console.error(`${what}: ${kind}${err?.message && err.message !== kind ? ` (${err.message})` : ''}`);
+  return res.status(kind === 'busy' ? 429 : kind === 'no_model' ? 503 : 502).json({ error: kind });
 }

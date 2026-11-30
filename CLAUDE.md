@@ -16,7 +16,9 @@ Colours, type sizes and motion on the brand page are read live from `style.css`,
 show up there automatically. Shared data tokens (the accent palette) live in `tokens.js`.
 
 ## Working notes
-- Local: `vercel dev --listen 5190` (the `spill` preview config). The API uses `ANTHROPIC_API_KEY`
-  or an `ant auth login` sign-in.
+- Local: `npm start` (plain Node, reads `.env`; the `spill-local` preview config runs it on 5191) or
+  `vercel dev --listen 5190` (the `spill` preview config). The model is chosen by `KINDLING_*` env vars
+  (see `.env.example`, `lib/model.js`); the default is Claude via `ANTHROPIC_API_KEY` or `ant auth login`.
+- `api/` holds only routes (Vercel turns every file there into a function); shared server code lives in `lib/`.
 - The draft editor is bundled: edit `src/editor.js`, then `npm run build:editor` and commit `vendor/editor.js`.
 - `index.html` has one inline script; after changing it, update its sha256 in `vercel.json`'s CSP.
