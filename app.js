@@ -714,6 +714,8 @@ function setListening(on) {
 // you can type there too. Where this browser can't listen, it starts typing instead.
 if (!SR) { $('startTalk').querySelector('span').textContent = 'Start typing'; }
 $('startTalk').addEventListener('click', () => (SR ? el.mic.click() : startTyping()));
+// Stop sits beside the words as they arrive, so you needn't look down to the mic to end.
+$('liveStop').addEventListener('click', () => { if (listening) el.mic.click(); });
 if (!SR) {
   el.mic.disabled = true;
   status('mic', 'Voice needs Chrome or Safari.');

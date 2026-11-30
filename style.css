@@ -1404,3 +1404,21 @@ body.listening .dock-mid::before { opacity: 1; translate: -50% 0; animation: liv
 body[data-mode="write"] .dock-mid::before { display: none; }
 @media (max-width: 760px) { .dock-mid::before { bottom: calc(100% + 40px); } }
 @media (prefers-reduced-motion: reduce) { body.listening .dock-mid::before { animation: none; } .mic[aria-pressed="true"] { scale: 1; } }
+
+/* While you talk, the sign that it's listening sits where you're looking: right under the newest words,
+   moving down with them, with a Stop beside it. On a phone, where what you said lives in a drawer,
+   the label above the mic does that job instead. */
+.live { display: none; }
+@media (min-width: 761px) {
+  body.listening .live { display: flex; align-items: center; gap: 10px; margin-top: 14px;
+    font-size: var(--s12); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent);
+    animation: live-in 320ms var(--ease) both; }
+  body.listening .dock-mid::before { opacity: 0 !important; }
+}
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: live-pulse 1.4s ease-in-out infinite; }
+@keyframes live-pulse { 50% { opacity: .3; transform: scale(.8); } }
+@keyframes live-in { from { opacity: 0; translate: 0 4px; } }
+.live-stop { margin-left: 4px; height: 26px; padding: 0 12px; border-radius: 999px; font: inherit; letter-spacing: .06em; color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); transition: background var(--t-fast), color var(--t-fast); }
+.live-stop:hover { background: var(--accent); color: #fff; }
+@media (prefers-reduced-motion: reduce) { .live-dot, body.listening .live { animation: none; } }
