@@ -122,23 +122,34 @@ document.querySelectorAll('.hero-mark circle').forEach((c) => c.style.setPropert
     const free = tips.filter((t) => !busy.has(t)); if (!free.length) return;
     const dot = free[Math.floor(Math.random() ** 1.8 * free.length)];   // mostly the highest dots
     busy.add(dot);
-    const w = dot.cloneNode(); w.removeAttribute('style'); w.removeAttribute('class');
-    w.setAttribute('fill', dot.parentNode.getAttribute('fill')); wisps.appendChild(w);
-    const rise = 18 + Math.random() * 8, sway = (2.2 + Math.random() * 1.6) * (Math.random() < .5 ? -1 : 1), ms = 2600 + Math.random() * 1000;
-    const frames = [0, .18, .36, .54, .72, .88, 1].map((k) => ({
+    // the dot itself leaves: its place goes dark at once, and a wisp carries it up and away
+    const fill = dot.parentNode.getAttribute('fill');
+    const rise = 28 + Math.random() * 10, sway = (3.5 + Math.random() * 2) * (Math.random() < .5 ? -1 : 1), ms = 3000 + Math.random() * 900;
+    // an S-curl that widens as it climbs, like smoke off a wick
+    const path = [0, .12, .26, .4, .55, .7, .85, 1].map((k) => ({
       offset: k,
-      transform: `translate(${(Math.sin(k * Math.PI * 1.6) * sway * (0.4 + k)).toFixed(2)}px, ${(-rise * (1 - (1 - k) ** 1.6)).toFixed(2)}px) scale(${(k < .3 ? 1 : 1 - (k - .3) / .7 * .8).toFixed(3)})`,
-      opacity: k < .35 ? 1 : Math.max(0, 1 - (k - .35) / .65),
+      x: Math.sin(k * Math.PI * 1.8) * sway * (.25 + k),
+      y: -rise * (1 - (1 - k) ** 1.5),
+      s: k < .3 ? 1 : 1 - (k - .3) / .7 * .85,
+      o: k < .3 ? 1 : Math.max(0, 1 - (k - .3) / .7),
     }));
-    w.animate(frames, { duration: ms, easing: 'cubic-bezier(.33, .1, .45, 1)', fill: 'both' }).onfinish = () => w.remove();
-    // the place it left catches again, slowly, once the wisp is well away
-    dot.animate([{ opacity: 0, transform: 'scale(.3)' }, { opacity: 0, transform: 'scale(.3)', offset: .25 }, { opacity: 1, transform: 'scale(1)' }],
-      { duration: 1300, easing: 'cubic-bezier(.22, 1, .36, 1)' }).onfinish = () => setTimeout(() => busy.delete(dot), 900);
+    const frames = (scale, fade) => path.map((f) => ({ offset: f.offset, opacity: (f.o * fade).toFixed(3),
+      transform: `translate(${f.x.toFixed(2)}px, ${f.y.toFixed(2)}px) scale(${(f.s * scale).toFixed(3)})` }));
+    // the dot, and two fainter, smaller echoes a beat behind it that draw the wisp's tail
+    [[1, 1, 0], [.65, .45, 140], [.4, .22, 280]].forEach(([scale, fade, lag]) => {
+      const w = dot.cloneNode(); w.removeAttribute('style'); w.removeAttribute('class'); w.setAttribute('fill', fill);
+      wisps.appendChild(w);
+      w.animate(frames(scale, fade), { duration: ms, delay: lag, easing: 'cubic-bezier(.3, .15, .45, 1)', fill: 'both' }).onfinish = () => w.remove();
+    });
+    // its place stays empty until the wisp has gone, then a moment longer, and then it catches again
+    const gone = ms + 500 + Math.random() * 600;
+    dot.animate([{ opacity: 0, transform: 'scale(.3)' }, { opacity: 0, transform: 'scale(.3)', offset: gone / (gone + 900) }, { opacity: 1, transform: 'scale(1)' }],
+      { duration: gone + 900, easing: 'cubic-bezier(.22, 1, .36, 1)' }).onfinish = () => busy.delete(dot);
   };
   let timer = 0;
   const run = () => {
     const go = document.body.classList.contains('blank') && !document.hidden;
-    if (go && !timer) timer = setInterval(burn, 1050);
+    if (go && !timer) timer = setInterval(burn, 1500);
     if (!go && timer) { clearInterval(timer); timer = 0; }
   };
   setTimeout(() => { run(); new MutationObserver(run).observe(document.body, { attributes: true, attributeFilter: ['class'] }); document.addEventListener('visibilitychange', run); }, 1200);
