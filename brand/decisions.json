@@ -2,6 +2,15 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "no-rewriting",
+      "date": "2026-11-30",
+      "area": "interaction",
+      "title": "No rewriting of your draft",
+      "supersedes": "voice-safe-options",
+      "decision": "Tighten and In my words are gone from the formatting bar, along with the options bar that stepped through suggestions and the server route behind them. The model only gathers notes from what you said; it never touches the writing.",
+      "why": "Kindling is for writing in your own words. Even voice-safe rewrites put the model in the draft, which is the one place it shouldn't be."
+    },
+    {
       "id": "sample-writes-its-piece",
       "date": "2026-11-30",
       "area": "interaction",
@@ -278,7 +287,8 @@
       "decision": "Select part of your draft and the formatting bar offers two moves. Tighten: the model may only delete words; the server rejects any option that adds, swaps or reorders one. In my words: rephrase using phrasing you said in Talk; options that lean on vocabulary you never used (under 75% of content words yours) are rejected, and the model may not introduce names or pronouns. Up to three options appear in the story itself, highlighted; ‹ › or ← → steps through them, Enter keeps (one undo step), Esc puts your words back. Typing or clicking elsewhere keeps what’s showing.",
       "why": "The point of Kindling is that the prose stays yours. A general ‘rewrite this’ would undo that; moves constrained to your own words help without taking over. Seeing each option in context beats comparing them in a list or tree.",
       "alternatives": "A tree of branching rewrites; a free-form rewrite button (both left out on purpose).",
-      "status": "current"
+      "status": "superseded",
+      "supersededBy": "no-rewriting"
     },
     {
       "id": "night",

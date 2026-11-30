@@ -998,12 +998,6 @@ body.in-library .dock .mode, body.in-library .dock-mid, body.in-library .dock-ri
 @media (hover: hover) and (pointer: fine) { .lib-item:not(.current) .lib-title:hover { color: var(--accent); } }
 @media (max-width: 760px) { .lib-title { font-size: var(--s24, 1.5rem); } }
 
-/* Options for a selection: the option sits in your text with a soft accent wash; a small bar steps through. */
-.alt-preview { background: color-mix(in srgb, var(--accent) 16%, transparent); box-shadow: inset 0 -2px 0 var(--accent); border-radius: 2px; transition: background var(--t) var(--ease); }
-.fmt-sep { width: 1px; align-self: stretch; margin: 6px 4px; background: color-mix(in srgb, var(--paper) 30%, transparent); }
-.alt-bar { align-items: center; }
-.alt-count { min-width: 5.5em; text-align: center; font-size: var(--fs-s); font-weight: 600; font-variant-numeric: lining-nums tabular-nums; }
-.fmt button[disabled] { opacity: .6; }
 
 /* Phone, softer: chips and the bars' edges use a faint line instead of ink. */
 @media (max-width: 760px) {

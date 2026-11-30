@@ -77,7 +77,7 @@ It deploys to [Vercel](https://vercel.com) as is: a static page plus two functio
 |---|---|
 | `index.html`, `style.css`, `app.js` | The whole app. No framework, no build step. |
 | `extract.js` | The built-in phrase picker used when there's no model. |
-| `api/extract.js` | Gathers themes and ideas, and powers "tighten" and "say it your way". |
+| `api/extract.js` | Gathers themes and ideas from what you said. |
 | `api/transcribe.js` | Turns a recorded piece of speech into text, when you use your own speech-to-text. |
 | `lib/model.js`, `lib/speech.js` | Talk to whichever model and speech-to-text you configured. |
 | `server.js` | The local server behind `npm start`. It serves the page with the same headers as the hosted version. |
