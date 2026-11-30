@@ -125,18 +125,19 @@ document.querySelectorAll('.hero-mark circle').forEach((c) => c.style.setPropert
     // the dot itself leaves: its place goes dark at once and it licks upward, flickering as it goes,
     // quick off the flame and slowing as it dies, like a flake of flame breaking off
     const fill = dot.parentNode.getAttribute('fill');
-    const rise = 20 + Math.random() * 10, lean = (Math.random() - .5) * 8, ms = 1300 + Math.random() * 700;
-    const steps = 10, frames = [];
-    for (let i = 0; i <= steps; i++) {
-      const k = i / steps;
-      const jitter = i && i < steps ? (Math.random() - .5) * 2.4 : 0;            // flames don't rise in a straight line
-      const flick = i === 0 ? 1 : i === steps ? 0 : (i % 2 ? .45 + Math.random() * .25 : .9 + Math.random() * .1) * (1 - k * .75);
-      frames.push({ offset: k, opacity: flick.toFixed(2),
-        transform: `translate(${(lean * k + jitter).toFixed(2)}px, ${(-rise * (1 - (1 - k) ** 2)).toFixed(2)}px) scale(${(1 - k * .75).toFixed(3)})` });
-    }
+    const rise = 20 + Math.random() * 10, lean = (Math.random() - .5) * 7, ms = 1300 + Math.random() * 700;
     const w = dot.cloneNode(); w.removeAttribute('style'); w.removeAttribute('class'); w.setAttribute('fill', fill);
     wisps.appendChild(w);
-    w.animate(frames, { duration: ms, easing: 'linear', fill: 'both' }).onfinish = () => w.remove();
+    // one smooth path: straight up off the flame, easing out, bending gently to one side as it slows
+    w.animate([
+      { transform: 'translate(0, 0) scale(1)' },
+      { transform: `translate(${(lean * .25).toFixed(2)}px, ${(-rise * .62).toFixed(2)}px) scale(.7)`, offset: .45 },
+      { transform: `translate(${lean.toFixed(2)}px, ${(-rise).toFixed(2)}px) scale(.25)` },
+    ], { duration: ms, easing: 'cubic-bezier(.2, .6, .35, 1)', fill: 'both' });
+    // and a flicker that's uneven, not a beat: a few dips at random moments, dimming overall as it dies
+    const marks = [0, ...Array.from({ length: 4 }, () => .12 + Math.random() * .7).sort(), 1];
+    w.animate(marks.map((k, i) => ({ offset: k, opacity: i === 0 ? 1 : i === marks.length - 1 ? 0 : ((1 - k * .7) * (.55 + Math.random() * .45)).toFixed(2) })),
+      { duration: ms, easing: 'ease-in-out', fill: 'both' }).onfinish = () => w.remove();
     // its place stays dark while the flake is still bright above it, then catches again
     const gone = ms * .7 + 150 + Math.random() * 300;
     dot.animate([{ opacity: 0, transform: 'scale(.3)' }, { opacity: 0, transform: 'scale(.3)', offset: gone / (gone + 500) }, { opacity: 1, transform: 'scale(1)' }],
