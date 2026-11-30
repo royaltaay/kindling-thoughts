@@ -28,26 +28,29 @@
 </header>
 
 <div id="scrim" class="scrim" hidden></div>
-<section id="settings" class="band settings" role="dialog" aria-label="Settings" hidden>
-  <div class="band-grid">
-    <div class="set-group">
-      <h3>Appearance</h3>
-      <div id="schemeRow" class="word-row" role="group" aria-label="Appearance">
-        <button data-scheme="light">Light</button><button data-scheme="dark">Dark</button><button data-scheme="system">Device</button>
+<section id="settings" class="band settings" role="dialog" aria-label="Settings" aria-modal="true" data-out="300" hidden>
+  <div class="set-head" id="setHead">
+    <span class="grabber set-grabber" aria-hidden="true"></span>
+    <h2 class="set-title">Settings</h2>
+    <button type="button" class="set-done" id="setDone">Done</button>
+  </div>
+  <div class="set-body">
+    <div class="set-row">
+      <span class="set-label" id="schemeLabel">Appearance</span>
+      <div id="schemeRow" class="seg" role="group" aria-labelledby="schemeLabel">
+        <span class="seg-thumb" aria-hidden="true"></span>
+        <button type="button" data-scheme="light">Light</button><button type="button" data-scheme="dark">Dark</button><button type="button" data-scheme="system">Device</button>
       </div>
     </div>
-    <div class="set-group">
-      <h3>Accent <span id="accentFor" class="set-aside"></span></h3>
-      <div id="swatchRow" class="word-row accent-words" role="group" aria-label="Accent colour"></div>
+    <div class="set-row">
+      <span class="set-label">Accent <span id="accentFor" class="set-aside"></span></span>
+      <div id="swatchRow" class="accent-row" role="group" aria-label="Accent colour"></div>
     </div>
-    <div class="set-group">
-      <h3>Model</h3>
-      <form id="accessForm" class="access-row">
-        <label for="accessInput" class="sr">Access code</label>
-        <span class="access-field"><input id="accessInput" type="password" autocomplete="off" spellcheck="false" placeholder="Access code"><button>Save</button></span>
-        <p id="accessState" class="set-help"></p>
-      </form>
-    </div>
+    <form id="accessForm" class="set-row set-stack">
+      <label for="accessInput" class="set-label">Access code</label>
+      <span class="set-field"><input id="accessInput" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your code"><button>Save</button></span>
+      <p id="accessState" class="set-help"></p>
+    </form>
   </div>
 </section>
 

@@ -2,6 +2,19 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "settings-native",
+      "date": "2026-11-30",
+      "area": "interaction",
+      "title": "Settings belongs to the app",
+      "decision": "Settings is no longer a full-width band. On a desk it's a card that grows out of the settings button, above the bar, and the page behind stays put. On a phone it's a sheet from the bottom edge, like the sheet that holds what you said: grabber, a Done button in the accent, pull down to put it away. Inside, each setting is a row with its name on the left and its control on the right. Appearance is a three-way control whose dark thumb slides to your choice; accents are squares with a ring on the chosen one; the access code is one soft field with Save inside it. Also: the closed transcript sheet no longer lets its full text show through behind the two-line peek.",
+      "why": "The band looked like a page fragment dropped over the app: full width, ruled, set like a document. Panels that come from the control you pressed, and a sheet that behaves like the app's other sheet, read as part of the same product.",
+      "supersedes": "flat-bands",
+      "alternatives": [
+        "A separate Settings page (too heavy for three settings)",
+        "Keeping the band and restyling it (still unanchored to the button that opened it)"
+      ]
+    },
+    {
       "id": "phone-pass",
       "date": "2026-11-29",
       "area": "interaction",
@@ -114,8 +127,9 @@
       "decision": "Notes and Settings unfold from under the header as a full-width band of paper, closed by a hairline; the page behind fades back. Notes are numbered like ideas, titles in the poster type, with New note as a word. Settings choices are words: Light / Dark / Device with the same dash as Talk / Write; accents are their names set in their own colour; the access code is a line to write on. One band at a time; it fades in with a short slide (Notes from the top, Settings up from the bottom bar).",
       "why": "Floating cards with shadows and rounded corners were the only objects in the app that didn’t look printed. Bands keep menus on the page and in the typography.",
       "alternatives": "Soft floating cards (the previous version); a settings sidebar.",
-      "status": "current",
-      "supersedes": "soft-menus"
+      "status": "superseded",
+      "supersedes": "soft-menus",
+      "supersededBy": "settings-native"
     },
     {
       "id": "soft-menus",

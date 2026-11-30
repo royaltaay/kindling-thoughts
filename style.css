@@ -1100,7 +1100,11 @@ body[data-mode="write"] .phrase.placed { animation: placed 600ms var(--spring); 
   .pane-spill { border-top: 0 !important; box-shadow: 0 -1px 0 color-mix(in srgb, var(--ink) 8%, transparent), 0 -12px 32px -16px color-mix(in srgb, var(--ink) 22%, transparent); }
   .grabber { background: color-mix(in srgb, var(--ink) 18%, transparent); transition: width var(--t) var(--spring), left var(--t) var(--spring); }
   .pane-spill.open .grabber { width: 48px; left: calc(50% - 24px); }
-  .peek { padding-bottom: 36px; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 22px); mask-image: linear-gradient(to bottom, transparent, #000 22px); }
+  .peek { padding-bottom: 26px; }
+  .peek::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 8px; background: linear-gradient(var(--paper), transparent); pointer-events: none; }
+  /* Closed, the sheet shows only its peek: the full text underneath stays out of sight until you pull. */
+  .sheet-body { transition: opacity var(--t) var(--ease); }
+  .pane-spill:not(.open):not(.dragging) .sheet-body { opacity: 0; }
   .rail { transition: opacity var(--t) var(--ease), filter var(--t) var(--ease); }
   body:has(.pane-spill.open) .rail { opacity: .35; }
 
@@ -1133,4 +1137,85 @@ body[data-mode="write"] .phrase.placed { animation: placed 600ms var(--spring); 
 @media (prefers-reduced-motion: reduce) {
   .mode:active, .icon-btn:active, .tool:active, .mic:active, body[data-mode="write"] .phrase.placed { transform: none !important; animation: none; }
   #settingsBtn svg *, #marks .tool-icon * { transition: none; }
+}
+
+/* ================= Settings, as part of the app =================
+   Desk: a card that grows out of the settings button, above the bar. Phone: a sheet like the one
+   that holds what you said, with a grabber, a Done button, and a pull-down to put it away.
+   Inside, each setting is a row: its name on the left, its control on the right. */
+#settings {
+  position: fixed; z-index: 30; top: auto !important; right: auto; left: 12px; bottom: calc(var(--dock-h, 72px) + 8px);
+  width: min(380px, calc(100vw - 24px)); max-height: calc(100dvh - 120px); overflow-y: auto;
+  padding: 0; margin: 0; background: var(--paper); color: var(--ink);
+  border: 0 !important; border-radius: 14px; clip-path: none !important;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 9%, transparent), 0 18px 48px -12px color-mix(in srgb, var(--ink) 28%, transparent);
+  transform-origin: 24px calc(100% + 30px);
+  opacity: 0; transform: translateY(6px) scale(.96);
+  transition: opacity 180ms var(--ease), transform 220ms var(--ease) !important;
+}
+#settings.open { opacity: 1; transform: none; transition: opacity 200ms var(--ease), transform 380ms var(--spring) !important; }
+#settings > * { opacity: 1 !important; transition: none !important; }
+#settings.dragging { transition: none !important; }
+.scrim:not([hidden]) { z-index: 29; }
+@media (min-width: 761px) { .scrim.open { opacity: 0 !important; } }   /* on a desk the page stays as it is */
+
+.set-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 20px 20px 4px; }
+.set-grabber { display: none; }
+.set-title { margin: 0; font-size: var(--s24); font-weight: 900; letter-spacing: -.035em; line-height: 1; }
+.set-done { font-weight: 700; color: var(--accent); padding: 8px 0 8px 12px; margin: -8px 0; transition: transform 260ms var(--spring), opacity var(--t-fast); }
+.set-done:active { transform: scale(.92); transition-duration: 90ms; }
+@media (min-width: 761px) { .set-done { display: none; } }
+
+.set-body { padding: 8px 20px 20px; }
+.set-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; padding: 10px 0; }
+.set-row + .set-row { box-shadow: 0 -1px 0 color-mix(in srgb, var(--ink) 7%, transparent); }
+.set-label { font-size: var(--s16); font-weight: 600; color: var(--ink); }
+.set-aside { display: block; margin-top: 2px; font-size: var(--s12); font-weight: 500; color: var(--soft); }
+.set-stack { flex-direction: column; align-items: stretch; gap: 10px; padding-top: 16px; }
+.set-help { margin: 0; font-size: var(--s14); color: var(--soft); }
+
+/* Appearance: three choices on a track; the dark thumb slides to the one you pick. */
+.seg { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); padding: 3px; border-radius: 10px; background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.seg button { position: relative; z-index: 1; padding: 7px 12px; font-size: var(--s14); font-weight: 600; color: var(--soft); border-radius: 7px; transition: color 240ms var(--ease), transform 260ms var(--spring); }
+.seg button[aria-pressed="true"] { color: var(--paper); }
+.seg button:active { transform: scale(.94); transition-duration: 90ms; }
+.seg-thumb { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 3); border-radius: 7px; background: var(--ink);
+  transform: translateX(calc(var(--i, 2) * 100%)); transition: transform 380ms var(--spring); }
+
+/* Accent: squares; the chosen one sits in a ring, and every square springs when pressed. */
+.accent-row { display: flex; gap: 10px; }
+#settings .swatch { position: relative; width: 26px; height: 26px; padding: 0; border-radius: 6px; background: var(--s); box-shadow: none; opacity: 1;
+  outline: 2px solid transparent; outline-offset: 3px; transition: outline-color 200ms var(--ease), transform 300ms var(--spring); }
+#settings .swatch::after { content: none; }
+#settings .swatch::before { content: ""; position: absolute; inset: -6px; }
+#settings .swatch[aria-pressed="true"] { outline-color: var(--ink); }
+#settings .swatch:active { transform: scale(.86); transition-duration: 90ms; }
+
+/* Access code: one quiet field with Save inside it. */
+.set-field { display: flex; align-items: center; gap: 8px; padding: 0 4px 0 12px; border-radius: 10px; background: color-mix(in srgb, var(--ink) 6%, transparent);
+  box-shadow: inset 0 0 0 1.5px transparent; transition: box-shadow 200ms var(--ease); }
+.set-field:focus-within { box-shadow: inset 0 0 0 1.5px var(--accent); }
+.set-field input { flex: 1; min-width: 0; border: 0; background: none; padding: 11px 0; font-size: var(--s16); color: var(--ink); outline: none; }
+.set-field button { padding: 7px 12px; border-radius: 7px; font-size: var(--s14); font-weight: 700; color: var(--paper); background: var(--ink); transition: transform 260ms var(--spring); }
+.set-field button:active { transform: scale(.94); transition-duration: 90ms; }
+
+/* Phone: a sheet from the bottom edge, over the bar, like every other sheet on the phone. */
+@media (max-width: 760px) {
+  #settings {
+    left: 0; right: 0; bottom: 0; width: auto; max-height: 88dvh; border-radius: 20px 20px 0 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    box-shadow: 0 -12px 40px -12px color-mix(in srgb, var(--ink) 30%, transparent);
+    opacity: 1; transform: translateY(100%);
+    transition: transform 280ms cubic-bezier(.32, .72, 0, 1) !important;
+  }
+  #settings.open { transform: none; transition: transform 460ms cubic-bezier(.32, .72, 0, 1) !important; }
+  .set-head { position: relative; padding: 28px 20px 8px; touch-action: none; }
+  .set-grabber { display: block; position: absolute; left: calc(50% - 18px); top: 8px; width: 36px; height: 4px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 18%, transparent); }
+  .set-body { padding: 4px 20px 24px; }
+  .scrim.open { opacity: .55 !important; background: color-mix(in srgb, var(--ink) 40%, var(--paper)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #settings, #settings.open { transition: opacity 150ms linear !important; transform: none !important; }
+  #settings { opacity: 0 !important; } #settings.open { opacity: 1 !important; }
+  .seg-thumb { transition: none; }
 }

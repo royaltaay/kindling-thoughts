@@ -775,7 +775,9 @@ function applyLook() {
   $('themeColor').content = dark ? '#0e1013' : '#fcfbf8';
   $('accentFor').textContent = dark ? 'for dark' : 'for light';
   for (const b of swatchRow.children) { b.style.setProperty('--s', b.dataset[mode]); b.setAttribute('aria-pressed', b.dataset.hex === id); }
-  for (const b of schemeRow.children) b.setAttribute('aria-pressed', b.dataset.scheme === pref('spill.scheme', 'system'));
+  const scheme = pref('spill.scheme', 'system'), opts = [...schemeRow.querySelectorAll('[data-scheme]')];
+  opts.forEach((b) => b.setAttribute('aria-pressed', b.dataset.scheme === scheme));
+  schemeRow.style.setProperty('--i', Math.max(0, opts.findIndex((b) => b.dataset.scheme === scheme)));
   queueLines();
 }
 swatchRow.innerHTML = ACCENTS.map(([name, light, dark]) => `<button class="swatch" data-hex="${light}" data-light="${light}" data-dark="${dark}" aria-label="${name}" title="${name}"></button>`).join('');
@@ -795,12 +797,31 @@ function band(el, btn, on) {
   } else {
     if (openBand?.el === el) openBand = null;
     el.classList.remove('open'); el.classList.add('closing'); scrim.classList.remove('open');
-    el._t = setTimeout(() => { el.hidden = true; el.classList.remove('closing'); if (!openBand) scrim.hidden = true; }, still.matches ? 0 : T_OUT);
+    el._t = setTimeout(() => { el.hidden = true; el.classList.remove('closing'); el.style.transform = ''; if (!openBand) scrim.hidden = true; }, still.matches ? 0 : +(el.dataset.out || T_OUT));
   }
 }
 const settingsOpen = (on) => { band(settings, settingsBtn, on); if (on) applyLook(); };
 settingsBtn.addEventListener('click', () => settingsOpen(settings.hidden || settings.classList.contains('closing')));
 scrim.addEventListener('click', () => { if (openBand) band(openBand.el, openBand.btn, false); });
+$('setDone').addEventListener('click', () => settingsOpen(false));
+// On a phone Settings is a sheet: pull it down by its top to put it away.
+{
+  const head = $('setHead'); let y0 = null, dy = 0;
+  head.addEventListener('pointerdown', (e) => {
+    if (!phone.matches || e.target.closest('button')) return;
+    y0 = e.clientY; dy = 0; head.setPointerCapture(e.pointerId); settings.classList.add('dragging');
+  });
+  head.addEventListener('pointermove', (e) => {
+    if (y0 === null) return;
+    dy = Math.max(0, e.clientY - y0); settings.style.transform = `translateY(${dy}px)`;
+  });
+  const end = () => {
+    if (y0 === null) return;
+    y0 = null; settings.classList.remove('dragging');
+    if (dy > 80) settingsOpen(false); else settings.style.transform = '';
+  };
+  head.addEventListener('pointerup', end); head.addEventListener('pointercancel', end);
+}
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && openBand) { const b = openBand.btn; band(openBand.el, b, false); b.focus(); } });
 swatchRow.addEventListener('click', (e) => {
   const b = e.target.closest('.swatch'); if (!b) return;
