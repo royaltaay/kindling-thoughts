@@ -2,6 +2,15 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "header-motion",
+      "date": "2026-11-30",
+      "area": "motion",
+      "title": "The header leaves slowly and comes back quickly",
+      "supersedes": "long-page",
+      "decision": "In Write on a desk, the header no longer slides off as one block. It waits for a deliberate scroll (a steady 64px down) and then lifts 12px and dissolves over about half a second, the note's title going a beat before the flame. A 32px scroll back up, reaching the top of the page, or moving the pointer to the top edge brings it back in about 300ms, flame first and title just after. The soft fade under the header and the pinned idea margin stay as before. With reduced motion it simply fades.",
+      "why": "The first version reacted to every small nudge and moved like a shutter. Waiting for intent, taking its time to leave and arriving promptly makes it feel calm and answerable."
+    },
+    {
       "id": "flame-mark",
       "date": "2026-11-30",
       "area": "visual",
@@ -19,7 +28,9 @@
       "area": "interaction",
       "title": "A long page reads to the top of the window",
       "decision": "The header no longer ends in a hairline once the page scrolls under it; the text fades out softly beneath it instead. On a desk, in Write, the header slides away as you read down and returns as soon as you scroll back up, so a long draft gets the whole height of the window. The ideas in the margin are pinned exactly where they start, so they never travel before they stick.",
-      "why": "On a long draft the hard line under the header cut the page off and made the writing feel boxed in, and the idea margin drifting up 44px before sticking was movement with no purpose."
+      "why": "On a long draft the hard line under the header cut the page off and made the writing feel boxed in, and the idea margin drifting up 44px before sticking was movement with no purpose.",
+      "status": "superseded",
+      "supersededBy": "header-motion"
     },
     {
       "id": "settings-native",

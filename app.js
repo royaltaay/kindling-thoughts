@@ -965,11 +965,19 @@ requestAnimationFrame(() => { quietSync = false; });
 
 // A hairline under the header appears once the page has scrolled beneath it.
 // In Write on a desk, the header also slides away while you read down and comes back on the way up.
-let lastY = 0;
-for (const scroller of [el.stage, window]) scroller.addEventListener('scroll', () => {
-  const y = el.stage.scrollTop || scrollY;
+// It waits for a deliberate scroll, not a nudge: a steady 64px down to leave, 32px back up (or
+// reaching the top, or the pointer moving up to it) to return.
+let lastY = 0, travel = 0, scrollQueued = false;
+const barAway = (on) => document.body.classList.toggle('bar-away', on);
+const onScroll = () => {
+  scrollQueued = false;
+  const y = el.stage.scrollTop || scrollY, dy = y - lastY; lastY = y;
   document.body.classList.toggle('scrolled', y > 4);
-  if (Math.abs(y - lastY) < 6) return;
-  document.body.classList.toggle('bar-away', y > lastY && y > 120);
-  lastY = y;
+  if (y < 96) { travel = 0; return barAway(false); }
+  travel = Math.sign(dy) === Math.sign(travel) ? travel + dy : dy;
+  if (travel > 64) barAway(true); else if (travel < -32) barAway(false);
+};
+for (const scroller of [el.stage, window]) scroller.addEventListener('scroll', () => {
+  if (!scrollQueued) { scrollQueued = true; requestAnimationFrame(onScroll); }
 }, { passive: true });
+addEventListener('pointermove', (e) => { if (e.clientY < 72 && document.body.classList.contains('bar-away')) { travel = 0; barAway(false); } }, { passive: true });
