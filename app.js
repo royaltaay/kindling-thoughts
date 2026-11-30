@@ -76,10 +76,10 @@ let state = book.notes.find((n) => n.id === book.current) || book.notes[0];
 // page, and nothing done there is saved, so it never touches your notes and a reload starts it fresh.
 const scratch = new URLSearchParams(location.search).has('home') || location.pathname === '/home';
 let saveT;
-const save = () => { if (scratch) return; clearTimeout(saveT); saveT = setTimeout(() => {
+const save = () => { clearTimeout(saveT); saveT = setTimeout(() => {
   state.updated = Date.now(); book.current = state.id;
   if (document.activeElement !== $('noteTitle')) $('noteTitle').textContent = titleOf(state);
-  try { localStorage.setItem(NOTES, JSON.stringify(book)); } catch {}
+  if (!scratch) try { localStorage.setItem(NOTES, JSON.stringify(book)); } catch {}   // /home keeps nothing, but its title still updates
 }, 250); };
 const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 // A hidden textarea (a note opened from the library, or while Write is showing) measures as nothing,
