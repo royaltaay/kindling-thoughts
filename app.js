@@ -138,7 +138,10 @@ function refreshBlank(now = false) {
   const dots = [...document.querySelectorAll('.wm-flame circle, .kindling-mark circle')];
   const dist = dots.map((c) => Math.hypot(+c.getAttribute('cx') - 24, +c.getAttribute('cy') - 35));
   const far = Math.max(...dist);
-  dots.forEach((c, i) => { c.style.setProperty('--in', Math.round(dist[i] * 9)); c.style.setProperty('--out', Math.round((far - dist[i]) * 6)); });
+  dots.forEach((c, i) => {
+    c.style.setProperty('--in', Math.round(dist[i] * 9)); c.style.setProperty('--out', Math.round((far - dist[i]) * 6));
+    c.style.setProperty('--grow', Math.round(dist[i] * 30));   // gathering: the catch spreads slowly, ~0.9s heart to tip
+  });
 }
 
 /* ---------- the flame on the first page ----------

@@ -1659,15 +1659,26 @@ body.in-library .dock { visibility: hidden !important; opacity: 0 !important; po
 @media (prefers-reduced-motion: reduce) { .kindling { animation-name: appear; } }
 .kindling[hidden] { display: none; }
 .kindling-mark { width: 24px; height: 24px; flex: none; color: var(--ink); overflow: visible; }
+/* A dot at a time from the blue heart outward (its delay is its distance), each growing from a small dim
+   ember to a full lit dot; the whole flame holds, then burns back down in the same order. 3s a cycle. */
+.kindling-mark circle, body.thinking .wm-flame circle { transform-box: fill-box; transform-origin: center; }
 .kindling-mark g[fill="currentColor"] circle, body.thinking .wm-flame g[fill="currentColor"] circle {
-  animation: catch 1.6s var(--ease) infinite; animation-delay: calc(var(--in, 0) * 1ms); }
+  animation: kindle 3s var(--ease) infinite both; animation-delay: calc(var(--grow, 0) * 1ms); }
 .kindling-mark g:not([fill="currentColor"]) circle, body.thinking .wm-flame g:not([fill="currentColor"]) circle {
-  animation: ember 1.6s var(--ease) infinite; animation-delay: calc(var(--in, 0) * 1ms); }
-@keyframes catch { 0%, 100% { fill: currentColor; } 30%, 55% { fill: var(--accent); } }
-@keyframes ember { 0%, 100% { opacity: 1; } 45% { opacity: .55; } }
+  animation: kindle-heart 3s var(--ease) infinite both; animation-delay: calc(var(--grow, 0) * 1ms); }
+@keyframes kindle {
+  0% { fill: currentColor; opacity: .35; transform: scale(.6); }
+  14%, 60% { fill: var(--accent); opacity: 1; transform: none; }
+  80%, 100% { fill: currentColor; opacity: .35; transform: scale(.6); }
+}
+@keyframes kindle-heart {
+  0% { opacity: .4; transform: scale(.6); }
+  14%, 60% { opacity: 1; transform: none; }
+  80%, 100% { opacity: .4; transform: scale(.6); }
+}
 @keyframes appear { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .kindling-mark circle, body.thinking .wm-flame circle { animation: none !important; }
+  .kindling-mark circle, body.thinking .wm-flame circle { animation: none !important; transform: none; }
   .kindling-mark g[fill="currentColor"] circle, body.thinking .wm-flame g[fill="currentColor"] circle { fill: var(--accent); }
 }
 
