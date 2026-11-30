@@ -1150,17 +1150,19 @@ function renderNotes() {
   const full = book.notes.length >= MAX_NOTES;
   if (document.activeElement !== $('noteTitle')) $('noteTitle').textContent = titleOf(state);
   const notes = [...book.notes].sort((a, b) => b.updated - a.updated);
+  // A calm list in the same column as everything else: title, then when and how much. The note you're
+  // in carries the accent dot. New note lives in the bar at the bottom, where every action lives.
   library.innerHTML = `
-    <ol class="lib-list">${notes.map((n, i) => `
+    <ol class="lib-list">${notes.map((n) => `
       <li class="lib-item ${n.id === state.id ? 'current' : ''}">
-        <span class="lib-num">${String(i + 1).padStart(2, '0')}</span>
-        <button class="lib-title" data-open="${n.id}">${esc(titleOf(n))}</button>
-        <p class="lib-meta">${n.id === state.id ? 'Open now' : when(n.updated)}${n.themes.length ? ` · ${plural(n.themes.length, 'theme')}, ${plural(n.phrases.length, 'idea')}` : ''}<button class="lib-del ${armedId === n.id ? 'armed' : ''}" data-del="${n.id}">${armedId === n.id ? 'Delete this note?' : 'Delete'}</button></p>
+        <button class="lib-open" data-open="${n.id}">
+          <span class="lib-title">${esc(titleOf(n))}</span>
+          <span class="lib-meta">${n.id === state.id ? 'Open now' : when(n.updated)}${n.themes.length ? ` · ${plural(n.themes.length, 'theme')} · ${plural(n.phrases.length, 'idea')}` : ''}</span>
+        </button>
+        <button class="lib-del ${armedId === n.id ? 'armed' : ''}" data-del="${n.id}" aria-label="${armedId === n.id ? 'Confirm: delete this note' : 'Delete this note'}">${armedId === n.id ? 'Delete?' : 'Delete'}</button>
       </li>`).join('')}</ol>
-    <div class="lib-side">
-      <button class="lib-new" ${full ? 'disabled' : ''}>New note</button>
-      <p class="lib-help">${full ? 'Three notes for now. Delete one to start another.' : `${book.notes.length} of ${MAX_NOTES} notes, kept in this browser.`}</p>
-    </div>`;
+    <p class="lib-help">${full ? `${MAX_NOTES} of ${MAX_NOTES} notes, kept in this browser. Delete one to start another.` : `${book.notes.length} of ${MAX_NOTES} notes, kept in this browser.`}</p>`;
+  $('newNote').disabled = full;
 }
 function showLibrary(on) {
   if (on === document.body.classList.contains('in-library')) return;
@@ -1168,7 +1170,7 @@ function showLibrary(on) {
   const apply = () => { document.body.classList.toggle('in-library', on); library.hidden = !on; queueLines(); };
   if (on) ovOpen('library'); else ovClose('library');
   if (document.startViewTransition && !document.hidden) quiet(document.startViewTransition(apply)); else apply();   // a crossfade: reduced motion keeps it
-  if (on) setTimeout(() => library.querySelector('.current .lib-title')?.focus({ preventScroll: true }), 50);
+  if (on) setTimeout(() => library.querySelector('.current .lib-open')?.focus({ preventScroll: true }), 50);
 }
 function openNote(n) {
   if (listening) el.mic.click();
@@ -1204,13 +1206,13 @@ function editable(node, getNote) {
 editable($('noteTitle'), () => state);
 
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('in-library') && !openBand) showLibrary(false); });
+$('newNote').addEventListener('click', () => {
+  if (book.notes.length >= MAX_NOTES) return;
+  const n = blankNote(); book.notes.push(n); openNote(n); showLibrary(false);
+});
 library.addEventListener('click', (e) => {
   const del = e.target.closest('[data-del]');
   const open = e.target.closest('[data-open]') || (!del && e.target.closest('.lib-item')?.querySelector('[data-open]'));
-  if (e.target.closest('.lib-new')) {
-    if (book.notes.length >= MAX_NOTES) return;
-    const n = blankNote(); book.notes.push(n); openNote(n); showLibrary(false); return;
-  }
   if (open) { const n = book.notes.find((x) => x.id === open.dataset.open); if (n && n !== state) openNote(n); showLibrary(false); return; }
   if (del) {
     const id = del.dataset.del;
