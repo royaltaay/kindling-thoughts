@@ -1309,10 +1309,10 @@ body.controls-in .bar .crumb, body.controls-in .bar #noteTitle { animation: cont
    top burns. Tip dots go out and catch again, and sparks climb out above the mark (app.js). */
 .hero-mark { overflow: visible; }
 .hero-mark circle { transform-box: fill-box; transform-origin: center;
-  animation: dot-rise 560ms cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc((48 - var(--y, 24)) * 14ms); }
+  animation: dot-rise 560ms cubic-bezier(.22, 1, .36, 1) backwards; animation-delay: calc((48 - var(--y, 24)) * 14ms); }
 @keyframes dot-rise { from { opacity: 0; transform: translateY(6px) scale(.4); } }
-.hero-mark circle.out { opacity: .15; transition: opacity 90ms linear; }
-.hero-mark circle:not(.out) { transition: opacity 160ms linear; }
-.hero-mark .sparks circle { animation: none; fill: currentColor; transition: opacity 130ms linear; }
+.hero-mark circle.out { opacity: .35; transition: opacity 260ms ease-out; }
+.hero-mark circle:not(.out) { transition: opacity 420ms ease-in; }
+.hero-mark .sparks circle { animation: none; fill: currentColor; }
 .hero-mark .sparks circle.hot { fill: var(--accent); }
 @media (prefers-reduced-motion: reduce) { .hero-mark circle { animation: none; } body.controls-in .dock, body.controls-in .bar .crumb, body.controls-in .bar #noteTitle { animation: none; } }

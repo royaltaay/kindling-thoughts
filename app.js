@@ -99,43 +99,39 @@ function refreshBlank(now = false) {
 
 /* ---------- the flame on the first page ----------
    Its dots rise into place from the bottom row up. Then the body holds still and only the top burns:
-   the tip's dots catch and go out, and sparks lift off them, climbing the dot grid a cell at a time
-   and drifting out as they fade, like kindling catching. It only runs while the first page is on screen. */
+   dots across the upper rows dim for a beat and catch again, and sparks lift off them, drifting up and
+   out, holding their size most of the way and only shrinking as they fade. It runs only while the first
+   page is on screen. */
 document.querySelectorAll('.hero-mark circle').forEach((c) => c.style.setProperty('--y', c.getAttribute('cy')));
 (() => {
   const svg = document.querySelector('.hero-mark');
   if (!svg || still.matches) return;
   const ns = 'http://www.w3.org/2000/svg', all = [...svg.querySelectorAll('circle')];
-  const tips = all.filter((c) => +c.getAttribute('cy') <= 12 || (+c.getAttribute('cx') >= 36 && +c.getAttribute('cy') <= 16));
+  const tips = all.filter((c) => +c.getAttribute('cy') <= 16 || (+c.getAttribute('cx') >= 36 && +c.getAttribute('cy') <= 20));
   const sparks = document.createElementNS(ns, 'g'); sparks.setAttribute('class', 'sparks'); svg.appendChild(sparks);
-  const live = [];
+  let count = 0;
   const spawn = () => {
-    const from = tips[Math.floor(Math.random() * tips.length)];
-    const c = document.createElementNS(ns, 'circle');
-    const hot = Math.random() < .3;
+    if (count >= 5) return;
+    // sparks favour the highest dots, so the tip throws most of them
+    const from = tips.slice().sort((p, q) => +p.getAttribute('cy') - +q.getAttribute('cy'))[Math.floor(Math.random() ** 1.6 * tips.length)];
+    const c = document.createElementNS(ns, 'circle'), hot = Math.random() < .3;
+    c.setAttribute('cx', from.getAttribute('cx')); c.setAttribute('cy', +from.getAttribute('cy') - 2);
     c.setAttribute('r', hot ? 1.5 : 1.3); if (hot) c.setAttribute('class', 'hot');
-    sparks.appendChild(c);
-    live.push({ c, x: +from.getAttribute('cx'), y: +from.getAttribute('cy') - 4, life: 0, max: 3 + Math.floor(Math.random() * 3), lean: Math.random() < .5 ? -4 : 4 });
+    sparks.appendChild(c); count++;
+    const rise = 14 + Math.random() * 12, drift = (Math.random() - .5) * 14, ms = 2200 + Math.random() * 1400;
+    c.animate([
+      { transform: 'translate(0, 0) scale(1)', opacity: 0 },
+      { transform: `translate(${drift * .2}px, ${-rise * .3}px) scale(1)`, opacity: .9, offset: .15 },
+      { transform: `translate(${drift * .6}px, ${-rise * .7}px) scale(.9)`, opacity: .6, offset: .65 },
+      { transform: `translate(${drift}px, ${-rise}px) scale(.35)`, opacity: 0 },
+    ], { duration: ms, easing: 'cubic-bezier(.25, .6, .45, 1)', fill: 'both' }).onfinish = () => { c.remove(); count--; };
   };
-  let timer = 0, tick = 0;
-  const step = () => {
-    tick++;
-    // the tip flickers: a few of its dots go out for a beat, then catch again
-    for (const t of tips) t.classList.toggle('out', Math.random() < .14);
-    if (tick % 2 === 0 && live.length < 5) spawn();
-    for (let i = live.length - 1; i >= 0; i--) {
-      const s = live[i];
-      s.life++; s.y -= 4; if (Math.random() < .35) s.x += s.lean;
-      const fade = 1 - s.life / (s.max + 1);
-      s.c.setAttribute('cx', s.x); s.c.setAttribute('cy', s.y); s.c.style.opacity = fade.toFixed(2);
-      s.c.setAttribute('r', ((s.c.classList.contains('hot') ? 1.5 : 1.3) * (.55 + fade * .45)).toFixed(2));
-      if (s.life > s.max) { s.c.remove(); live.splice(i, 1); }
-    }
-  };
+  let flick = 0, spark = 0;
+  const flicker = () => { for (const t of tips) t.classList.toggle('out', Math.random() < (+t.getAttribute('cy') <= 8 ? .16 : .07)); };
   const run = () => {
     const go = document.body.classList.contains('blank') && !document.hidden;
-    if (go && !timer) timer = setInterval(step, 130);
-    if (!go && timer) { clearInterval(timer); timer = 0; tips.forEach((t) => t.classList.remove('out')); }
+    if (go && !flick) { flick = setInterval(flicker, 320); spark = setInterval(spawn, 520); }
+    if (!go && flick) { clearInterval(flick); clearInterval(spark); flick = spark = 0; tips.forEach((t) => t.classList.remove('out')); }
   };
   setTimeout(() => { run(); new MutationObserver(run).observe(document.body, { attributes: true, attributeFilter: ['class'] }); document.addEventListener('visibilitychange', run); }, 1100);
 })();
