@@ -1166,19 +1166,28 @@ function renderNotes() {
   const full = book.notes.length >= MAX_NOTES;
   if (document.activeElement !== $('noteTitle')) $('noteTitle').textContent = titleOf(state);
   const notes = [...book.notes].sort((a, b) => b.updated - a.updated);
-  // Like the first page: no bar, just the page. A line saying what's here with New note beside it, then a
-  // calm list: title, then when and how much. The note you're in carries the accent dot.
+  // Laid out like Write: the margin on the left holds what's here and New note (where a note's ideas sit),
+  // and the page column holds the notes. Each note: title, when and how much, and the opening of what you
+  // wrote (or said, if there's no draft yet). The note you're in carries the accent dot.
   const ideas = book.notes.reduce((n, x) => n + x.phrases.length, 0);
+  const excerpt = (n) => {
+    // a heading or a spoken line without punctuation still ends before the next one starts
+    const t = ((n.draft || '').trim() || (n.transcript || '').trim()).split(/\n+/).map((l) => l.trim()).filter(Boolean)
+      .map((l) => (/[.!?…:;]["”’)]?$/.test(l) ? l : l + '.')).join(' ').replace(/\s+/g, ' ');
+    return t.length > 170 ? t.slice(0, 170).replace(/\s+\S*$/, '') + '…' : t;
+  };
   library.innerHTML = `
-    <div class="lib-head">
-      <p class="lib-sum">${plural(book.notes.length, 'note')}${ideas ? ` · ${plural(ideas, 'idea')}` : ''}<span>${full ? `Delete one to start another; ${MAX_NOTES} for now.` : 'Kept in this browser.'}</span></p>
+    <aside class="lib-head">
+      <p class="lib-count">${plural(book.notes.length, 'note')}</p>
+      <p class="lib-sum">${ideas ? `${plural(ideas, 'idea')} gathered. ` : ''}${full ? `Delete one to start another; ${MAX_NOTES} for now.` : 'Kept in this browser.'}</p>
       <button class="lib-new" ${full ? 'disabled' : ''}><span aria-hidden="true">+</span> New note</button>
-    </div>
+    </aside>
     <ol class="lib-list">${notes.map((n) => `
       <li class="lib-item ${n.id === state.id ? 'current' : ''}">
         <button class="lib-open" data-open="${n.id}">
           <span class="lib-title">${esc(titleOf(n))}</span>
           <span class="lib-meta">${n.id === state.id ? 'Open now' : when(n.updated)}${n.themes.length ? ` · ${plural(n.themes.length, 'theme')} · ${plural(n.phrases.length, 'idea')}` : ''}</span>
+          ${excerpt(n) ? `<span class="lib-excerpt">${esc(excerpt(n))}</span>` : ''}
         </button>
         <button class="lib-del ${armedId === n.id ? 'armed' : ''}" data-del="${n.id}" aria-label="${armedId === n.id ? 'Confirm: delete this note' : 'Delete this note'}">${armedId === n.id ? 'Delete?' : 'Delete'}</button>
       </li>`).join('')}</ol>`;

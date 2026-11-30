@@ -1587,3 +1587,23 @@ body.in-library .dock { visibility: hidden !important; opacity: 0 !important; po
   .library { padding-top: calc(var(--u) * 3) !important; }
   .lib-open { padding: 12px 12px !important; }
 }
+
+/* The notes page, laid out like Write: the left margin (where a note's ideas sit) says what's here and
+   holds New note; the page column holds the notes, each with the opening of what you wrote. */
+.lib-head { display: grid !important; gap: 6px; justify-items: start; align-content: start; padding: 0 16px !important; }
+.lib-count { margin: 0 !important; font-size: var(--s21); font-weight: 900; letter-spacing: -.02em; line-height: 1.1; color: var(--ink); }
+.lib-sum { display: block !important; max-width: 22em; font-size: var(--s14); line-height: 1.45; color: var(--soft) !important; }
+.lib-head .lib-new { margin: 6px 0 0 -12px; }
+.lib-excerpt { margin-top: 4px; font-family: var(--prose); font-size: var(--s16); line-height: 1.5; color: var(--soft);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-wrap: pretty; }
+@media (min-width: 761px) {
+  .library { display: grid !important; grid-template-columns: minmax(230px, 1fr) minmax(0, var(--measure)) minmax(0, 1fr) !important;
+    column-gap: clamp(40px, 5vw, 80px); align-items: start; max-width: none !important; margin: 0 !important;
+    padding: calc(var(--u) * 8) 0 96px !important; }
+  .lib-head { grid-column: 1; justify-self: end; width: min(100%, 260px); position: sticky; top: calc(var(--bar) + var(--u) * 8); padding: 14px 0 0 !important; }
+  .lib-head .lib-new { margin-left: -12px; }
+  .lib-list { grid-column: 2; }
+}
+@media (max-width: 760px) {
+  .lib-head { padding: 0 12px 8px !important; }
+}
