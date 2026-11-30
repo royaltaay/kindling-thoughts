@@ -7,8 +7,7 @@
       "area": "motion",
       "title": "The flame on the first page burns",
       "decision": "On the first page the flame is 64px and alive. Its drawn dots rise into place, then hand over to a burning version on the same 11 × 11 dot grid: a flame shape sways (the tip whips, the base holds) and licks upward through a drifting noise field, so dots catch and go out like fire, and the hottest dots in its heart burn in the accent. It updates about 14 times a second with each dot easing between frames, and stops whenever the first page is gone or the tab is hidden. With reduced motion it stays as the still mark.",
-      "why": "A slow glow read as decoration. Dots catching and going out make the mark feel like fire while staying in the same dot vocabulary as the ideas.",
-      "supersedes": "first-page-quiet"
+      "why": "A slow glow read as decoration. Dots catching and going out make the mark feel like fire while staying in the same dot vocabulary as the ideas."
     },
     {
       "id": "first-page-quiet",
