@@ -2,12 +2,20 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "speech-paragraphs",
+      "date": "2026-11-30",
+      "area": "interaction",
+      "title": "What you say reads as paragraphs",
+      "decision": "Speech-to-text chunks no longer each become a line. Words run on as sentences within a paragraph (a capital after a full stop), and a new paragraph starts only after a real pause of 3 seconds or more, or when you start talking again. The sample keeps its lines. Arriving in Write also starts at the top: the idea list from its first theme, the page from its first line.",
+      "why": "Recognisers hand over text in arbitrary pieces, so the transcript broke mid-sentence into a ragged list that read nothing like what was said."
+    },
+    {
       "id": "notes-page-in-app",
       "date": "2026-11-30",
       "area": "interaction",
       "title": "The notes page uses the app's own parts",
       "supersedes": "notes-page",
-      "decision": "The notes page no longer switches to the full wordmark, giant numbered titles and an empty bar. The header keeps the flame and reads \"/ Notes\", like \"/ note title\" inside a note; clicking the flame goes back. Notes are a calm column (the same width as the first page): each row is the title at 24px over a quiet line of when and how much, the open note marked by the accent dot; rows highlight on hover and Delete appears on hover (always on touch), asking \"Delete?\" before it goes. New note is a blue pill in the middle of the floating bar, where the mic sits in a note; it fades when three notes are kept.",
+      "decision": "The notes page no longer switches to the full wordmark, giant numbered titles and an empty bar. The header keeps the flame and reads \"/ Notes\", like \"/ note title\" inside a note; clicking the flame goes back. Notes are a calm column (the same width as the first page): each row is the title at 24px over a quiet line of when and how much, the open note marked by the accent dot; rows highlight on hover and Delete appears on hover (always on touch), asking \"Delete?\" before it goes. The floating bar holds only this page's two controls, settings and New note: on a desk it closes up around them and stays centred, and New note reads like Talk and Write (quiet text with an accent plus), fading when three notes are kept.",
       "why": "The page felt like a different product: the header, type scale and bottom bar all changed under you. Built from the same parts, it reads as a place in the app rather than a detour."
     },
     {

@@ -640,9 +640,17 @@ el.transcript.addEventListener('input', () => {
 el.transcript.addEventListener('blur', () => { typing = false; refreshBlank(); pull(true); });
 el.transcript.addEventListener('paste', () => setTimeout(() => pull(true), 0));
 
-function say(text) {
-  const t = text.trim(); if (!t) return;
-  state.transcript = (state.transcript.trimEnd() ? state.transcript.trimEnd() + '\n' : '') + t;
+// What you say runs on as sentences within a paragraph; a new paragraph starts only where you really
+// paused (3s or more of quiet), or when you start talking again. Speech-to-text hands over text in
+// arbitrary chunks, so a chunk never becomes a line of its own.
+const PARA_PAUSE = 3000;
+let paraNext = true;                                  // the next words start a paragraph
+function say(text, para = false) {
+  let t = text.trim(); if (!t) return;
+  const prev = state.transcript.trimEnd();
+  const fresh = !prev || para || paraNext; paraNext = false;
+  if (fresh || /[.!?…]["”’)]?$/.test(prev)) t = t[0].toUpperCase() + t.slice(1);
+  state.transcript = prev ? prev + (fresh ? '\n' : ' ') + t : t;
   el.transcript.value = state.transcript; grow(el.transcript); showPeek(); refreshBlank(); weigh(); paintSaid();
   pull(true);
 }
@@ -674,7 +682,7 @@ el.sample.addEventListener('click', () => {
   stopSample(); sampling = true;
   const lines = SAMPLE.split('\n');
   lines.forEach((line, i) => sampleTimers.push(setTimeout(() => {
-    say(line);
+    say(line, true);
     let added = 0;
     for (const t of SAMPLE_THEMES) for (const idea of t.ideas) if (idea.line === i && addPhrase(idea.label, false, idea.cues, themeFor(t.name))) added++;
     if (added) { renderPhrases(true); sync(); save(); }
@@ -740,6 +748,7 @@ fetch('/api/transcribe').then((r) => (r.ok ? r.json() : null)).then((c) => {
 // you can type there too. Where this browser can't listen, it starts typing instead.
 $('startTalk').addEventListener('click', () => (voice !== 'none' ? el.mic.click() : startTyping()));
 el.mic.addEventListener('click', async () => {
+  if (!listening) paraNext = true;                  // talking again starts a new paragraph
   if (listening) {
     setListening(false); status('mic', '');
     if (voice === 'server') await recorder?.finish(); else rec?.stop();
@@ -752,7 +761,11 @@ el.mic.addEventListener('click', async () => {
 function startBrowserVoice() {
   rec = new SR();
   rec.continuous = true; rec.interimResults = true; rec.lang = navigator.language || 'en-US';
+  let heardAt = 0;
   rec.onresult = (e) => {
+    const now = performance.now();
+    if (heardAt && now - heardAt > PARA_PAUSE) paraNext = true;   // a real pause before these words
+    heardAt = now;
     let live = '';
     for (let i = e.resultIndex; i < e.results.length; i++) {
       if (e.results[i].isFinal) say(e.results[i][0].transcript); else live += e.results[i][0].transcript;
@@ -782,9 +795,9 @@ async function startRecording() {
   const ctx = new AudioContext(), meter = ctx.createAnalyser();
   meter.fftSize = 1024; ctx.createMediaStreamSource(stream).connect(meter);
   const wave = new Float32Array(meter.fftSize);
-  let piece = null, floor = 0.01, quietSince = 0, seq = 0, next = 0, failed = false;
-  const results = new Map(), pending = new Set();
-  const write = () => { while (results.has(next)) { const t = results.get(next); results.delete(next); next++; if (t) say(t); } el.interim.textContent = pending.size ? '…' : ''; showPeek(); };
+  let piece = null, floor = 0.01, quietSince = 0, seq = 0, next = 0, failed = false, spokeAt = 0;
+  const results = new Map(), pending = new Set(), paras = new Map();   // piece -> starts a paragraph
+  const write = () => { while (results.has(next)) { const t = results.get(next); results.delete(next); next++; if (t?.text) say(t.text, t.para); } el.interim.textContent = pending.size ? '…' : ''; showPeek(); };
   const send = (blob, n) => {
     const job = fetch('/api/transcribe', { method: 'POST', headers: { 'content-type': blob.type || 'audio/webm', 'x-access-code': pref('spill.access', '') }, body: blob })
       .then(async (r) => {
@@ -798,7 +811,7 @@ async function startRecording() {
         return '';
       })
       .catch(() => '')
-      .then((text) => { results.set(n, text); pending.delete(job); write(); });
+      .then((text) => { results.set(n, { text, para: paras.get(n) }); pending.delete(job); write(); });
     pending.add(job); write();
   };
   const begin = () => {
@@ -809,7 +822,7 @@ async function startRecording() {
   };
   const cut = (more) => new Promise((done) => {
     const p = piece; if (!p) return done();
-    p.r.onstop = () => { if (p.heard) send(new Blob(p.chunks, { type: p.r.mimeType || type }), p.n); else results.set(p.n, ''); write(); done(); };
+    p.r.onstop = () => { paras.set(p.n, !!p.para); if (p.heard) send(new Blob(p.chunks, { type: p.r.mimeType || type }), p.n); else results.set(p.n, null); write(); done(); };
     p.r.stop(); piece = null;
     if (more) begin();
   });
@@ -821,7 +834,7 @@ async function startRecording() {
     const level = Math.sqrt(sum / wave.length), now = performance.now();
     const speaking = level > Math.max(0.012, floor * 3);
     if (!speaking) floor = floor * 0.95 + level * 0.05;   // learn the room's quiet
-    if (speaking) { piece.heard = true; quietSince = 0; }
+    if (speaking) { if (!piece.heard) piece.para = spokeAt > 0 && now - spokeAt > PARA_PAUSE; piece.heard = true; quietSince = 0; spokeAt = now; }
     else if (piece.heard) quietSince ||= now;
     const long = now - piece.start;
     if ((piece.heard && quietSince && now - quietSince > 700 && long > 1500) || long > 20000) { quietSince = 0; cut(true); }
@@ -962,7 +975,10 @@ if (vv) {
 /* ---------- modes ---------- */
 function setMode(mode) {
   if (mode === 'write' && listening) el.mic.click();
+  const switching = state.mode !== mode;
   state.mode = mode; document.body.dataset.mode = mode; openSheet(false);
+  // Arriving in Write starts at the top: the idea list from its first theme, the draft from its first line.
+  if (switching && mode === 'write') { el.rail.scrollTop = 0; el.stage.scrollTop = 0; scrollTo({ top: 0, behavior: 'instant' }); }
   document.querySelectorAll('[data-go]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.go === mode));
   renderPhrases(); refreshBlank();
   if (mode === 'write') { pull(true); ensureEditor(); } else { grow(el.transcript); el.fmt.hidden = true; }

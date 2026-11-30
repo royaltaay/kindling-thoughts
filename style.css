@@ -1570,14 +1570,25 @@ body.in-library .lib-label { display: inline; font-weight: 600; }
 }
 .lib-open:active { background: var(--wash); }
 
-/* In the bar: New note takes the middle, where the mic sits inside a note. */
+/* In the bar: on the notes page it holds only what this page needs, settings and New note, so on a
+   desk it closes up around them and stays centred. New note reads like Talk and Write: quiet text,
+   not a second big button. */
 .new-note { display: none; }
-body.in-library .new-note { display: inline-flex; position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 2; align-items: center; gap: 6px;
-  height: 40px; padding: 0 18px 0 14px; border-radius: 999px; background: var(--accent); color: #fff; font-size: var(--s14); font-weight: 700; pointer-events: auto;
-  transition: transform 260ms var(--spring), opacity var(--t-fast); }
-body.in-library .new-note span { font-size: var(--s18); line-height: 1; font-weight: 600; }
+body.in-library .dock .mode, body.in-library .dock .dock-mid, body.in-library .dock .dock-right { display: none !important; }
+body.in-library .new-note { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 16px 0 12px; border-radius: 999px;
+  font-size: var(--s14); font-weight: 600; color: var(--ink); pointer-events: auto; transition: transform 260ms var(--spring), background var(--t-fast), opacity var(--t-fast); }
+body.in-library .new-note span { font-size: var(--s18); line-height: 1; color: var(--accent); }
 body.in-library .new-note:active { transform: scale(.94); transition-duration: var(--t-fast); }
 body.in-library .new-note[disabled] { opacity: .4; cursor: not-allowed; }
+@media (hover: hover) and (pointer: fine) { body.in-library .new-note:not([disabled]):hover { background: var(--wash); } }
+@media (min-width: 761px) {
+  body.in-library .dock { display: flex !important; align-items: center; gap: 4px; width: max-content !important; container-type: normal; }   /* size to its two controls */
+  body.in-library .new-note { order: 1; }
+}
+@media (max-width: 760px) {
+  body.in-library .dock { display: flex !important; align-items: center; justify-content: space-between; }
+  body.in-library .new-note { position: absolute; left: 50%; translate: -50% 0; }
+}
 @media (max-width: 760px) {
   .library { padding-top: calc(var(--u) * 3) !important; }
   .lib-open { padding: 12px 12px !important; }
