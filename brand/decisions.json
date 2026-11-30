@@ -2,12 +2,23 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "view-switch-one-motion",
+      "date": "2026-11-30",
+      "area": "motion",
+      "title": "Switching views, the list moves as one",
+      "supersedes": "view-switch-arrivals",
+      "decision": "Switching between Talk and Write, every idea that is on show on either side travels. One on show before and after flies as before. One that comes into view only in the new layout travels from where it really was (below the fold or scrolled away), hidden at first and fading in on the way. One that leaves view travels to where it now is and fades out on the way. Nothing pops in late or snaps out. An idea in the idea column's bottom fade counts as out of view, so nothing lands in the fade and then dims. The short draft still doesn't scroll. On a short window the first page is no longer cut off by the idea column's scroll fade.",
+      "why": "On short screens a separate late animation for the last ideas, and ideas dimming after they landed in the fade, made the switch flicker. One continuous motion reads clean."
+    },
+    {
       "id": "view-switch-arrivals",
       "date": "2026-11-30",
       "area": "motion",
       "title": "Ideas arrive in order when you switch views",
       "decision": "Switching between Talk and Write, the ideas you could see fly to their new places as before. Ideas that only come into view in the new layout (they were scrolled out of sight) no longer pop in at once at the bottom: they wait about a quarter of a second, then rise 10px into place one after another, top to bottom, 45ms apart. Separately, a short draft in Write no longer scrolls: the room to scroll the last line up to the middle of the window only appears once the writing reaches the bottom of the window.",
-      "why": "The last ideas appearing first at the bottom, with the rest landing above them, made the list look like it was assembling backwards."
+      "why": "The last ideas appearing first at the bottom, with the rest landing above them, made the list look like it was assembling backwards.",
+      "status": "superseded",
+      "supersededBy": "view-switch-one-motion"
     },
     {
       "id": "kindling-tip",

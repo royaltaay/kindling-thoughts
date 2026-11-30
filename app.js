@@ -794,29 +794,32 @@ function go(mode, auto = false) {
   if (!document.startViewTransition || document.hidden) return setMode(mode);
   travelling = true;
   const done = () => { travelling = false; document.documentElement.classList.remove('auto-advance'); queueLines(); };
-  tagVisible();
-  // Ideas that come into view only in the new layout have nowhere to fly from. Rather than popping in
-  // at the bottom while the others are still landing, they wait, then rise into place top to bottom.
-  const flew = new Set([...el.list.children].filter((li) => li.style.viewTransitionName !== 'none').map((li) => li.dataset.id));
-  let arrivals = [];
-  const t = quiet(document.startViewTransition(() => {
-    setMode(mode); tagVisible();
-    arrivals = [...el.list.children].filter((li) => li.style.viewTransitionName !== 'none' && !flew.has(li.dataset.id));
-    arrivals.forEach((li, k) => { li.style.viewTransitionName = 'none'; li.style.setProperty('--k', k); li.classList.add('arriving', 'arrive-run'); });
-  }));
-  t.ready.then(() => setTimeout(() => arrivals.forEach((li) => li.classList.remove('arriving')), still.matches ? 0 : 260), () => arrivals.forEach((li) => li.classList.remove('arriving')));
-  t.finished.then(done, done).then(() => setTimeout(() => arrivals.forEach((li) => li.classList.remove('arrive-run')), 900));
+  // Every idea travels, so the list moves as one: ideas that were out of sight start from where they
+  // really were (below the fold, or scrolled away) and fade in on the way, rather than popping in late.
+  tagVisible(true);
+  quiet(document.startViewTransition(() => { setMode(mode); tagVisible(); })).finished.then(done, done)
+    .then(() => { for (const li of el.list.children) li.style.viewTransitionClass = ''; });
 }
 // Only ideas you can see travel between views. One scrolled out of the list (or behind a bar)
 // would otherwise be lifted out of its clipping and fly in the open.
-function tagVisible() {
+const seenBefore = new Set();   // ideas on show when a view switch began (the list re-renders, so by id)
+function tagVisible(before = false) {
   const list = el.list.getBoundingClientRect(), rail = el.rail.getBoundingClientRect();
+  // the idea column fades out over its last 40px on a desk; an idea in that fade isn't really on show
+  const fade = phone.matches ? 0 : 40;
+  if (before) seenBefore.clear();
   const top = Math.max(rail.top, document.querySelector('.bar').getBoundingClientRect().bottom);
-  const bottom = Math.min(rail.bottom, document.querySelector('.dock').getBoundingClientRect().top, innerHeight);
+  const bottom = Math.min(rail.bottom - fade, document.querySelector('.dock').getBoundingClientRect().top, innerHeight);
   for (const li of el.list.children) {
     const r = li.getBoundingClientRect();
     const seen = r.bottom > top && r.top < bottom && r.right > Math.max(0, list.left - 40) && r.left < innerWidth;
-    li.style.viewTransitionName = seen && li.dataset.id ? li.dataset.id : 'none';
+    if (!li.dataset.id) { li.style.viewTransitionName = 'none'; continue; }
+    if (before) { if (seen) seenBefore.add(li.dataset.id); li.style.viewTransitionName = li.dataset.id; li.style.viewTransitionClass = seen ? '' : 'offstage'; continue; }
+    const was = seenBefore.has(li.dataset.id);
+    // In view before and after: it flies. Only after: it comes from where it was, fading in.
+    // Only before: it goes to where it now is, fading out. Neither: it stays out of it.
+    li.style.viewTransitionName = seen || was ? li.dataset.id : 'none';
+    li.style.viewTransitionClass = seen && was ? '' : seen ? 'offstage' : was ? 'exiting' : '';
   }
 }
 document.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => go(b.dataset.go)));
