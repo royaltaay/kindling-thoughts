@@ -2,6 +2,15 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "first-page-quiet",
+      "date": "2026-11-30",
+      "area": "interaction",
+      "title": "The first page is only what matters",
+      "supersedes": "first-page",
+      "decision": "Everything from the first-page decision stands, with two changes. On the first page the bottom controls (settings, Talk and Write, the mic, hide marks) and the note's title are hidden; only the wordmark stays at the top. When you start talking or typing, the controls and title rise in over about half a second. The flame also animates: its dots rise into place from the bottom row up, then the blue core breathes slowly like an ember. With reduced motion, nothing moves.",
+      "why": "A second set of controls competed with the one action the page asks for. The animated flame gives the page a quiet sign of life without adding anything to read."
+    },
+    {
       "id": "first-page",
       "date": "2026-11-30",
       "area": "interaction",
@@ -12,7 +21,9 @@
       "alternatives": [
         "Keep the poster headline and add the button",
         "Left-aligned in the idea column"
-      ]
+      ],
+      "status": "superseded",
+      "supersededBy": "first-page-quiet"
     },
     {
       "id": "dot-flame",

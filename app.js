@@ -88,10 +88,20 @@ function refreshBlank(now = false) {
   const b = state.mode === 'spill' && !typing && !listening && !msg.mic && !state.transcript.trim() && !state.phrases.length;
   if (b === blank) return;
   const first = blank === null; blank = b;
-  const apply = () => document.body.classList.toggle('blank', b);
+  const apply = () => {
+    document.body.classList.toggle('blank', b);
+    // Leaving the first page, the controls arrive with a short rise rather than blinking on.
+    if (!b && !first) { document.body.classList.add('controls-in'); setTimeout(() => document.body.classList.remove('controls-in'), 700); }
+  };
   // A hidden tab can't run a view transition, and the browser may drop the change with it; apply directly there.
   if (now || first || travelling || document.hidden || !document.startViewTransition) apply(); else quiet(document.startViewTransition(apply));
 }
+
+/* ---------- the flame on the first page ----------
+   Its dots rise into place from the bottom row up, then the blue core glows like an ember. */
+document.querySelectorAll('.hero-mark circle').forEach((c, i) => {
+  c.style.setProperty('--y', c.getAttribute('cy')); c.style.setProperty('--i', i % 7);
+});
 
 /* ---------- phrases ---------- */
 // Ideas read as notes, not sentences: start lower-case unless the first word is I or an acronym.
