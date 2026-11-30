@@ -704,7 +704,7 @@ async function keepAwake(on) {                      // the screen stays on while
   try { if (on) wake = await navigator.wakeLock?.request('screen'); else { await wake?.release(); wake = null; } } catch {}
 }
 function setListening(on) {
-  listening = on; refreshBlank();
+  listening = on; refreshBlank(); document.body.classList.toggle('listening', on);
   el.mic.setAttribute('aria-pressed', on);
   el.mic.setAttribute('aria-label', on ? 'Stop talking' : 'Start talking');
   if (!on) { el.interim.textContent = ''; showPeek(); }
