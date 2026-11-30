@@ -1238,7 +1238,7 @@ body.scrolled .bar::after { opacity: 1; }
 @media (min-width: 761px) {
   /* The header rolls: flame, slash, then title, each a quick beat after the last. Leaving, they roll
      up and out, and the paper behind them fades once they've gone; returning, the paper is back at once
-     and they roll up into place from just below, in the same order. */
+     and they roll back down into place from where they left, flame still leading. */
   body .bar { transition: transform 260ms var(--ease), opacity 220ms var(--ease); }
   body[data-mode="write"].bar-away .bar { transform: translateY(-6px); opacity: 0; pointer-events: none;
     transition: transform 420ms cubic-bezier(.4, 0, .2, 1) 140ms, opacity 340ms cubic-bezier(.4, 0, .2, 1) 160ms; }
@@ -1261,4 +1261,4 @@ body:not(.in-library):not(.blank) #homeBtn .wm-text { display: none; }
 body:not(.in-library):not(.blank) #homeBtn .wm-flame { display: block; }
 #homeBtn:hover .wm-flame { color: var(--accent); }
 @keyframes roll-out { to { opacity: 0; transform: translateY(-10px); } }
-@keyframes roll-in { from { opacity: 0; transform: translateY(10px); } }
+@keyframes roll-in { from { opacity: 0; transform: translateY(-10px); } }

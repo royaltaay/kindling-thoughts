@@ -7,7 +7,7 @@
       "area": "motion",
       "title": "The header rolls in and out, flame first",
       "supersedes": "header-motion",
-      "decision": "When the header leaves or returns in Write, its pieces move one after another, 45ms apart: the flame, then the slash, then the note's title. Leaving, each rolls up 10px and fades over 300ms, and the paper behind them fades once they've gone. Returning, the paper is back at once and each rolls up into place from 10px below over 420ms, in the same order. It still waits for a deliberate scroll, and with reduced motion it simply fades.",
+      "decision": "When the header leaves or returns in Write, its pieces move one after another, 45ms apart: the flame, then the slash, then the note's title. Leaving, each rolls up 10px and fades over 300ms, and the paper behind them fades once they've gone. Returning is the inverse: the paper is back at once and each rolls back down into place from 10px above, where it left, over 420ms, flame still leading. It still waits for a deliberate scroll, and with reduced motion it simply fades.",
       "why": "A staggered roll reads as one intentional gesture led by the mark, rather than a block appearing and disappearing."
     },
     {
