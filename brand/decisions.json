@@ -7,7 +7,8 @@
       "area": "visual",
       "title": "The flame stays above the headline",
       "decision": "Tried the flame as the headline's full stop and went back: it sits above \"Think out loud.\" again, with an ordinary period.",
-      "why": "Seen in place, the flame read better as its own mark above the line."
+      "why": "Seen in place, the flame read better as its own mark above the line.",
+      "supersedes": "flame-full-stop"
     },
     {
       "id": "flame-full-stop",
@@ -15,7 +16,9 @@
       "area": "visual",
       "title": "The flame is the headline's full stop",
       "decision": "On the first page the dot flame no longer sits above the headline. It is the full stop of \"Think out loud\": sized to the type (about seven tenths of the type size), sitting on the baseline a hair after the d, and burning there, its top dots breaking off and rising above the line. Screen readers still get a real period.",
-      "why": "A dotted flame ending the sentence says the same thing as a mark above it with one element fewer, and ties the name, the mark and the invitation into one line."
+      "why": "A dotted flame ending the sentence says the same thing as a mark above it with one element fewer, and ties the name, the mark and the invitation into one line.",
+      "status": "superseded",
+      "supersededBy": "flame-full-stop-reverted"
     },
     {
       "id": "flame-wisps",
