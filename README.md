@@ -18,7 +18,7 @@ cp .env.example .env      # then pick a model in .env (below)
 npm start                 # → http://localhost:5190
 ```
 
-Notes are saved in your browser's local storage. Nothing leaves your machine except the transcript you send to the model you chose, and the audio your browser's speech recognition sends (see Privacy).
+Notes are saved in your browser's local storage. Nothing leaves your machine except what goes to the model and speech-to-text you chose (see Privacy).
 
 Without any model configured, the app still works: a simple built-in picker pulls key phrases from what you said, without themes.
 
@@ -48,15 +48,28 @@ When `npm start` runs it prints which model it's using. If the model can't be re
 
 To use it from your phone on the same network, start it with `HOST=0.0.0.0 npm start` and open your computer's address on port 5190. (Voice in the browser needs HTTPS or localhost, so on a phone, typing works but the mic may not.)
 
+## Choose your speech-to-text
+
+By default the browser transcribes. To use your own, set `KINDLING_STT=openai` and point it at any service with OpenAI's `/audio/transcriptions` API. The app then records what you say, cuts it into pieces at natural pauses, and sends each piece to that service; text appears as each piece comes back. Silence is never sent.
+
+| | `KINDLING_STT_BASE_URL` | `KINDLING_STT_MODEL` |
+|---|---|---|
+| **whisper.cpp** server (local) | `http://localhost:8080/v1` | `whisper-1` |
+| **speaches** / faster-whisper (local) | `http://localhost:8000/v1` | e.g. `Systran/faster-whisper-small` |
+| **Groq** (hosted, fast) | `https://api.groq.com/openai/v1` | `whisper-large-v3-turbo` + `KINDLING_STT_API_KEY` |
+| **OpenAI** | `https://api.openai.com/v1` | `whisper-1` + `KINDLING_STT_API_KEY` |
+
+With a local model and local speech-to-text, nothing you say or write leaves your machine.
+
 ## Privacy
 
 - **Your notes** stay in your browser.
 - **The model** sees only the transcript and the outline so far. With a local model (Ollama, LM Studio), nothing leaves your machine for it.
-- **Speech-to-text** uses your browser's built-in recognition. Chrome sends audio to Google to transcribe it, and Safari uses Apple's service. If that matters to you, type instead; local transcription is on the roadmap.
+- **Speech-to-text** by default uses your browser's built-in recognition: Chrome sends audio to Google to transcribe it, and Safari uses Apple's service. Set your own (above) to keep it on your machine.
 
 ## Host it
 
-It deploys to [Vercel](https://vercel.com) as is: a static page plus one function, `api/extract.js`. Set the same `KINDLING_*` variables (or `ANTHROPIC_API_KEY`) in the project's environment. To keep strangers from spending your key, set `ACCESS_CODE`; people then enter it in Settings before the model answers.
+It deploys to [Vercel](https://vercel.com) as is: a static page plus two functions in `api/`. Set the same `KINDLING_*` variables (or `ANTHROPIC_API_KEY`) in the project's environment. To keep strangers from spending your key, set `ACCESS_CODE`; people then enter it in Settings before the model answers.
 
 ## How it's put together
 
@@ -64,8 +77,9 @@ It deploys to [Vercel](https://vercel.com) as is: a static page plus one functio
 |---|---|
 | `index.html`, `style.css`, `app.js` | The whole app. No framework, no build step. |
 | `extract.js` | The built-in phrase picker used when there's no model. |
-| `api/extract.js` | The one API route: gathers themes and ideas, and powers "tighten" and "say it your way". |
-| `lib/model.js` | Talks to whichever model you configured. |
+| `api/extract.js` | Gathers themes and ideas, and powers "tighten" and "say it your way". |
+| `api/transcribe.js` | Turns a recorded piece of speech into text, when you use your own speech-to-text. |
+| `lib/model.js`, `lib/speech.js` | Talk to whichever model and speech-to-text you configured. |
 | `server.js` | The local server behind `npm start`. It serves the page with the same headers as the hosted version. |
 | `src/editor.js` | The draft editor. Edit it, then `npm run build:editor` to rebuild `vendor/editor.js`. |
 | `brand/` | The brand page and its decision log. |

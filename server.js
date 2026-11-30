@@ -8,7 +8,9 @@ import { readFileSync } from 'node:fs';
 import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import handler from './api/extract.js';
+import transcribeHandler from './api/transcribe.js';
 import { provider } from './lib/model.js';
+import { sttMode } from './lib/speech.js';
 
 const ROOT = fileURLToPath(new URL('.', import.meta.url));
 const PORT = +(process.env.PORT || 5190), HOST = process.env.HOST || '127.0.0.1';
@@ -25,6 +27,7 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://local');
 
   if (url.pathname === '/api/extract') return api(req, res);
+  if (url.pathname === '/api/transcribe') return api(req, res, transcribeHandler, false);
 
   let path = REWRITES.get(url.pathname) || url.pathname;
   if (path.endsWith('/')) path += 'index.html';
@@ -40,13 +43,14 @@ const server = http.createServer(async (req, res) => {
 });
 
 // Give the Vercel-style handler the req.body and res.status().json() it expects.
-async function api(req, res) {
+async function api(req, res, route = handler, json = true) {
   res.status = (code) => { res.statusCode = code; return res; };
   res.json = (data) => { if (!res.getHeader('content-type')) res.setHeader('content-type', 'application/json'); res.end(JSON.stringify(data)); return res; };
+  if (!json) { try { return await route(req, res); } catch (err) { console.error(err); if (!res.headersSent) res.status(500).json({ error: 'failed' }); return; } }   // audio: the route reads the stream itself
   let raw = '';
   for await (const chunk of req) { raw += chunk; if (raw.length > 200_000) return res.status(413).json({ error: 'too_long' }); }
   try { req.body = raw ? JSON.parse(raw) : {}; } catch { return res.status(400).json({ error: 'bad json' }); }
-  try { await handler(req, res); } catch (err) { console.error(err); if (!res.headersSent) res.status(500).json({ error: 'failed' }); }
+  try { await route(req, res); } catch (err) { console.error(err); if (!res.headersSent) res.status(500).json({ error: 'failed' }); }
 }
 
 const send = (res, code, text, headers = {}) => { res.writeHead(code, { 'content-type': 'text/plain', ...headers }); res.end(text); };
@@ -56,4 +60,5 @@ server.listen(PORT, HOST, () => {
   const where = p === 'openai' ? ` at ${process.env.KINDLING_BASE_URL || 'http://localhost:11434/v1'}` : '';
   console.log(`Kindling Thoughts: http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`);
   console.log(`Model: ${p} · ${model}${where}${process.env.ACCESS_CODE ? ' · access code required' : ''}`);
+  console.log(`Speech: ${sttMode() === 'server' ? `${process.env.KINDLING_STT_MODEL || 'whisper-1'} at ${process.env.KINDLING_STT_BASE_URL || 'https://api.openai.com/v1'}` : "the browser's own"}`);
 });

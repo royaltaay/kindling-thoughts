@@ -4,9 +4,9 @@
 // you said it well. Each idea carries cues that tell the app when your draft has covered it.
 // The prose stays yours: nothing here ever writes sentences.
 // Which model answers is set by environment variables; see lib/model.js and .env.example.
-import { createHash, timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
 import { ask, ModelError } from '../lib/model.js';
+import { allowed, unlocked } from '../lib/guard.js';
 
 const MAX_CHARS = 12000;          // about 2,000 spoken words: one long dump
 const MAX_HAVE = 40;              // ideas already on the page
@@ -41,25 +41,6 @@ You may be given themes and ideas already on the page. Do not repeat or rename t
 
 const words = (s) => (s.toLowerCase().replace(/’/g, "'").match(/[\p{L}\p{N}]+(?:'[\p{L}]+)*/gu) || []);
 const clean = (s) => s.trim().replace(/^[\s"'“”.,;:!?-]+|[\s"'“”.,;:!?-]+$/g, '').replace(/\s+/g, ' ');
-
-// While Kindling is private, the model only answers to someone holding the access code (ACCESS_CODE).
-// With no code configured (local development) the check is skipped.
-const digest = (v) => createHash('sha256').update(String(v)).digest();
-function unlocked(req) {
-  const need = process.env.ACCESS_CODE;
-  if (!need) return true;
-  return timingSafeEqual(digest(req.headers['x-access-code'] || ''), digest(need));
-}
-
-// Only pages served by this deployment (or a local dev server) may spend the key.
-function allowed(req) {
-  const origin = req.headers.origin;
-  if (!origin) return req.headers['sec-fetch-site'] === 'same-origin';
-  try {
-    const o = new URL(origin), host = req.headers['x-forwarded-host'] || req.headers.host;
-    return o.host === host || o.hostname === 'localhost' || o.hostname === '127.0.0.1';
-  } catch { return false; }
-}
 
 // ---------- iterate on a selection, without leaving the writer's voice ----------
 // tighten: delete words only. Every option must be the selection with words removed, in order.

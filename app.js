@@ -735,36 +735,122 @@ function setListening(on) {
   if (on) { const t0 = Date.now(), tick = () => { const s = Math.floor((Date.now() - t0) / 1000); $('micTime').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }; tick(); setListening.t = setInterval(tick, 1000); }
   keepAwake(on); buzz(on ? 12 : 6);
 }
+/* Who transcribes. "browser": the browser's own recognition (Chrome, Safari). "server": this app records
+   short pieces of speech and sends them to the speech-to-text service it's configured with (see
+   lib/speech.js), which may be running on your own machine. The page asks once at load. */
+let voice = SR ? 'browser' : 'none';
+const canRecord = !!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
+function showVoice() {
+  const ok = voice !== 'none';
+  el.mic.disabled = !ok;
+  $('startTalk').querySelector('span').textContent = ok ? 'Start talking' : 'Start typing';
+  if (ok && msg.mic === 'Voice needs Chrome or Safari.') status('mic', '');
+  if (!ok) status('mic', 'Voice needs Chrome or Safari.');
+}
+showVoice();
+fetch('/api/transcribe').then((r) => (r.ok ? r.json() : null)).then((c) => {
+  if (c?.mode === 'server' && canRecord) { voice = 'server'; showVoice(); }
+}).catch(() => {});
+
 // The first page's one button starts the mic straight away and the working view opens around it;
 // you can type there too. Where this browser can't listen, it starts typing instead.
-if (!SR) { $('startTalk').querySelector('span').textContent = 'Start typing'; }
-$('startTalk').addEventListener('click', () => (SR ? el.mic.click() : startTyping()));
-if (!SR) {
-  el.mic.disabled = true;
-  status('mic', 'Voice needs Chrome or Safari.');
-} else {
-  el.mic.addEventListener('click', () => {
-    if (listening) { setListening(false); rec?.stop(); status('mic', ''); afterTalk(); return; }
-    cancelAdvance();
-    rec = new SR();
-    rec.continuous = true; rec.interimResults = true; rec.lang = navigator.language || 'en-US';
-    rec.onresult = (e) => {
-      let live = '';
-      for (let i = e.resultIndex; i < e.results.length; i++) {
-        if (e.results[i].isFinal) say(e.results[i][0].transcript); else live += e.results[i][0].transcript;
-      }
-      el.interim.textContent = live; showPeek();
-    };
-    rec.onerror = (e) => {
-      if (e.error === 'no-speech' || e.error === 'aborted') return;
-      setListening(false);
-      status('mic', e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'Mic blocked. Allow it for this page.'
-        : e.error === 'network' ? 'Voice can’t connect here. Type instead.'
-        : e.error === 'audio-capture' ? 'No microphone found.' : 'Voice stopped. Tap the mic to retry.');
-    };
-    rec.onend = () => { if (listening) { try { rec.start(); } catch {} } };  // browsers end sessions on pauses; keep going
-    try { rec.start(); setListening(true); status('mic', ''); } catch { status('mic', 'Voice couldn’t start. Type instead.'); }
+$('startTalk').addEventListener('click', () => (voice !== 'none' ? el.mic.click() : startTyping()));
+el.mic.addEventListener('click', async () => {
+  if (listening) {
+    setListening(false); status('mic', '');
+    if (voice === 'server') await recorder?.finish(); else rec?.stop();
+    afterTalk(); return;
+  }
+  cancelAdvance();
+  if (voice === 'server') startRecording(); else startBrowserVoice();
+});
+
+function startBrowserVoice() {
+  rec = new SR();
+  rec.continuous = true; rec.interimResults = true; rec.lang = navigator.language || 'en-US';
+  rec.onresult = (e) => {
+    let live = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) say(e.results[i][0].transcript); else live += e.results[i][0].transcript;
+    }
+    el.interim.textContent = live; showPeek();
+  };
+  rec.onerror = (e) => {
+    if (e.error === 'no-speech' || e.error === 'aborted') return;
+    setListening(false);
+    status('mic', e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'Mic blocked. Allow it for this page.'
+      : e.error === 'network' ? 'Voice can’t connect here. Type instead.'
+      : e.error === 'audio-capture' ? 'No microphone found.' : 'Voice stopped. Tap the mic to retry.');
+  };
+  rec.onend = () => { if (listening) { try { rec.start(); } catch {} } };  // browsers end sessions on pauses; keep going
+  try { rec.start(); setListening(true); status('mic', ''); } catch { status('mic', 'Voice couldn’t start. Type instead.'); }
+}
+
+/* Recording for a speech-to-text service. Speech is cut into pieces at natural pauses (or every 20s), so
+   each piece is a whole phrase and text arrives as you go. Pieces are sent as they're cut and written
+   in the order they were spoken, whatever order the answers come back in. Silence is never sent. */
+let recorder = null;
+async function startRecording() {
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+  catch (e) { status('mic', e?.name === 'NotAllowedError' ? 'Mic blocked. Allow it for this page.' : 'No microphone found.'); return; }
+  const type = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm'].find((t) => MediaRecorder.isTypeSupported(t)) || '';
+  const ctx = new AudioContext(), meter = ctx.createAnalyser();
+  meter.fftSize = 1024; ctx.createMediaStreamSource(stream).connect(meter);
+  const wave = new Float32Array(meter.fftSize);
+  let piece = null, floor = 0.01, quietSince = 0, seq = 0, next = 0, failed = false;
+  const results = new Map(), pending = new Set();
+  const write = () => { while (results.has(next)) { const t = results.get(next); results.delete(next); next++; if (t) say(t); } el.interim.textContent = pending.size ? '…' : ''; showPeek(); };
+  const send = (blob, n) => {
+    const job = fetch('/api/transcribe', { method: 'POST', headers: { 'content-type': blob.type || 'audio/webm', 'x-access-code': pref('spill.access', '') }, body: blob })
+      .then(async (r) => {
+        if (r.ok) return (await r.json()).text || '';
+        if (!failed) {
+          failed = true;
+          status('mic', r.status === 401 ? 'Speech locked. Add your access code in Settings.'
+            : r.status === 429 ? 'Speech is busy. Some words may be missing.'
+            : 'Speech-to-text isn’t answering. Check the server, or type instead.');
+        }
+        return '';
+      })
+      .catch(() => '')
+      .then((text) => { results.set(n, text); pending.delete(job); write(); });
+    pending.add(job); write();
+  };
+  const begin = () => {
+    const chunks = [], r = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
+    piece = { r, chunks, start: performance.now(), heard: false, n: seq++ };
+    r.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+    r.start();
+  };
+  const cut = (more) => new Promise((done) => {
+    const p = piece; if (!p) return done();
+    p.r.onstop = () => { if (p.heard) send(new Blob(p.chunks, { type: p.r.mimeType || type }), p.n); else results.set(p.n, ''); write(); done(); };
+    p.r.stop(); piece = null;
+    if (more) begin();
   });
+  // listen for pauses: a piece ends after 0.7s of quiet once someone has spoken for at least 1.5s
+  const tick = setInterval(() => {
+    if (!piece) return;
+    meter.getFloatTimeDomainData(wave);
+    let sum = 0; for (const v of wave) sum += v * v;
+    const level = Math.sqrt(sum / wave.length), now = performance.now();
+    const speaking = level > Math.max(0.012, floor * 3);
+    if (!speaking) floor = floor * 0.95 + level * 0.05;   // learn the room's quiet
+    if (speaking) { piece.heard = true; quietSince = 0; }
+    else if (piece.heard) quietSince ||= now;
+    const long = now - piece.start;
+    if ((piece.heard && quietSince && now - quietSince > 700 && long > 1500) || long > 20000) { quietSince = 0; cut(true); }
+  }, 100);
+  begin(); setListening(true); status('mic', '');
+  recorder = {
+    async finish() {
+      clearInterval(tick); await cut(false);
+      await Promise.all([...pending]);
+      stream.getTracks().forEach((t) => t.stop()); ctx.close().catch(() => {});
+      recorder = null; el.interim.textContent = '';
+    },
+  };
 }
 
 /* ---------- gestures: shared helpers ----------
