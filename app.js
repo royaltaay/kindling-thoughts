@@ -106,8 +106,8 @@ function refreshBlank(now = false) {
 
 /* ---------- the flame on the first page ----------
    Its dots rise into place from the bottom row up. Then the flame burns from its own tip: one of its top
-   dots comes away and drifts up on a wisp, swaying side to side as it rises, shrinking and fading like a
-   curl of smoke; behind it the empty place slowly catches again. Only the mark's own dots ever move. */
+   dots breaks off and licks upward, flickering and shrinking as it dies, like a flake of flame; behind it
+   the empty place stays dark a moment and then catches again. Only the mark's own dots ever move. */
 document.querySelectorAll('.hero-mark circle').forEach((c) => c.style.setProperty('--y', c.getAttribute('cy')));
 (() => {
   const svg = document.querySelector('.hero-mark');
@@ -122,34 +122,30 @@ document.querySelectorAll('.hero-mark circle').forEach((c) => c.style.setPropert
     const free = tips.filter((t) => !busy.has(t)); if (!free.length) return;
     const dot = free[Math.floor(Math.random() ** 1.8 * free.length)];   // mostly the highest dots
     busy.add(dot);
-    // the dot itself leaves: its place goes dark at once, and a wisp carries it up and away
+    // the dot itself leaves: its place goes dark at once and it licks upward, flickering as it goes,
+    // quick off the flame and slowing as it dies, like a flake of flame breaking off
     const fill = dot.parentNode.getAttribute('fill');
-    const rise = 28 + Math.random() * 10, sway = (3.5 + Math.random() * 2) * (Math.random() < .5 ? -1 : 1), ms = 3000 + Math.random() * 900;
-    // an S-curl that widens as it climbs, like smoke off a wick
-    const path = [0, .12, .26, .4, .55, .7, .85, 1].map((k) => ({
-      offset: k,
-      x: Math.sin(k * Math.PI * 1.8) * sway * (.25 + k),
-      y: -rise * (1 - (1 - k) ** 1.5),
-      s: k < .3 ? 1 : 1 - (k - .3) / .7 * .85,
-      o: k < .3 ? 1 : Math.max(0, 1 - (k - .3) / .7),
-    }));
-    const frames = (scale, fade) => path.map((f) => ({ offset: f.offset, opacity: (f.o * fade).toFixed(3),
-      transform: `translate(${f.x.toFixed(2)}px, ${f.y.toFixed(2)}px) scale(${(f.s * scale).toFixed(3)})` }));
-    // the dot, and two fainter, smaller echoes a beat behind it that draw the wisp's tail
-    [[1, 1, 0], [.65, .45, 140], [.4, .22, 280]].forEach(([scale, fade, lag]) => {
-      const w = dot.cloneNode(); w.removeAttribute('style'); w.removeAttribute('class'); w.setAttribute('fill', fill);
-      wisps.appendChild(w);
-      w.animate(frames(scale, fade), { duration: ms, delay: lag, easing: 'cubic-bezier(.3, .15, .45, 1)', fill: 'both' }).onfinish = () => w.remove();
-    });
-    // its place stays empty until the wisp has gone, then a moment longer, and then it catches again
-    const gone = ms + 500 + Math.random() * 600;
-    dot.animate([{ opacity: 0, transform: 'scale(.3)' }, { opacity: 0, transform: 'scale(.3)', offset: gone / (gone + 900) }, { opacity: 1, transform: 'scale(1)' }],
-      { duration: gone + 900, easing: 'cubic-bezier(.22, 1, .36, 1)' }).onfinish = () => busy.delete(dot);
+    const rise = 20 + Math.random() * 10, lean = (Math.random() - .5) * 8, ms = 1300 + Math.random() * 700;
+    const steps = 10, frames = [];
+    for (let i = 0; i <= steps; i++) {
+      const k = i / steps;
+      const jitter = i && i < steps ? (Math.random() - .5) * 2.4 : 0;            // flames don't rise in a straight line
+      const flick = i === 0 ? 1 : i === steps ? 0 : (i % 2 ? .45 + Math.random() * .25 : .9 + Math.random() * .1) * (1 - k * .75);
+      frames.push({ offset: k, opacity: flick.toFixed(2),
+        transform: `translate(${(lean * k + jitter).toFixed(2)}px, ${(-rise * (1 - (1 - k) ** 2)).toFixed(2)}px) scale(${(1 - k * .75).toFixed(3)})` });
+    }
+    const w = dot.cloneNode(); w.removeAttribute('style'); w.removeAttribute('class'); w.setAttribute('fill', fill);
+    wisps.appendChild(w);
+    w.animate(frames, { duration: ms, easing: 'linear', fill: 'both' }).onfinish = () => w.remove();
+    // its place stays dark while the flake is still bright above it, then catches again
+    const gone = ms * .7 + 150 + Math.random() * 300;
+    dot.animate([{ opacity: 0, transform: 'scale(.3)' }, { opacity: 0, transform: 'scale(.3)', offset: gone / (gone + 500) }, { opacity: 1, transform: 'scale(1)' }],
+      { duration: gone + 500, easing: 'cubic-bezier(.22, 1, .36, 1)' }).onfinish = () => busy.delete(dot);
   };
   let timer = 0;
   const run = () => {
     const go = document.body.classList.contains('blank') && !document.hidden;
-    if (go && !timer) timer = setInterval(burn, 1500);
+    if (go && !timer) timer = setInterval(() => { burn(); if (Math.random() < .2) setTimeout(burn, 160); }, 900);
     if (!go && timer) { clearInterval(timer); timer = 0; }
   };
   setTimeout(() => { run(); new MutationObserver(run).observe(document.body, { attributes: true, attributeFilter: ['class'] }); document.addEventListener('visibilitychange', run); }, 1200);
