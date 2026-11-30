@@ -155,7 +155,7 @@ async function pullModel() {
     if (added) { renderPhrases(true); sync(); }
     save();
   } catch (e) {
-    if (e.locked) { model = 'off'; status('picker', 'Model locked. Add your access code under the colour dot.'); }
+    if (e.locked) { model = 'off'; status('picker', 'Model locked. Add your access code in Settings.'); }
     else if (e.off || model === 'unknown') { model = 'off'; status('picker', 'No model connected. Using the basic picker.'); }
     else status('picker', 'Model didn’t answer. Used the basic picker.');
     pullLocal(true);
@@ -643,6 +643,9 @@ function setListening(on) {
   if (!on) { el.interim.textContent = ''; showPeek(); }
   keepAwake(on); buzz(on ? 12 : 6);
 }
+// The first page's own button: talk if this browser can listen, otherwise start typing.
+if (!SR) { $('startTalk').querySelector('span').textContent = 'Start typing'; }
+$('startTalk').addEventListener('click', () => (SR ? el.mic.click() : $('typeIt').click()));
 if (!SR) {
   el.mic.disabled = true;
   status('mic', 'Voice needs Chrome or Safari.');

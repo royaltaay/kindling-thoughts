@@ -1266,3 +1266,33 @@ body:not(.in-library):not(.blank) #homeBtn .wm-flame { display: block; }
    dots that mark ideas, so the mark and the work share one vocabulary. */
 .hero-mark { display: block; width: clamp(72px, 8vw, 112px); height: auto; aspect-ratio: 1; color: var(--ink); margin: 0 0 clamp(24px, 3vw, 40px) -4px; }
 @media (max-width: 760px) { .hero-mark { width: 64px; margin-bottom: 20px; } }
+
+/* ================= the first page =================
+   You land and can start at once. A small flame, a calm headline at 48 (36 on a phone), one line
+   of what happens, and one clear action: Start talking. Typing and the sample sit quietly below it.
+   Everything is centred, on the same axis as the mic. */
+body.blank .stage { padding-top: 0; }
+[data-look="poster"] body.blank .empty, body.blank .empty { max-width: 34rem; margin: 0 auto; padding-top: clamp(48px, 16vh, 168px); text-align: center; }
+body.blank .hero-mark { width: 40px; margin: 0 auto 24px; }
+[data-look="poster"] .empty h1, .empty h1 { margin: 0; font-size: var(--s48); font-weight: 800; letter-spacing: -.035em; line-height: 1.05; }
+[data-look="poster"] .empty p, .empty p { margin: 16px auto 0; max-width: 26em; font-size: var(--s18); line-height: 1.45; color: var(--soft); text-wrap: pretty; }
+.starts { display: grid; grid-template-columns: auto auto; justify-content: center; column-gap: 24px; row-gap: 12px; margin-top: 32px; }
+.start-talk { grid-column: 1 / -1; justify-self: center; display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 26px 0 22px;
+  border-radius: 999px; background: var(--accent); color: #fff; font-size: var(--s16); font-weight: 700; letter-spacing: -.01em;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 28%, transparent);
+  transition: transform 320ms var(--spring), box-shadow var(--t) var(--ease); }
+.start-talk:hover { transform: translateY(-1px); box-shadow: 0 10px 24px color-mix(in srgb, var(--accent) 34%, transparent); }
+.start-talk:active { transform: scale(.96); transition-duration: 90ms; }
+.start-talk:focus-visible { outline-offset: 4px; border-radius: 999px; }
+.starts .link { font-size: var(--s14); color: var(--soft); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+@media (max-width: 760px) {
+  body.blank .empty { padding-top: clamp(32px, 10vh, 96px); }
+  .empty h1, [data-look="poster"] .empty h1 { font-size: var(--s36); }
+  [data-look="poster"] .empty p, .empty p { font-size: var(--s16); }
+}
+
+/* While you talk, the mic rises a little so its pulse has room and never meets the bottom edge. */
+.mic { transition: transform 320ms var(--spring), translate 420ms var(--spring), box-shadow var(--t) var(--ease), background var(--t) var(--ease), opacity var(--t) var(--ease); }
+.mic[aria-pressed="true"] { translate: 0 -24px; }
+@media (max-width: 760px) { .mic[aria-pressed="true"] { translate: 0 -18px; } }
+@media (prefers-reduced-motion: reduce) { .mic { transition: opacity 150ms linear; } }

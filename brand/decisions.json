@@ -2,12 +2,25 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "first-page",
+      "date": "2026-11-30",
+      "area": "interaction",
+      "title": "The first page gets you started",
+      "supersedes": "landing",
+      "decision": "The blank note is no longer a giant poster headline. It's a calm, centred column on the same axis as the mic: the dot flame at 40px, \"Think out loud.\" at 48 (36 on a phone), one line saying what happens, and one primary button in the accent, Start talking, which starts the mic. Where the browser can't listen it becomes Start typing. Type instead and Try a sample sit quietly beneath it. While you talk, the mic rises 24px (18 on a phone) so its pulse never meets the bottom edge.",
+      "why": "Landing should get you going in one tap. The poster was striking but loud, and its only action was a mic at the far bottom of the window, so what to do first wasn't obvious.",
+      "alternatives": [
+        "Keep the poster headline and add the button",
+        "Left-aligned in the idea column"
+      ]
+    },
+    {
       "id": "dot-flame",
       "date": "2026-11-30",
       "area": "visual",
       "title": "The flame is drawn in dots",
       "supersedes": "flame-mark",
-      "decision": "The mark is a flame drawn in round dots on a 9 × 11 grid: it leans, throws a small tongue, and its core is a smaller flame of blue dots in the accent. It leads the header inside a note (28px), is the favicon (an SVG that switches to light dots in dark mode), and sits above \"Think out loud.\" on the blank first page. The solid flame is retired; the app icons are unchanged.",
+      "decision": "The mark is a flame drawn in round dots on a 9 × 11 grid: it leans, throws a small tongue, and its core is a smaller flame of blue dots in the accent. It leads the header inside a note (28px), is the favicon (an SVG that switches to light dots in dark mode), and sits small (40px) above \"Think out loud.\" on the blank first page. The solid flame is retired; the app icons are unchanged.",
       "why": "The dots tie the mark to the dots that mark ideas through the app, so the logo and the work share one vocabulary. Building it on a grid keeps it crisp and deliberate.",
       "alternatives": [
         "Rings built on a 4-unit grid",
@@ -373,7 +386,8 @@
       "decision": "An empty note shows one huge headline, one sentence (‘Press the mic and say everything. The ideas you keep coming back to stack up here, in the order you said them.’), and two quiet links: Type instead, Try a sample. The mic is the one action.",
       "why": "The first screen was three competing columns. It should say exactly one thing and offer one action.",
       "alternatives": "‘Brain spill.’ (used until the rename).",
-      "status": "current"
+      "status": "superseded",
+      "supersededBy": "first-page"
     },
     {
       "id": "name",
