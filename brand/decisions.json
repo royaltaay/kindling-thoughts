@@ -2,6 +2,14 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "flame-full-stop-reverted",
+      "date": "2026-11-30",
+      "area": "visual",
+      "title": "The flame stays above the headline",
+      "decision": "Tried the flame as the headline's full stop and went back: it sits above \"Think out loud.\" again, with an ordinary period.",
+      "why": "Seen in place, the flame read better as its own mark above the line."
+    },
+    {
       "id": "flame-full-stop",
       "date": "2026-11-30",
       "area": "visual",
