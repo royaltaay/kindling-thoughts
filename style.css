@@ -1291,10 +1291,7 @@ body.blank .hero-mark { width: 64px; margin: 0 auto 20px; }
   [data-look="poster"] .empty p, .empty p { font-size: var(--s16); }
 }
 
-/* While you talk, the mic rises a little so its pulse has room and never meets the bottom edge. */
 .mic { transition: transform 320ms var(--spring), translate 420ms var(--spring), scale 420ms var(--spring), box-shadow var(--t) var(--ease), background var(--t) var(--ease), opacity var(--t) var(--ease); }
-.mic[aria-pressed="true"] { translate: 0 -24px; }
-@media (max-width: 760px) { .mic[aria-pressed="true"] { translate: 0 -18px; } }
 @media (prefers-reduced-motion: reduce) { .mic { transition: opacity 150ms linear; } }
 
 /* The first page is only the flame, the words and the one action: the bottom controls and the
@@ -1381,44 +1378,49 @@ html.from-first body.controls-in #homeBtn { animation-delay: 240ms; }
 .or .link { display: inline; padding: 0; margin: 0; font: inherit; font-weight: 600; color: var(--ink); letter-spacing: 0;
   text-decoration: underline 1px; text-underline-offset: 4px; }
 
-/* On a wide screen the bottom controls gather into one centred group the width of a reading column,
-   instead of being flung to the far corners. */
+/* ================= one bar, one control, one signal =================
+   Every action lives in one bar. On a desk it floats, centred and compact, near the bottom; on a phone
+   the same bar spans the bottom edge. The mic is the only recording control and it says its own state:
+   at rest a mic; recording, it stretches into a pill with a stop square and the running time, glowing in
+   the accent. The sign that it's listening is in the text itself: an accent cursor where your next words
+   will land, with words in progress faint until they settle. */
 @media (min-width: 761px) {
-  .dock, body[data-mode="write"] .dock { padding-left: max(var(--gutter), calc((100vw - 760px) / 2)) !important;
-    padding-right: max(var(--gutter), calc((100vw - 760px) / 2)) !important; }
+  .dock, body[data-mode="write"] .dock {
+    left: 0 !important; right: 0 !important; margin: 0 auto; bottom: 16px !important; width: min(600px, calc(100vw - 32px));
+    height: 60px; padding: 0 10px !important; border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent) !important;
+    border-radius: 999px; background: var(--paper);
+    box-shadow: 0 10px 30px color-mix(in srgb, var(--ink) 10%, transparent), 0 1px 2px color-mix(in srgb, var(--ink) 6%, transparent);
+  }
+  .dock::before { display: none; }
+  .dock .mode { padding: 0 16px; }
+  .dock .mode.mode::after { bottom: 12px; }
 }
 
-/* While you talk it's unmistakable: the mic rises and swells a touch, its rings pulse in the accent,
-   and a small "Listening" label with a live dot sits just above it. */
-.mic[aria-pressed="true"] { scale: 1.08; }
-.mic[aria-pressed="true"]::before, .mic[aria-pressed="true"]::after { border-color: var(--accent) !important; border-width: 2px; }
-.dock-mid { position: relative; }
-.dock-mid::before { content: "Listening"; position: absolute; left: 50%; bottom: calc(100% + 34px); translate: -50% 6px;
-  display: flex; align-items: center; gap: 6px; padding: 5px 10px 5px 22px; border-radius: 999px; white-space: nowrap;
-  font-size: var(--s12); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 10%, var(--paper));
-  background-image: radial-gradient(circle at 11px 50%, var(--accent) 3.5px, transparent 4px);
-  opacity: 0; pointer-events: none; transition: opacity var(--t) var(--ease), translate var(--t) var(--ease); }
-body.listening .dock-mid::before { opacity: 1; translate: -50% 0; animation: live-dot 1.4s ease-in-out infinite; }
-@keyframes live-dot { 50% { background-image: radial-gradient(circle at 11px 50%, color-mix(in srgb, var(--accent) 35%, transparent) 3.5px, transparent 4px); } }
-body[data-mode="write"] .dock-mid::before { display: none; }
-@media (max-width: 760px) { .dock-mid::before { bottom: calc(100% + 40px); } }
-@media (prefers-reduced-motion: reduce) { body.listening .dock-mid::before { animation: none; } .mic[aria-pressed="true"] { scale: 1; } }
+.mic-time { position: absolute; right: 18px; top: 50%; translate: 0 -50%; font-size: var(--s14); font-weight: 700;
+  font-variant-numeric: tabular-nums; letter-spacing: .01em; opacity: 0; transition: opacity var(--t) var(--ease); pointer-events: none; }
+.mic { transition: width 360ms var(--spring), border-radius 360ms var(--ease), transform 320ms var(--spring), box-shadow var(--t) var(--ease), background var(--t) var(--ease), opacity var(--t) var(--ease) !important; }
+.mic[aria-pressed="true"] { width: 104px !important; border-radius: 999px; animation: mic-glow 1.8s ease-out infinite; }
+.mic[aria-pressed="true"] .i-stop { transform: translateX(-20px) scale(.8) !important; }
+.mic[aria-pressed="true"] .mic-time { opacity: 1; }
+.mic[aria-pressed="true"]::before, .mic[aria-pressed="true"]::after { display: none !important; }
+@keyframes mic-glow { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); } 100% { box-shadow: 0 0 0 12px color-mix(in srgb, var(--accent) 0%, transparent); } }
+@media (max-width: 760px) { .mic[aria-pressed="true"] { width: 112px !important; } }
 
-/* While you talk, the sign that it's listening sits where you're looking: right under the newest words,
-   moving down with them, with a Stop beside it. On a phone, where what you said lives in a drawer,
-   the label above the mic does that job instead. */
-.live { display: none; }
-@media (min-width: 761px) {
-  body.listening .live { display: flex; align-items: center; gap: 10px; margin-top: 14px;
-    font-size: var(--s12); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent);
-    animation: live-in 320ms var(--ease) both; }
-  body.listening .dock-mid::before { opacity: 0 !important; }
+/* in the text: a cursor where the next words land; on an empty note, a faint "Go ahead…" before it */
+body.listening #transcript::placeholder { color: transparent; }
+body.listening .said-wrap:has(#transcript:placeholder-shown) { display: none; }
+body.listening .interim:empty::before { content: "Go ahead…"; color: var(--faint); }
+body.listening .said-wrap:not(:has(#transcript:placeholder-shown)) ~ .interim:empty::before { content: none; }
+body.listening .interim::after, body.listening .peek > span::after { content: ""; display: inline-block; width: 2px; height: 1.05em; margin-left: 3px;
+  vertical-align: -.16em; background: var(--accent); border-radius: 1px; animation: caret 1.05s steps(1) infinite; }
+@keyframes caret { 50% { opacity: 0; } }
+body.listening .peek.is-empty { color: var(--faint); }
+@media (prefers-reduced-motion: reduce) { .mic[aria-pressed="true"] { animation: none; box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 30%, transparent); } body.listening .interim::after, body.listening .peek > span::after { animation: none; } }
+body.listening #transcript { min-height: 0 !important; }   /* words in progress follow straight on */
+/* On a phone the bar's middle is narrow, so the mic stays round while recording: a small stop square
+   over the running time, inside the circle. */
+@media (max-width: 760px) {
+  .mic[aria-pressed="true"] { width: 60px !important; }
+  .mic[aria-pressed="true"] .i-stop { transform: translateY(-8px) scale(.6) !important; }
+  .mic-time { right: auto; left: 50%; top: auto; bottom: 11px; translate: -50% 0; font-size: 11px; }
 }
-.live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: live-pulse 1.4s ease-in-out infinite; }
-@keyframes live-pulse { 50% { opacity: .3; transform: scale(.8); } }
-@keyframes live-in { from { opacity: 0; translate: 0 4px; } }
-.live-stop { margin-left: 4px; height: 26px; padding: 0 12px; border-radius: 999px; font: inherit; letter-spacing: .06em; color: var(--accent);
-  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); transition: background var(--t-fast), color var(--t-fast); }
-.live-stop:hover { background: var(--accent); color: #fff; }
-@media (prefers-reduced-motion: reduce) { .live-dot, body.listening .live { animation: none; } }

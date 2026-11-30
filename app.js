@@ -636,7 +636,7 @@ addEventListener('scroll', () => placeAlt(), { passive: true });
 let typeT;
 function showPeek() {
   const tail = (state.transcript + (el.interim.textContent ? ' ' + el.interim.textContent : '')).trim();
-  el.peek.textContent = tail ? tail.slice(-260) : 'Press the mic and talk, or tap here to type.';
+  el.peek.innerHTML = `<span>${esc(tail ? tail.slice(-260) : listening ? 'Go ahead…' : 'Press the mic and talk, or tap here to type.')}</span>`;   // a span, so the live cursor can follow the last word
   el.peek.classList.toggle('is-empty', !tail);
 }
 el.transcript.addEventListener('input', () => {
@@ -707,15 +707,17 @@ function setListening(on) {
   listening = on; refreshBlank(); document.body.classList.toggle('listening', on);
   el.mic.setAttribute('aria-pressed', on);
   el.mic.setAttribute('aria-label', on ? 'Stop talking' : 'Start talking');
-  if (!on) { el.interim.textContent = ''; showPeek(); }
+  if (!on) { el.interim.textContent = ''; }
+  showPeek(); grow(el.transcript);
+  // the mic shows how long you've been talking
+  clearInterval(setListening.t);
+  if (on) { const t0 = Date.now(), tick = () => { const s = Math.floor((Date.now() - t0) / 1000); $('micTime').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }; tick(); setListening.t = setInterval(tick, 1000); }
   keepAwake(on); buzz(on ? 12 : 6);
 }
 // The first page's one button starts the mic straight away and the working view opens around it;
 // you can type there too. Where this browser can't listen, it starts typing instead.
 if (!SR) { $('startTalk').querySelector('span').textContent = 'Start typing'; }
 $('startTalk').addEventListener('click', () => (SR ? el.mic.click() : startTyping()));
-// Stop sits beside the words as they arrive, so you needn't look down to the mic to end.
-$('liveStop').addEventListener('click', () => { if (listening) el.mic.click(); });
 if (!SR) {
   el.mic.disabled = true;
   status('mic', 'Voice needs Chrome or Safari.');
@@ -740,7 +742,7 @@ if (!SR) {
         : e.error === 'audio-capture' ? 'No microphone found.' : 'Voice stopped. Tap the mic to retry.');
     };
     rec.onend = () => { if (listening) { try { rec.start(); } catch {} } };  // browsers end sessions on pauses; keep going
-    try { rec.start(); setListening(true); status('mic', 'Listening. Tap the mic to stop.'); } catch { status('mic', 'Voice couldn’t start. Type instead.'); }
+    try { rec.start(); setListening(true); status('mic', ''); } catch { status('mic', 'Voice couldn’t start. Type instead.'); }
   });
 }
 

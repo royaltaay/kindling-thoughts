@@ -2,12 +2,23 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "one-bar-one-signal",
+      "date": "2026-11-30",
+      "area": "interaction",
+      "title": "One bar, one control, one signal",
+      "supersedes": "dock-gathered-listening",
+      "decision": "Every action lives in one bar. On a desk it floats centred near the bottom, 600px wide with rounded ends and a soft shadow: settings and the view's tools as small icons at its ends, Talk | mic | Write in the middle. On a phone the same bar spans the bottom edge. The mic is the only recording control and states its own state: at rest a mic; recording, on a desk it stretches into a pill with a stop square and the running time, on a phone it stays round with the stop square over the time, and either way it glows in the accent. The sign that it's listening is in the text: an accent cursor right after the newest words (or after a faint \"Go ahead…\" on an empty note), with words in progress faint until they settle; on a phone the same cursor follows the last word in the drawer's preview. The separate Listening label, the second Stop button and the status line's \"Listening\" message are gone; the status line only speaks for something you need to know, like a blocked mic. The \"Press the mic and talk\" placeholder only shows when the mic is off.",
+      "why": "Recording was being announced four ways in three styles, and controls were duplicated and scattered. One home for actions, a mic that says what it's doing, and a signal where your eyes already are is clearer and works the same at every size."
+    },
+    {
       "id": "dock-gathered-listening",
       "date": "2026-11-30",
       "area": "interaction",
       "title": "The bottom controls gather; listening is unmistakable",
       "decision": "On a wide screen the bottom controls no longer sit at the far corners: settings, Talk, the mic, Write and the view's tools gather into one centred group about the width of a reading column (760px). While you talk, the mic rises and swells slightly, its pulsing rings take the accent colour, and a small accent pill reading \"Listening\" with a live dot sits just above it. On a desk, the listening sign moves to where you're looking: a line right under the newest words reads LISTENING with a pulsing dot and a Stop button, and it travels down with the text as you talk. On a phone, where the transcript lives in a drawer, the pill above the mic carries it.",
-      "why": "On a large monitor the controls were flung to opposite edges and read as unintentional, and recording was easy to miss: the only sign was the mic's icon changing."
+      "why": "On a large monitor the controls were flung to opposite edges and read as unintentional, and recording was easy to miss: the only sign was the mic's icon changing.",
+      "status": "superseded",
+      "supersededBy": "one-bar-one-signal"
     },
     {
       "id": "first-page-actions",
