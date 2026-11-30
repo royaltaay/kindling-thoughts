@@ -1243,3 +1243,12 @@ body.scrolled .bar::after { opacity: 1; }
     max-height: calc(100vh - var(--bar) - var(--u) * 8 - var(--dock-h, 72px) - 24px); }
 }
 @media (prefers-reduced-motion: reduce) { .bar { transition: opacity 150ms linear; } }
+
+/* ================= the flame =================
+   Inside a note the header leads with the flame instead of the full name, so the note's own title
+   has the room. The library and a blank first note still say "kindling thoughts" in full. */
+.wm-flame { display: none; width: 24px; height: 24px; flex: none; color: var(--ink); }
+#homeBtn { display: inline-flex; align-items: center; }
+body:not(.in-library):not(.blank) #homeBtn .wm-text { display: none; }
+body:not(.in-library):not(.blank) #homeBtn .wm-flame { display: block; }
+#homeBtn:hover .wm-flame { color: var(--accent); }

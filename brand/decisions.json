@@ -2,6 +2,18 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "flame-mark",
+      "date": "2026-11-30",
+      "area": "visual",
+      "title": "A flame leads the header inside a note",
+      "decision": "Inside a note the header starts with a small solid flame in ink instead of the words \"kindling thoughts\", followed by the note's title. The flame turns the accent colour on hover and still opens all notes. The library and a blank first note keep the full wordmark.",
+      "why": "Inside a note the name repeated on every screen and took room from the note's own title. A mark says which app this is without competing with what you're writing about.",
+      "alternatives": [
+        "Just \"kindling\"",
+        "The k-and-dot app icon"
+      ]
+    },
+    {
       "id": "long-page",
       "date": "2026-11-30",
       "area": "interaction",
