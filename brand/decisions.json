@@ -6,7 +6,7 @@
       "date": "2026-11-30",
       "area": "visual",
       "title": "Choose the writing font and size",
-      "decision": "Settings has two more rows, as three-way switches like Appearance. Writing font: Serif (Source Serif 4, the default), Sans (Geist) or Mono (Geist Mono). Text size: Small, Medium (the default) or Large, kept on the type scale: the draft is 18/21/24px on a desk (16/18/21 on a phone) and what you said is 16/18/21. They change only the writing, your draft and what you said; the app's own labels and controls stay as they are. The choice applies before the page draws, so there's no flash.",
+      "decision": "Settings has two more rows, as three-way switches like Appearance. Writing font: Serif (Source Serif 4, the default), Sans (Geist) or Mono (Geist Mono). Text size: Small, Medium (the default) or Large, at the sizes writing tools use rather than the display scale: the draft is 16/18/20px on a desk and 15/17/19px on a phone, with what you said a little smaller (15/16/18 on a desk). Medium (18px) is now the default; the draft used to be 21px. They change only the writing, your draft and what you said; the app's own labels and controls stay as they are. The choice applies before the page draws, so there's no flash.",
       "why": "Writing comfort is personal; a font and size you like to read is the one setting that changes the writing experience most, without opening up the design."
     },
     {
