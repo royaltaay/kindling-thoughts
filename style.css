@@ -1373,12 +1373,10 @@ body.blank #homeBtn { visibility: hidden; }
 body.controls-in #homeBtn { animation: controls-in 520ms var(--ease) both; }
 html.from-first body.controls-in #homeBtn { animation-delay: 240ms; }
 
-/* Three ways in, in order of weight: the one action, its quiet alternative right beside it, and the
-   sample set apart lower down as help rather than a third choice. */
-.starts { display: flex !important; align-items: center; flex-wrap: wrap; gap: 12px 18px; margin-top: 32px; }
-.start-talk { grid-column: auto; }
-.or { font-size: var(--s14); color: var(--soft); }
-.or .link { font-size: inherit; color: var(--ink); text-decoration-thickness: 1px; text-underline-offset: 4px; padding: 8px 0; }
-.sample-line { margin-top: 56px !important; font-size: var(--s14) !important; line-height: 1.4; color: var(--soft); font-family: inherit !important; }
-.sample-line .link { font-size: inherit; color: var(--ink); font-weight: 600; text-decoration-thickness: 1px; text-underline-offset: 4px; padding: 8px 0; }
-@media (max-width: 760px) { .sample-line { margin-top: 40px !important; } }
+/* Three ways in, read as one sentence beside the button: "Start talking, or type instead. New here? Try a
+   sample." The button carries the weight; the rest is quiet text in the same line. */
+.starts { display: flex !important; align-items: center; flex-wrap: wrap; gap: 12px 20px; margin-top: 32px; }
+.start-talk { grid-column: auto; flex: none; }
+[data-look="poster"] .empty p.or, .empty p.or { margin: 0; max-width: none; font-family: inherit; font-size: var(--s14); line-height: 1.5; color: var(--soft); }
+.or .link { display: inline; padding: 0; margin: 0; font: inherit; font-weight: 600; color: var(--ink); letter-spacing: 0;
+  text-decoration: underline 1px; text-underline-offset: 4px; }
