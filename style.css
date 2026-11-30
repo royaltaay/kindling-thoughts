@@ -1385,7 +1385,7 @@ html.from-first body.controls-in #homeBtn { animation-delay: 240ms; }
    will land, with words in progress faint until they settle. */
 @media (min-width: 761px) {
   .dock, body[data-mode="write"] .dock {
-    left: 0 !important; right: 0 !important; margin: 0 auto; bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important; width: min(600px, calc(100vw - 32px));
+    left: 0 !important; right: 0 !important; margin: 0 auto; bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important; width: min(480px, calc(100vw - 32px));
     height: 60px; padding: 0 10px !important; border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent) !important;
     border-radius: 999px; background: var(--paper);
     box-shadow: 0 10px 30px color-mix(in srgb, var(--ink) 10%, transparent), 0 1px 2px color-mix(in srgb, var(--ink) 6%, transparent);
@@ -1436,7 +1436,7 @@ body.listening #transcript { min-height: 0 !important; }   /* words in progress 
 
   #settings {
     left: 0 !important; right: 0 !important; margin: 0 auto !important; bottom: calc(16px + 60px + 8px + env(safe-area-inset-bottom, 0px)) !important;
-    width: min(600px, calc(100vw - 32px)) !important; border-radius: 28px !important;
+    width: min(480px, calc(100vw - 32px)) !important; border-radius: 28px !important;
     transform-origin: 50% 100% !important; transform: translateY(10px) !important; opacity: 0;
     clip-path: inset(100% 0 0 0 round 28px) !important;
     transition: clip-path 290ms var(--ease), opacity 200ms var(--ease), transform 290ms var(--ease) !important;   /* 0.7 of its 420ms way in */
