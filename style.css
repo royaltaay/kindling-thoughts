@@ -1644,8 +1644,19 @@ body.in-library .dock { visibility: hidden !important; opacity: 0 !important; po
    While the model reads what you said, the flame catches: its dots light from the blue heart outward
    and settle back, over and over (the hover's motion, looping), beside "Gathering your thoughts…" where
    the next ideas will land, and in the header too. Reduced motion: the flame simply holds its glow. */
-.kindling { display: flex; align-items: center; gap: 10px; margin-top: calc(var(--u) * 3); padding-left: 28px;
-  font-size: var(--s14); font-weight: 600; color: var(--soft); animation: appear var(--t) var(--ease) both; }
+/* It floats where it can't be missed: just above the bar on a desk, just under the header on a phone
+   (clear of the transcript's peek at the bottom), in the bar's own pill and halo. */
+.kindling { position: fixed; z-index: 23; left: 50%; translate: -50% 0; display: flex; align-items: center; gap: 10px;
+  padding: 8px 16px 8px 10px; border-radius: 999px; background: var(--paper); border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  box-shadow: 0 0 24px 10px color-mix(in srgb, var(--paper) 85%, transparent), 0 8px 24px color-mix(in srgb, #000 10%, transparent);
+  font-size: var(--s14); font-weight: 600; color: var(--ink); white-space: nowrap; pointer-events: none;
+  bottom: calc(16px + 60px + 12px + env(safe-area-inset-bottom, 0px)); animation: kindle-in var(--t) var(--ease) both; }
+@keyframes kindle-in { from { opacity: 0; transform: translateY(6px); } }
+@media (max-width: 760px) {
+  .kindling { bottom: auto; top: calc(var(--bar) + env(safe-area-inset-top, 0px) + 8px); animation-name: kindle-in-down; }
+  @keyframes kindle-in-down { from { opacity: 0; transform: translateY(-6px); } }
+}
+@media (prefers-reduced-motion: reduce) { .kindling { animation-name: appear; } }
 .kindling[hidden] { display: none; }
 .kindling-mark { width: 24px; height: 24px; flex: none; color: var(--ink); overflow: visible; }
 .kindling-mark g[fill="currentColor"] circle, body.thinking .wm-flame g[fill="currentColor"] circle {
@@ -1655,7 +1666,6 @@ body.in-library .dock { visibility: hidden !important; opacity: 0 !important; po
 @keyframes catch { 0%, 100% { fill: currentColor; } 30%, 55% { fill: var(--accent); } }
 @keyframes ember { 0%, 100% { opacity: 1; } 45% { opacity: .55; } }
 @keyframes appear { from { opacity: 0; } }
-@media (max-width: 760px) { body[data-mode="write"] .kindling { display: none; } .kindling { padding-left: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .kindling-mark circle, body.thinking .wm-flame circle { animation: none !important; }
   .kindling-mark g[fill="currentColor"] circle, body.thinking .wm-flame g[fill="currentColor"] circle { fill: var(--accent); }
