@@ -2,6 +2,14 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "flame-hover-spread",
+      "date": "2026-11-30",
+      "area": "motion",
+      "title": "Pointing at the flame lights it from the heart",
+      "decision": "Hovering the flame in the header no longer turns it the accent all at once. Each dot fills with the accent in turn by its distance from the flame's blue heart: the heart first, spreading out to the tip over about 0.3s (each dot's own fade is --t-fast). Moving away, it cools from the outside in, a little quicker. Mouse only; with reduced motion the dots change together.",
+      "why": "The flame is made of dots; lighting them outward from the core reads as the mark catching, rather than a colour swap."
+    },
+    {
       "id": "no-rewriting",
       "date": "2026-11-30",
       "area": "interaction",

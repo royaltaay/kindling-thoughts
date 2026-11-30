@@ -1254,7 +1254,13 @@ body.scrolled .bar::after { opacity: 1; }
 #homeBtn { display: inline-flex; align-items: center; }
 body:not(.in-library):not(.blank) #homeBtn .wm-text { display: none; }
 body:not(.in-library):not(.blank) #homeBtn .wm-flame { display: block; }
-@media (hover: hover) and (pointer: fine) { #homeBtn:hover .wm-flame { color: var(--accent); } }
+/* Pointing at the flame lights it from its blue heart outward, a dot at a time; moving away, it cools
+   from the outside in, a little quicker. */
+.wm-flame circle { transition: fill var(--t-fast) var(--ease) calc(var(--out, 0) * 1ms); }
+@media (hover: hover) and (pointer: fine) {
+  #homeBtn:hover .wm-flame circle { fill: var(--accent); transition-delay: calc(var(--in, 0) * 1ms); }
+}
+@media (prefers-reduced-motion: reduce) { .wm-flame circle { transition-delay: 0ms !important; } }
 /* The dot-matrix flame leads the blank first page, above the invitation. Its dots are the same
    dots that mark ideas, so the mark and the work share one vocabulary. */
 .hero-mark { display: block; width: clamp(72px, 8vw, 112px); height: auto; aspect-ratio: 1; color: var(--ink); margin: 0 0 clamp(24px, 3vw, 40px) -4px; }

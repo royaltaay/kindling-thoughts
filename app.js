@@ -128,6 +128,17 @@ function refreshBlank(now = false) {
   return vt;
 }
 
+/* ---------- the flame in the header ----------
+   Each dot knows how far it sits from the flame's blue heart, so a hover can light them in order:
+   the heart first, then outward (about 9ms per unit of distance, ~0.3s to the tip); cooling runs the
+   other way at two thirds the pace. */
+{
+  const dots = [...document.querySelectorAll('.wm-flame circle')];
+  const dist = dots.map((c) => Math.hypot(+c.getAttribute('cx') - 24, +c.getAttribute('cy') - 35));
+  const far = Math.max(...dist);
+  dots.forEach((c, i) => { c.style.setProperty('--in', Math.round(dist[i] * 9)); c.style.setProperty('--out', Math.round((far - dist[i]) * 6)); });
+}
+
 /* ---------- the flame on the first page ----------
    Its dots rise into place from the bottom row up. Then the flame burns from its own tip: one of its top
    dots breaks off and licks upward, flickering and shrinking as it dies, like a flake of flame; behind it
