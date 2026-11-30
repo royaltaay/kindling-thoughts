@@ -58,8 +58,11 @@ if (!book || !Array.isArray(book.notes) || !book.notes.length) {
 for (const n of book.notes) { n.themes ||= []; n.tseq ||= 0; n.removed ||= []; n.id ||= 'n' + Math.random().toString(36).slice(2, 8); }
 let state = book.notes.find((n) => n.id === book.current) || book.notes[0];
 
+// ?home is a scratch first page for trying the start over and over: it always opens on the first
+// page, and nothing done there is saved, so it never touches your notes and a reload starts it fresh.
+const scratch = new URLSearchParams(location.search).has('home');
 let saveT;
-const save = () => { clearTimeout(saveT); saveT = setTimeout(() => {
+const save = () => { if (scratch) return; clearTimeout(saveT); saveT = setTimeout(() => {
   state.updated = Date.now(); book.current = state.id;
   if (document.activeElement !== $('noteTitle')) $('noteTitle').textContent = titleOf(state);
   try { localStorage.setItem(NOTES, JSON.stringify(book)); } catch {}
@@ -1036,6 +1039,7 @@ library.addEventListener('click', (e) => {
 });
 renderNotes();
 
+if (scratch) openNote(blankNote());
 // ?new opens the first page: an empty note if there is one, else a note that only holds the sample
 // (cleared), else a new one. Handy for coming back to the start.
 if (new URLSearchParams(location.search).has('new')) {
