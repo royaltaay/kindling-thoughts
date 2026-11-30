@@ -6,7 +6,7 @@
       "date": "2026-11-30",
       "area": "voice",
       "title": "The first page leads with the name",
-      "decision": "The first page's headline is \"Kindling Thoughts\" instead of \"Think out loud.\" The line beneath it still says what to do.",
+      "decision": "The first page's headline is \"Kindling Thoughts\" instead of \"Think out loud.\" The line beneath it still says what to do. The header's wordmark is hidden on the first page so the name isn't said twice; it rises back in with the other controls once you start.",
       "why": "Landing on the product, the name is the clearest anchor; the line and the Start talking button carry the invitation."
     },
     {

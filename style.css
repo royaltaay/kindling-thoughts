@@ -1366,3 +1366,9 @@ html.from-first body.controls-in .dock, html.from-first body.controls-in .bar .c
   html.from-first::view-transition-old(first-page) { animation: none; opacity: 0; }
   html.from-first::view-transition-new(root) { animation: first-in 150ms linear both; }
 }
+
+/* The first page's headline is the name, so the header doesn't repeat it there. It returns with the
+   rest of the controls once you start. */
+body.blank #homeBtn { visibility: hidden; }
+body.controls-in #homeBtn { animation: controls-in 520ms var(--ease) both; }
+html.from-first body.controls-in #homeBtn { animation-delay: 240ms; }
