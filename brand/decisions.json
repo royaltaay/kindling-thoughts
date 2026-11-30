@@ -2,6 +2,21 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "dot-flame",
+      "date": "2026-11-30",
+      "area": "visual",
+      "title": "The flame is drawn in dots",
+      "supersedes": "flame-mark",
+      "decision": "The mark is a flame drawn in round dots on a 9 × 11 grid: it leans, throws a small tongue, and its core is a smaller flame of blue dots in the accent. It leads the header inside a note (28px), is the favicon (an SVG that switches to light dots in dark mode), and sits above \"Think out loud.\" on the blank first page. The solid flame is retired; the app icons are unchanged.",
+      "why": "The dots tie the mark to the dots that mark ideas through the app, so the logo and the work share one vocabulary. Building it on a grid keeps it crisp and deliberate.",
+      "alternatives": [
+        "Rings built on a 4-unit grid",
+        "Square pixel flame",
+        "Kindling sticks",
+        "Two tongues"
+      ]
+    },
+    {
       "id": "header-roll",
       "date": "2026-11-30",
       "area": "motion",
@@ -31,7 +46,9 @@
       "alternatives": [
         "Just \"kindling\"",
         "The k-and-dot app icon"
-      ]
+      ],
+      "status": "superseded",
+      "supersededBy": "dot-flame"
     },
     {
       "id": "long-page",

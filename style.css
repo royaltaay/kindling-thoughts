@@ -1255,10 +1255,14 @@ body.scrolled .bar::after { opacity: 1; }
 /* ================= the flame =================
    Inside a note the header leads with the flame instead of the full name, so the note's own title
    has the room. The library and a blank first note still say "kindling thoughts" in full. */
-.wm-flame { display: none; width: 24px; height: 24px; flex: none; color: var(--ink); }
+.wm-flame { display: none; width: 28px; height: 28px; flex: none; color: var(--ink); }
 #homeBtn { display: inline-flex; align-items: center; }
 body:not(.in-library):not(.blank) #homeBtn .wm-text { display: none; }
 body:not(.in-library):not(.blank) #homeBtn .wm-flame { display: block; }
 #homeBtn:hover .wm-flame { color: var(--accent); }
 @keyframes roll-out { to { opacity: 0; transform: translateY(-10px); } }
 @keyframes roll-in { from { opacity: 0; transform: translateY(-10px); } }
+/* The dot-matrix flame leads the blank first page, above the invitation. Its dots are the same
+   dots that mark ideas, so the mark and the work share one vocabulary. */
+.hero-mark { display: block; width: clamp(72px, 8vw, 112px); height: auto; aspect-ratio: 1; color: var(--ink); margin: 0 0 clamp(24px, 3vw, 40px) -4px; }
+@media (max-width: 760px) { .hero-mark { width: 64px; margin-bottom: 20px; } }
