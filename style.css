@@ -1372,3 +1372,13 @@ html.from-first body.controls-in .dock, html.from-first body.controls-in .bar .c
 body.blank #homeBtn { visibility: hidden; }
 body.controls-in #homeBtn { animation: controls-in 520ms var(--ease) both; }
 html.from-first body.controls-in #homeBtn { animation-delay: 240ms; }
+
+/* Three ways in, in order of weight: the one action, its quiet alternative right beside it, and the
+   sample set apart lower down as help rather than a third choice. */
+.starts { display: flex !important; align-items: center; flex-wrap: wrap; gap: 12px 18px; margin-top: 32px; }
+.start-talk { grid-column: auto; }
+.or { font-size: var(--s14); color: var(--soft); }
+.or .link { font-size: inherit; color: var(--ink); text-decoration-thickness: 1px; text-underline-offset: 4px; padding: 8px 0; }
+.sample-line { margin-top: 56px !important; font-size: var(--s14) !important; line-height: 1.4; color: var(--soft); font-family: inherit !important; }
+.sample-line .link { font-size: inherit; color: var(--ink); font-weight: 600; text-decoration-thickness: 1px; text-underline-offset: 4px; padding: 8px 0; }
+@media (max-width: 760px) { .sample-line { margin-top: 40px !important; } }

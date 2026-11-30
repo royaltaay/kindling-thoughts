@@ -2,6 +2,14 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "first-page-actions",
+      "date": "2026-11-30",
+      "area": "interaction",
+      "title": "The first page's ways in, by weight",
+      "decision": "The first page's three ways in are no longer a button and two equal links. Start talking is the one button. Right beside it, as quiet text, sits \"or type instead\": the same action another way. The sample is set apart further down as help: \"New here? Try a sample.\"",
+      "why": "Typing is an alternative to talking, and the sample is a demo. Laid out as equals, they competed with the one thing the page asks you to do."
+    },
+    {
       "id": "first-page-name",
       "date": "2026-11-30",
       "area": "voice",
