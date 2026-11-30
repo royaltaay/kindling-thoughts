@@ -795,7 +795,17 @@ function go(mode, auto = false) {
   travelling = true;
   const done = () => { travelling = false; document.documentElement.classList.remove('auto-advance'); queueLines(); };
   tagVisible();
-  quiet(document.startViewTransition(() => { setMode(mode); tagVisible(); })).finished.then(done, done);
+  // Ideas that come into view only in the new layout have nowhere to fly from. Rather than popping in
+  // at the bottom while the others are still landing, they wait, then rise into place top to bottom.
+  const flew = new Set([...el.list.children].filter((li) => li.style.viewTransitionName !== 'none').map((li) => li.dataset.id));
+  let arrivals = [];
+  const t = quiet(document.startViewTransition(() => {
+    setMode(mode); tagVisible();
+    arrivals = [...el.list.children].filter((li) => li.style.viewTransitionName !== 'none' && !flew.has(li.dataset.id));
+    arrivals.forEach((li, k) => { li.style.viewTransitionName = 'none'; li.style.setProperty('--k', k); li.classList.add('arriving', 'arrive-run'); });
+  }));
+  t.ready.then(() => setTimeout(() => arrivals.forEach((li) => li.classList.remove('arriving')), still.matches ? 0 : 260), () => arrivals.forEach((li) => li.classList.remove('arriving')));
+  t.finished.then(done, done).then(() => setTimeout(() => arrivals.forEach((li) => li.classList.remove('arrive-run')), 900));
 }
 // Only ideas you can see travel between views. One scrolled out of the list (or behind a bar)
 // would otherwise be lifted out of its clipping and fly in the open.
@@ -1032,3 +1042,19 @@ for (const scroller of [el.stage, window]) scroller.addEventListener('scroll', (
   if (!scrollQueued) { scrollQueued = true; requestAnimationFrame(onScroll); }
 }, { passive: true });
 addEventListener('pointermove', (e) => { if (e.clientY < 72 && document.body.classList.contains('bar-away')) { travel = 0; barAway(false); } }, { passive: true });
+
+// Room to scroll the last line up to the middle of the window, but only once the draft is long
+// enough to reach the bottom; a short or empty draft doesn't scroll at all.
+{
+  const draft = document.getElementById('draft');
+  const fit = () => {
+    const last = draft.firstElementChild?.lastElementChild; if (!last) return;
+    const reach = last.getBoundingClientRect().bottom + scrollY;   // the writing itself, not the editor's minimum height
+    document.body.classList.toggle('draft-long', reach > innerHeight - 140);
+  };
+  const ro = new ResizeObserver(fit);
+  ro.observe(draft);
+  new MutationObserver(() => { if (draft.firstElementChild) ro.observe(draft.firstElementChild); fit(); }).observe(draft, { childList: true });
+  if (draft.firstElementChild) ro.observe(draft.firstElementChild);
+  addEventListener('resize', fit, { passive: true });
+}

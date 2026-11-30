@@ -1026,7 +1026,7 @@ body.in-library .dock .mode, body.in-library .dock-mid, body.in-library .dock-ri
   }
   body[data-mode="write"] .rail { justify-self: end; width: min(100%, 260px); }
   body[data-mode="write"] .pane-write { grid-column: 2; }
-  body[data-mode="write"] #draft { padding-bottom: 45vh; }
+  body[data-mode="write"].draft-long #draft { padding-bottom: 45vh; }
 }
 
 /* While you type, everything that isn't your sentence steps back. Move the pointer and it returns. */
@@ -1316,3 +1316,10 @@ body.controls-in .bar .crumb, body.controls-in .bar #noteTitle { animation: cont
 .hero-mark .sparks circle { animation: none; fill: currentColor; }
 .hero-mark .sparks circle.hot { fill: var(--accent); }
 @media (prefers-reduced-motion: reduce) { .hero-mark circle { animation: none; } body.controls-in .dock, body.controls-in .bar .crumb, body.controls-in .bar #noteTitle { animation: none; } }
+/* A short draft doesn't scroll: the room under the stage only exists once the draft is long. */
+@media (min-width: 761px) { body[data-mode="write"]:not(.draft-long) .stage, body[data-mode="write"]:not(.draft-long) .pane-write { padding-bottom: 0; } }
+
+/* Switching views, ideas that had nowhere to fly from rise into place after the others land, in order. */
+#phrases > li.arrive-run { transition: opacity 360ms var(--ease) calc(var(--k, 0) * 45ms), transform 460ms var(--ease) calc(var(--k, 0) * 45ms) !important; }
+#phrases > li.arriving { opacity: 0 !important; transform: translateY(10px) !important; }
+@media (prefers-reduced-motion: reduce) { #phrases > li.arrive-run { transition: opacity 150ms linear !important; } #phrases > li.arriving { transform: none !important; } }

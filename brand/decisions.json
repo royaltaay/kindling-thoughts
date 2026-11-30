@@ -2,6 +2,14 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "view-switch-arrivals",
+      "date": "2026-11-30",
+      "area": "motion",
+      "title": "Ideas arrive in order when you switch views",
+      "decision": "Switching between Talk and Write, the ideas you could see fly to their new places as before. Ideas that only come into view in the new layout (they were scrolled out of sight) no longer pop in at once at the bottom: they wait about a quarter of a second, then rise 10px into place one after another, top to bottom, 45ms apart. Separately, a short draft in Write no longer scrolls: the room to scroll the last line up to the middle of the window only appears once the writing reaches the bottom of the window.",
+      "why": "The last ideas appearing first at the bottom, with the rest landing above them, made the list look like it was assembling backwards."
+    },
+    {
       "id": "kindling-tip",
       "date": "2026-11-30",
       "area": "motion",
