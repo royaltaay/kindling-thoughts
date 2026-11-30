@@ -65,7 +65,14 @@ const save = () => { clearTimeout(saveT); saveT = setTimeout(() => {
   try { localStorage.setItem(NOTES, JSON.stringify(book)); } catch {}
 }, 250); };
 const esc = (s) => s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-const grow = (ta) => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
+// A hidden textarea (a note opened from the library, or while Write is showing) measures as nothing,
+// so it is only sized when it's on screen, and sized again whenever its width changes, including
+// the moment it reappears.
+const grow = (ta) => { if (!ta.offsetParent) return; ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
+const growOnShow = new ResizeObserver((entries) => { for (const e of entries) {
+  const w = Math.round(e.contentRect.width); if (w && w !== e.target._w) { e.target._w = w; grow(e.target); }
+} });
+growOnShow.observe(el.transcript);
 
 /* ---------- status: one line, next to what you said ---------- */
 const msg = { mic: '', picker: '' };
