@@ -1627,3 +1627,15 @@ body.in-library .dock { visibility: hidden !important; opacity: 0 !important; po
 #fontRow .f-serif { font-family: "Source Serif 4", Georgia, serif; }
 #fontRow .f-sans { font-family: "Geist", ui-sans-serif, system-ui, sans-serif; }
 #fontRow .f-mono { font-family: "Geist Mono", ui-monospace, monospace; font-size: var(--s12); }
+
+/* The floating bar's shadow is made of the page itself, not of ink: a soft halo of the background colour
+   lifts it off the writing underneath, with a faint dark shadow below. In dark mode an ink-coloured
+   shadow glowed white; a page-coloured one simply lets the text fade beneath the bar. */
+@media (min-width: 761px) {
+  .dock, body[data-mode="write"] .dock {
+    box-shadow: 0 0 28px 12px color-mix(in srgb, var(--paper) 85%, transparent), 0 10px 28px color-mix(in srgb, #000 8%, transparent) !important;
+  }
+  :root[data-dark] .dock, :root[data-dark] body[data-mode="write"] .dock {
+    box-shadow: 0 0 28px 12px color-mix(in srgb, var(--paper) 85%, transparent), 0 12px 32px rgba(0, 0, 0, .5) !important;
+  }
+}
