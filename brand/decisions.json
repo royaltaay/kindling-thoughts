@@ -2,6 +2,14 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "group-name-wrap",
+      "date": "2026-11-30",
+      "area": "visual",
+      "title": "A group's count stays with its name",
+      "decision": "In the narrow Write margin a group name may wrap. Its count is bound to the name's last word, so if the name wraps the count goes with that word instead of drifting to the far edge or sitting alone on a line, and the name breaks where it reads naturally rather than in balanced halves. Adding ?new to the address opens the first page (an empty note, or a new one if there's room), for getting back to the start without clearing anything.",
+      "why": "In a short, narrow window 'teaching by doing' broke in two with its 0/2 stranded at the right edge, which read as broken."
+    },
+    {
       "id": "view-switch-one-motion",
       "date": "2026-11-30",
       "area": "motion",

@@ -1329,3 +1329,13 @@ body.controls-in .bar .crumb, body.controls-in .bar #noteTitle { animation: cont
 @keyframes exiting-out { 65%, 100% { opacity: 0; } }
 /* The first page is never cut off by the idea column's scroll fade, however short the window. */
 body.blank .rail { max-height: none !important; overflow: visible !important; padding-bottom: 0 !important; -webkit-mask-image: none !important; mask-image: none !important; }
+
+/* In the narrow Write margin a group name may wrap. Its count follows the last word, so it never
+   drifts to the far edge, and the name breaks where it reads naturally rather than in balanced halves. */
+@media (min-width: 761px) {
+  [data-look="poster"] body[data-mode="write"] .phrases.grouped .theme { display: block; }
+  [data-look="poster"] body[data-mode="write"] .phrases.grouped .theme-name { display: inline; text-wrap: pretty; line-height: 1.1; }
+  [data-look="poster"] body[data-mode="write"] .phrases.grouped .theme-count { display: inline-block; margin-left: 8px; vertical-align: .12em; }
+}
+.tn-last { white-space: nowrap; }
+.theme-name .theme-count { margin-left: 10px; letter-spacing: .02em; }

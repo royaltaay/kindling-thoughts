@@ -137,6 +137,8 @@ document.querySelectorAll('.hero-mark circle').forEach((c) => c.style.setPropert
 })();
 
 /* ---------- phrases ---------- */
+// A group's count rides on its last word, so if the name wraps the count wraps with that word.
+const themeLabel = (name) => { const m = esc(name).match(/^(.*?)(\S+)$/s); return `${m ? m[1] : ''}<span class="tn-last">${m ? m[2] : esc(name)}<span class="theme-count"></span></span>`; };
 // Ideas read as notes, not sentences: start lower-case unless the first word is I or an acronym.
 const tidy = (t) => { t = t.trim(); const w = t.split(/\s/)[0]; return /^(I|I'[a-z]+|[A-Z0-9]{2,})$/.test(w) ? t : t[0].toLowerCase() + t.slice(1); };
 // A theme is the subject a group of ideas sits under, named one level up from what was said.
@@ -237,7 +239,7 @@ function renderPhrases(added = false) {
   const groups = ordered();
   el.list.classList.toggle('grouped', groups.some((g) => g.theme));
   el.list.innerHTML = groups.map((g) => (g.theme
-    ? `<li class="theme ${rendered.has(g.theme.id) ? 'settled' : ''}" data-theme="${g.theme.id}" data-id="${g.theme.id}" style="view-transition-name:${g.theme.id}"><span class="theme-name">${esc(g.theme.name)}</span><span class="theme-count"></span></li>`
+    ? `<li class="theme ${rendered.has(g.theme.id) ? 'settled' : ''}" data-theme="${g.theme.id}" data-id="${g.theme.id}" style="view-transition-name:${g.theme.id}"><span class="theme-name">${themeLabel(g.theme.name)}</span></li>`
     : '') + g.ideas.map(idea).join('')).join('');
   state.themes.forEach((t) => rendered.add(t.id));
   state.phrases.forEach((p) => rendered.add(p.id));
@@ -1015,6 +1017,15 @@ library.addEventListener('click', (e) => {
   }
 });
 renderNotes();
+
+// ?new opens the first page: an empty note if there is one, or a new one if there's room. Handy for
+// coming back to the start without clearing anything.
+if (new URLSearchParams(location.search).has('new')) {
+  let n = book.notes.find((x) => !x.transcript.trim() && !x.phrases.length && !(x.draft || '').trim());
+  if (!n && book.notes.length < MAX_NOTES) { n = blankNote(); book.notes.push(n); }
+  if (n) { if (n.mode !== 'spill') n.mode = 'spill'; openNote(n); }
+  history.replaceState(null, '', location.pathname);
+}
 
 el.transcript.value = state.transcript;
 state.phrases.forEach((p) => { rendered.add(p.id); painted.add(p.id); });   // nothing sweeps in on reload
