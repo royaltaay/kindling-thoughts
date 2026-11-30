@@ -2,12 +2,23 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "kindling-tip",
+      "date": "2026-11-30",
+      "area": "motion",
+      "title": "Only the top of the flame burns",
+      "supersedes": "burning-flame",
+      "decision": "On the first page the flame's dots rise into place and then the body holds its drawn shape. Only the top burns: the dots of the tip and the small tongue go out for a beat and catch again, and sparks lift off them, climbing the dot grid a cell at a time, drifting sideways and shrinking as they fade, a few of them in the accent. At most five sparks are in the air, it steps about 8 times a second, and it stops when the first page is gone or the tab is hidden. With reduced motion it stays still.",
+      "why": "When the whole flame swayed, the mark lost its shape. Keeping the body still and letting only the top catch and throw sparks reads as kindling taking light, and the logo stays recognisable."
+    },
+    {
       "id": "burning-flame",
       "date": "2026-11-30",
       "area": "motion",
       "title": "The flame on the first page burns",
       "decision": "On the first page the flame is 64px and alive. Its drawn dots rise into place, then hand over to a burning version on the same 11 × 11 dot grid: a flame shape sways (the tip whips, the base holds) and licks upward through a drifting noise field, so dots catch and go out like fire, and the hottest dots in its heart burn in the accent. It updates about 14 times a second with each dot easing between frames, and stops whenever the first page is gone or the tab is hidden. With reduced motion it stays as the still mark.",
-      "why": "A slow glow read as decoration. Dots catching and going out make the mark feel like fire while staying in the same dot vocabulary as the ideas."
+      "why": "A slow glow read as decoration. Dots catching and going out make the mark feel like fire while staying in the same dot vocabulary as the ideas.",
+      "status": "superseded",
+      "supersededBy": "kindling-tip"
     },
     {
       "id": "first-page-quiet",

@@ -1305,15 +1305,14 @@ body.controls-in .dock { animation: controls-in 520ms var(--ease) both; }
 body.controls-in .bar .crumb, body.controls-in .bar #noteTitle { animation: controls-in 520ms var(--ease) 80ms both; }
 @keyframes controls-in { from { opacity: 0; translate: 0 10px; } }
 
-/* The flame on the first page: dots rise in from the bottom row up, then the drawn mark hands over
-   to a burning one on the same grid (app.js), whose dots catch and go out like fire. */
+/* The flame on the first page: dots rise in from the bottom row up; then the body holds and only the
+   top burns. Tip dots go out and catch again, and sparks climb out above the mark (app.js). */
+.hero-mark { overflow: visible; }
 .hero-mark circle { transform-box: fill-box; transform-origin: center;
   animation: dot-rise 560ms cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc((48 - var(--y, 24)) * 14ms); }
 @keyframes dot-rise { from { opacity: 0; transform: translateY(6px) scale(.4); } }
-.hero-mark > g:not(.fire) { transition: opacity 500ms var(--ease); }
-.hero-mark.burning > g:not(.fire) { opacity: 0; }
-.hero-mark .fire circle { animation: none; fill: currentColor; opacity: 0; transform: scale(.5);
-  transition: opacity 160ms linear, transform 220ms var(--ease), fill 260ms linear; }
-.hero-mark .fire circle.lit { opacity: 1; transform: none; }
-.hero-mark .fire circle.hot { opacity: 1; transform: none; fill: var(--accent); }
+.hero-mark circle.out { opacity: .15; transition: opacity 90ms linear; }
+.hero-mark circle:not(.out) { transition: opacity 160ms linear; }
+.hero-mark .sparks circle { animation: none; fill: currentColor; transition: opacity 130ms linear; }
+.hero-mark .sparks circle.hot { fill: var(--accent); }
 @media (prefers-reduced-motion: reduce) { .hero-mark circle { animation: none; } body.controls-in .dock, body.controls-in .bar .crumb, body.controls-in .bar #noteTitle { animation: none; } }
