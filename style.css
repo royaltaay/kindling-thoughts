@@ -1471,3 +1471,10 @@ body.listening #transcript { min-height: 0 !important; }   /* words in progress 
 #marks[aria-pressed="true"] .tool-icon path:not(.slash), #marks[aria-pressed="true"] .tool-icon circle { opacity: .45; }
 .dock .tool:active, .dock .icon-btn:active { transform: scale(.94) !important; }
 @media (prefers-reduced-motion: reduce) { #marks .slash { transition: none; } }
+
+/* The status line never stacks over the placeholder: with nothing said, the message is the placeholder;
+   with text, it's the quiet line under the text. On a phone, the drawer's preview carries it when empty. */
+@media (min-width: 761px) { .pane-spill .grab .status { display: none !important; } }
+@media (max-width: 760px) { body:has(#transcript:placeholder-shown) .grab .status { visibility: hidden; } }
+body:not(.listening) .interim:empty::before { content: attr(data-msg); color: var(--soft); font-family: inherit; }
+body:has(#transcript:placeholder-shown):not(.listening) .interim:empty::before { content: none; }

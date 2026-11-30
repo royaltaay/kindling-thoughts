@@ -79,7 +79,18 @@ growOnShow.observe(el.transcript);
 
 /* ---------- status: one line, next to what you said ---------- */
 const msg = { mic: '', picker: '' };
-function status(kind, text) { msg[kind] = text; el.status.textContent = msg.mic || msg.picker; refreshBlank(); }
+// One line speaks for the page. With nothing said yet, it's the placeholder itself; once there's text,
+// it's the quiet line just under it (where words in progress appear). Never two lines at once.
+const HINT = 'Press the mic and talk, or type here. Don’t tidy it up.';
+function status(kind, text) {
+  msg[kind] = text;
+  const m = msg.mic || msg.picker;
+  el.status.textContent = m;
+  el.transcript.placeholder = m ? (msg.mic ? m.replace(/\.?$/, '') + ', or type here.' : m) : HINT;
+  el.interim.dataset.msg = m;
+  if (typeof showPeek === 'function') showPeek();
+  refreshBlank();
+}
 
 // A transition the browser skips (tab hidden, another one starting) still applies its change; don't report it as an error.
 const quiet = (vt) => { vt.ready.catch(() => {}); vt.updateCallbackDone.catch(() => {}); vt.finished.catch(() => {}); return vt; };
@@ -636,10 +647,12 @@ addEventListener('scroll', () => placeAlt(), { passive: true });
 let typeT;
 function showPeek() {
   const tail = (state.transcript + (el.interim.textContent ? ' ' + el.interim.textContent : '')).trim();
-  el.peek.innerHTML = `<span>${esc(tail ? tail.slice(-260) : listening ? 'Go ahead…' : 'Press the mic and talk, or tap here to type.')}</span>`;   // a span, so the live cursor can follow the last word
+  const m = msg.mic || msg.picker;
+  el.peek.innerHTML = `<span>${esc(tail ? tail.slice(-260) : listening ? 'Go ahead…' : m ? (msg.mic ? m.replace(/\.?$/, '') + ', or tap here to type.' : m) : 'Press the mic and talk, or tap here to type.')}</span>`;   // a span, so the live cursor can follow the last word
   el.peek.classList.toggle('is-empty', !tail);
 }
 el.transcript.addEventListener('input', () => {
+  if (msg.mic && !listening) status('mic', '');   // typing instead: a mic problem no longer needs saying
   state.transcript = el.transcript.value; grow(el.transcript); showPeek(); refreshBlank(); weigh(); paintSaid();
   cancelAdvance();
   clearTimeout(typeT); typeT = setTimeout(() => pull(model === 'off' ? false : /[.!?\n]\s*$/.test(state.transcript), 1200), 450); save();
