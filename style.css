@@ -1673,3 +1673,13 @@ body.in-library .dock { visibility: hidden !important; opacity: 0 !important; po
 
 /* the notes page is laid out with display: grid !important, so its hidden state must win too */
 .library[hidden] { display: none !important; }
+
+/* Phone sheets cast a shadow made of shade, not ink: in dark mode an ink shadow glowed white above the
+   drawer. A hairline still marks the edge. */
+@media (max-width: 760px) {
+  .pane-spill, .settings { box-shadow: 0 -1px 0 color-mix(in srgb, var(--ink) 8%, transparent), 0 -12px 32px -16px rgba(0, 0, 0, .22) !important; }
+  :root[data-dark] .pane-spill, :root[data-dark] .settings { box-shadow: 0 -1px 0 color-mix(in srgb, var(--ink) 10%, transparent), 0 -14px 32px -12px rgba(0, 0, 0, .6) !important; }
+  /* the gathering pill sits low, just above the drawer's peek, in the space under the list */
+  .kindling { top: auto !important; bottom: calc(var(--dock) + var(--peek) + 12px) !important; animation-name: kindle-in !important; }
+  body:has(.pane-spill.open) .kindling { bottom: calc(var(--dock) + 12px) !important; }
+}

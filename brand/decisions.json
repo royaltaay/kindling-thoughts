@@ -2,11 +2,19 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "sheet-shadow-shade",
+      "date": "2026-11-30",
+      "area": "visual",
+      "title": "Phone sheets cast shade, not ink",
+      "decision": "The phone's transcript drawer and Settings sheet use a dark shadow with a faint hairline edge, instead of a shadow tinted with the ink colour, which glowed white above the drawer in dark mode.",
+      "why": "A shadow should read as depth in both modes; an ink-coloured one turns into a glow when ink is light."
+    },
+    {
       "id": "gathering-flame",
       "date": "2026-11-30",
       "area": "motion",
       "title": "The flame shows the model working",
-      "decision": "While the model reads what you said, the flame catches: in a small pill that floats just above the bar on a desk (just under the header on a phone, clear of the transcript's peek), a copy of the dot flame beside \"Gathering your thoughts…\" lights from its blue heart outward and settles back, looping every 1.6s; the flame in the header does the same at the same moment. Both settle the instant the ideas arrive, and the old status line no longer says \"Picking out your ideas…\". With reduced motion the flame simply holds its glow.",
+      "decision": "While the model reads what you said, the flame catches: in a small pill that floats just above the bar on a desk (on a phone, just above the transcript drawer, in the space under the list), a copy of the dot flame beside \"Gathering your thoughts…\" lights from its blue heart outward and settles back, looping every 1.6s; the flame in the header does the same at the same moment. Both settle the instant the ideas arrive, and the old status line no longer says \"Picking out your ideas…\". With reduced motion the flame simply holds its glow.",
       "why": "The gathering step was nearly invisible: a faint line of text. The flame catching is the product's name made literal, and it shows work happening where your eyes are."
     },
     {
