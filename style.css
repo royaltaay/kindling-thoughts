@@ -1366,3 +1366,8 @@ html.from-first body.controls-in .dock, html.from-first body.controls-in .bar .c
   html.from-first::view-transition-old(first-page) { animation: none; opacity: 0; }
   html.from-first::view-transition-new(root) { animation: first-in 150ms linear both; }
 }
+
+/* The flame is the headline's full stop: it sits on the baseline where the period would be, sized to the
+   type, and burns from there. The real period stays for screen readers. */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+body.blank .empty h1 .hero-mark { display: inline-block; width: .72em; height: .72em; margin: 0 0 0 .04em !important; vertical-align: baseline; }

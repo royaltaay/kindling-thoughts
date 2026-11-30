@@ -2,6 +2,14 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "flame-full-stop",
+      "date": "2026-11-30",
+      "area": "visual",
+      "title": "The flame is the headline's full stop",
+      "decision": "On the first page the dot flame no longer sits above the headline. It is the full stop of \"Think out loud\": sized to the type (about seven tenths of the type size), sitting on the baseline a hair after the d, and burning there, its top dots breaking off and rising above the line. Screen readers still get a real period.",
+      "why": "A dotted flame ending the sentence says the same thing as a mark above it with one element fewer, and ties the name, the mark and the invitation into one line."
+    },
+    {
       "id": "flame-wisps",
       "date": "2026-11-30",
       "area": "motion",
