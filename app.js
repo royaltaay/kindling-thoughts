@@ -91,10 +91,17 @@ function refreshBlank(now = false) {
   const apply = () => {
     document.body.classList.toggle('blank', b);
     // Leaving the first page, the controls arrive with a short rise rather than blinking on.
-    if (!b && !first) { document.body.classList.add('controls-in'); setTimeout(() => document.body.classList.remove('controls-in'), 700); }
+    if (!b && !first) { document.body.classList.add('controls-in'); setTimeout(() => document.body.classList.remove('controls-in'), 1000); }
   };
   // A hidden tab can't run a view transition, and the browser may drop the change with it; apply directly there.
-  if (now || first || travelling || document.hidden || !document.startViewTransition) apply(); else quiet(document.startViewTransition(apply));
+  if (first || travelling || document.hidden || !document.startViewTransition || (now && b)) { apply(); return null; }
+  // Leaving the first page is one gesture: the page lifts away, then the working view settles in under
+  // it and the controls rise. Coming back to it is a plain crossfade.
+  const root = document.documentElement;
+  if (!b) { root.classList.add('from-first'); clearTimeout(refreshBlank.t); }
+  const vt = quiet(document.startViewTransition(apply));
+  if (!b) vt.finished.finally(() => { refreshBlank.t = setTimeout(() => root.classList.remove('from-first'), 400); });
+  return vt;
 }
 
 /* ---------- the flame on the first page ----------
@@ -637,9 +644,11 @@ function say(text) {
 
 // The sample "talks" one line at a time so you can watch phrases land.
 $('typeIt').addEventListener('click', () => {
-  typing = true; refreshBlank(true);          // straight away, so the field can take focus
-  if (phone.matches) openSheet(true);
-  el.transcript.focus();
+  typing = true;
+  const vt = refreshBlank(true);
+  const ready = () => { if (phone.matches) openSheet(true); el.transcript.focus({ preventScroll: true }); };
+  // the field is on the page once the new view is in place; focus it then (or at once, with no transition)
+  if (vt) vt.updateCallbackDone.then(ready, ready); else ready();
 });
 // The sample plays on timers; switching notes (or starting it again) cancels the rest.
 let sampleTimers = [];

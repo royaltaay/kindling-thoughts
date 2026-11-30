@@ -1300,7 +1300,7 @@ body.blank .hero-mark { width: 64px; margin: 0 auto 20px; }
 /* The first page is only the flame, the words and the one action: the bottom controls and the
    note's title wait until you've started. They rise in when you do. */
 body.blank .dock { visibility: hidden !important; opacity: 0 !important; }
-body.blank .bar .crumb, body.blank .bar #noteTitle { display: none; }
+body.blank .bar .crumb, body.blank .bar #noteTitle { display: none !important; }
 body.controls-in .dock { animation: controls-in 520ms var(--ease) both; }
 body.controls-in .bar .crumb, body.controls-in .bar #noteTitle { animation: controls-in 520ms var(--ease) 80ms both; }
 @keyframes controls-in { from { opacity: 0; translate: 0 10px; } }
@@ -1347,3 +1347,25 @@ body.blank .hero-mark { margin: 0 0 20px -6px; }
 [data-look="poster"] .empty p, .empty p { margin-left: 0; }
 .starts { justify-content: start; }
 .start-talk { justify-self: start; }
+/* …and that column sits in the middle of the window, a little above true centre so it reads as centred. */
+body.blank .stage { display: grid !important; grid-template-columns: minmax(0, 30rem) !important; justify-content: center; align-content: center;
+  min-height: calc(100svh - var(--bar)); max-width: none !important; margin: 0 !important; padding: 0 var(--gutter) 8vh !important; }
+[data-look="poster"] body.blank .empty, body.blank .empty { margin: 0 !important; padding-top: 0 !important; }
+[data-look="poster"] body.blank .rail, body.blank .rail { margin-left: 0 !important; padding-left: 0 !important; }
+/* the flame's first dots sit 8/48 in from its box; pull it back so the dots, not the box, meet the edge */
+body.blank .hero-mark { margin-left: calc(var(--hero, 64px) * -6.24 / 48) !important; }
+
+/* Leaving the first page: the page lifts away, then the working view settles in under it and the
+   controls rise once it has gone. */
+body.blank .empty { view-transition-name: first-page; }
+html.from-first::view-transition-old(first-page) { animation: first-out 360ms cubic-bezier(.4, 0, .2, 1) both; }
+@keyframes first-out { to { opacity: 0; transform: translateY(-16px); } }
+html.from-first::view-transition-old(root) { animation: none; opacity: 0; }
+html.from-first::view-transition-new(root) { animation: first-in 460ms var(--ease) 220ms both; }
+@keyframes first-in { from { opacity: 0; } }
+html.from-first::view-transition-new(said) { animation-delay: 260ms; }
+html.from-first body.controls-in .dock, html.from-first body.controls-in .bar .crumb, html.from-first body.controls-in .bar #noteTitle { animation-delay: 240ms; }
+@media (prefers-reduced-motion: reduce) {
+  html.from-first::view-transition-old(first-page) { animation: none; opacity: 0; }
+  html.from-first::view-transition-new(root) { animation: first-in 150ms linear both; }
+}
