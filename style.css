@@ -1424,3 +1424,35 @@ body.listening #transcript { min-height: 0 !important; }   /* words in progress 
   .mic[aria-pressed="true"] .i-stop { transform: translateY(-8px) scale(.6) !important; }
   .mic-time { right: auto; left: 50%; top: auto; bottom: 11px; translate: -50% 0; font-size: 11px; }
 }
+
+/* Inside the pill everything nests: each icon is a 40px circle set 10px in from the 60px pill, so its
+   rounding is concentric with the pill's ends, and hover fills that circle. Settings grows up out of the
+   bar: the panel is the bar's width with the same generous rounding, sits just above it, and unrolls
+   upward from the bar's edge. Its button stays filled while it's open. */
+@media (min-width: 761px) {
+  .dock .icon-btn, .dock .tool { width: 40px !important; height: 40px !important; padding: 0 !important; border-radius: 999px !important; justify-content: center; }
+  .dock .icon-btn:hover, .dock .tool:hover, #settingsBtn[aria-expanded="true"] { background: var(--wash); color: var(--ink); }
+  .dock .icon-btn:focus-visible, .dock .tool:focus-visible, .dock .mode:focus-visible { border-radius: 999px; outline-offset: 2px; }
+  .dock .tool-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  #settings {
+    left: 0 !important; right: 0 !important; margin: 0 auto !important; bottom: calc(16px + 60px + 8px) !important;
+    width: min(600px, calc(100vw - 32px)) !important; border-radius: 28px !important;
+    transform-origin: 50% 100% !important; transform: translateY(10px) !important; opacity: 0;
+    clip-path: inset(100% 0 0 0 round 28px) !important;
+    transition: clip-path 200ms var(--ease), opacity 160ms var(--ease), transform 220ms var(--ease) !important;
+  }
+  #settings.open { transform: none !important; opacity: 1; clip-path: inset(0 0 0 0 round 28px) !important;
+    transition: clip-path 420ms cubic-bezier(.32, .72, 0, 1), opacity 180ms var(--ease), transform 420ms cubic-bezier(.32, .72, 0, 1) !important; }
+  #settings .set-head { padding-top: 22px; }
+}
+@media (min-width: 761px) and (prefers-reduced-motion: reduce) {
+  #settings, #settings.open { clip-path: none !important; transform: none !important; transition: opacity 150ms linear !important; }
+}
+@media (min-width: 761px) {
+  /* the reveal clips shadows, so the panel's edge is a hairline, like the bar's */
+  #settings { border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent) !important; }
+  /* everything inside is rounded to match the bar: pills and circles, no squared corners */
+  #settings .seg, #settings .seg-thumb, #settings .set-field, #settings .set-field input, #settings .set-field button, #settings .set-done { border-radius: 999px !important; }
+  #settings .swatch { border-radius: 50% !important; }
+}
