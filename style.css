@@ -1639,3 +1639,27 @@ body.in-library .dock { visibility: hidden !important; opacity: 0 !important; po
     box-shadow: 0 0 28px 12px color-mix(in srgb, var(--paper) 85%, transparent), 0 12px 32px rgba(0, 0, 0, .5) !important;
   }
 }
+
+/* ================= gathering =================
+   While the model reads what you said, the flame catches: its dots light from the blue heart outward
+   and settle back, over and over (the hover's motion, looping), beside "Gathering your thoughts…" where
+   the next ideas will land, and in the header too. Reduced motion: the flame simply holds its glow. */
+.kindling { display: flex; align-items: center; gap: 10px; margin-top: calc(var(--u) * 3); padding-left: 28px;
+  font-size: var(--s14); font-weight: 600; color: var(--soft); animation: appear var(--t) var(--ease) both; }
+.kindling[hidden] { display: none; }
+.kindling-mark { width: 24px; height: 24px; flex: none; color: var(--ink); overflow: visible; }
+.kindling-mark g[fill="currentColor"] circle, body.thinking .wm-flame g[fill="currentColor"] circle {
+  animation: catch 1.6s var(--ease) infinite; animation-delay: calc(var(--in, 0) * 1ms); }
+.kindling-mark g:not([fill="currentColor"]) circle, body.thinking .wm-flame g:not([fill="currentColor"]) circle {
+  animation: ember 1.6s var(--ease) infinite; animation-delay: calc(var(--in, 0) * 1ms); }
+@keyframes catch { 0%, 100% { fill: currentColor; } 30%, 55% { fill: var(--accent); } }
+@keyframes ember { 0%, 100% { opacity: 1; } 45% { opacity: .55; } }
+@keyframes appear { from { opacity: 0; } }
+@media (max-width: 760px) { body[data-mode="write"] .kindling { display: none; } .kindling { padding-left: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .kindling-mark circle, body.thinking .wm-flame circle { animation: none !important; }
+  .kindling-mark g[fill="currentColor"] circle, body.thinking .wm-flame g[fill="currentColor"] circle { fill: var(--accent); }
+}
+
+/* the notes page is laid out with display: grid !important, so its hidden state must win too */
+.library[hidden] { display: none !important; }

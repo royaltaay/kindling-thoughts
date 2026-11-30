@@ -133,7 +133,9 @@ function refreshBlank(now = false) {
    the heart first, then outward (about 9ms per unit of distance, ~0.3s to the tip); cooling runs the
    other way at two thirds the pace. */
 {
-  const dots = [...document.querySelectorAll('.wm-flame circle')];
+  // the "gathering" flame under the ideas is the same mark, so it lights the same way
+  document.querySelector('.kindling-mark').innerHTML = document.querySelector('.wm-flame').innerHTML;
+  const dots = [...document.querySelectorAll('.wm-flame circle, .kindling-mark circle')];
   const dist = dots.map((c) => Math.hypot(+c.getAttribute('cx') - 24, +c.getAttribute('cy') - 35));
   const far = Math.max(...dist);
   dots.forEach((c, i) => { c.style.setProperty('--in', Math.round(dist[i] * 9)); c.style.setProperty('--out', Math.round((far - dist[i]) * 6)); });
@@ -227,11 +229,18 @@ function pageNow() {
   if (loose.length) out.push({ name: '', ideas: loose });
   return out.filter((t) => t.ideas.length);
 }
+// While the model is gathering, the flame shows it: under the ideas, where the new ones will land, a small
+// flame catches light from its blue heart outward, again and again, and the flame in the header does the
+// same. Both settle the moment the ideas arrive.
+function thinking(on) {
+  document.body.classList.toggle('thinking', on);
+  $('kindling').hidden = !on;
+}
 async function pullModel() {
   const text = state.transcript.trim();
   if (!text || text === asked) return;
   if (inFlight) { again = true; return; }
-  inFlight = true; asked = text; status('picker', 'Picking out your ideas…');
+  inFlight = true; asked = text; status('picker', ''); thinking(true);
   try {
     const r = await fetch('/api/extract', {
       method: 'POST', headers: { 'content-type': 'application/json', 'x-access-code': pref('spill.access', '') },
@@ -257,7 +266,7 @@ async function pullModel() {
     pullLocal(true);
   } finally {
     inFlight = false;
-    if (again) { again = false; pullModel(); }
+    if (again) { again = false; pullModel(); } else thinking(false);
   }
 }
 function pull(includeTail, wait = 900) {
