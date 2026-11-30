@@ -1620,7 +1620,7 @@ body.in-library .dock { visibility: hidden !important; opacity: 0 !important; po
 :root[data-look][data-size="l"] { --fs-prose: 20px; --fs-said: 18px; }
 @media (max-width: 760px) {
   :root[data-look] { --fs-prose: 17px; --fs-said: 16px; }
-  :root[data-look][data-size="s"] { --fs-prose: 15px; --fs-said: 15px; }
+  :root[data-look][data-size="s"] { --fs-prose: 16px; --fs-said: 16px; }   /* 16px floor: iOS zooms into smaller fields */
   :root[data-look][data-size="l"] { --fs-prose: 19px; --fs-said: 17px; }
 }
 [data-look="poster"] :is(#transcript, .said-mirror, .peek, .interim) { font-size: var(--fs-said); }

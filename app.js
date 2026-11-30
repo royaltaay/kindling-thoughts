@@ -70,7 +70,7 @@ let state = book.notes.find((n) => n.id === book.current) || book.notes[0];
 
 // ?home is a scratch first page for trying the start over and over: it always opens on the first
 // page, and nothing done there is saved, so it never touches your notes and a reload starts it fresh.
-const scratch = new URLSearchParams(location.search).has('home') || location.pathname === '/home';
+let scratch = new URLSearchParams(location.search).has('home') || location.pathname === '/home';
 let saveT;
 const save = () => { clearTimeout(saveT); saveT = setTimeout(() => {
   state.updated = Date.now(); book.current = state.id;
@@ -268,8 +268,8 @@ async function pullModel() {
     else status('picker', 'Model didn’t answer. Used the basic picker.');
     pullLocal(true);
   } finally {
-    inFlight = false;
-    if (again) { again = false; pullModel(); } else thinking(false);
+    inFlight = false; thinking(false);
+    if (again) { again = false; pullModel(); }      // turns it back on only if it actually asks again
   }
 }
 function pull(includeTail, wait = 900) {
@@ -685,6 +685,7 @@ async function writeSample() {
   SAMPLE_DRAFT.forEach((block, i) => sampleTimers.push(setTimeout(() => {
     if (!stillSample() || state.mode !== 'write' || ed.editor.getHTML() !== last) return stopSample();
     html += block; ed.editor.commands.setContent(html, { emitUpdate: true }); last = ed.editor.getHTML();
+    state.sampleDraft = state.draft;                 // so /new can still tell this note holds only the sample
   }, i * (still.matches ? 250 : 650))));
 }
 // The sample plays on timers; switching notes (or starting it again) cancels the rest.
@@ -759,22 +760,28 @@ fetch('/api/transcribe').then((r) => (r.ok ? r.json() : null)).then((c) => {
 // The first page's one button starts the mic straight away and the working view opens around it;
 // you can type there too. Where this browser can't listen, it starts typing instead.
 $('startTalk').addEventListener('click', () => (voice !== 'none' ? el.mic.click() : startTyping()));
+let listeningWith = null;   // the engine that's actually running, whatever the mode says now
 el.mic.addEventListener('click', async () => {
   if (!listening) paraNext = true;                  // talking again starts a new paragraph
   if (listening) {
+    const note = state, engine = listeningWith; listeningWith = null;
     setListening(false); status('mic', '');
-    if (voice === 'server') await recorder?.finish(); else rec?.stop();
-    afterTalk(); return;
+    if (engine === 'server') await recorder?.finish(); else rec?.stop();
+    if (state === note) afterTalk();                // switched notes while stopping: leave the new one alone
+    return;
   }
   cancelAdvance();
+  listeningWith = voice;
   if (voice === 'server') startRecording(); else startBrowserVoice();
 });
 
 function startBrowserVoice() {
+  const note = state;
   rec = new SR();
   rec.continuous = true; rec.interimResults = true; rec.lang = navigator.language || 'en-US';
   let heardAt = 0;
   rec.onresult = (e) => {
+    if (state !== note) return;                     // a late result for a note you've left
     const now = performance.now();
     if (heardAt && now - heardAt > PARA_PAUSE) paraNext = true;   // a real pause before these words
     heardAt = now;
@@ -798,18 +805,22 @@ function startBrowserVoice() {
 /* Recording for a speech-to-text service. Speech is cut into pieces at natural pauses (or every 20s), so
    each piece is a whole phrase and text arrives as you go. Pieces are sent as they're cut and written
    in the order they were spoken, whatever order the answers come back in. Silence is never sent. */
-let recorder = null;
+let recorder = null, recStarting = false;
 async function startRecording() {
+  if (recorder || recStarting) return;              // one recorder at a time
+  recStarting = true;
   let stream;
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
-  catch (e) { status('mic', e?.name === 'NotAllowedError' ? 'Mic blocked. Allow it for this page.' : 'No microphone found.'); return; }
+  catch (e) { recStarting = false; listeningWith = null; status('mic', e?.name === 'NotAllowedError' ? 'Mic blocked. Allow it for this page.' : 'No microphone found.'); return; }
+  recStarting = false;
+  const note = state;                               // what's said now belongs to this note
   const type = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm'].find((t) => MediaRecorder.isTypeSupported(t)) || '';
   const ctx = new AudioContext(), meter = ctx.createAnalyser();
   meter.fftSize = 1024; ctx.createMediaStreamSource(stream).connect(meter);
   const wave = new Float32Array(meter.fftSize);
   let piece = null, floor = 0.01, quietSince = 0, seq = 0, next = 0, failed = false, spokeAt = 0;
   const results = new Map(), pending = new Set(), paras = new Map();   // piece -> starts a paragraph
-  const write = () => { while (results.has(next)) { const t = results.get(next); results.delete(next); next++; if (t?.text) say(t.text, t.para); } el.interim.textContent = pending.size ? '…' : ''; showPeek(); };
+  const write = () => { while (results.has(next)) { const t = results.get(next); results.delete(next); next++; if (t?.text && state === note) say(t.text, t.para); } el.interim.textContent = pending.size ? '…' : ''; showPeek(); };
   const send = (blob, n) => {
     const job = fetch('/api/transcribe', { method: 'POST', headers: { 'content-type': blob.type || 'audio/webm', 'x-access-code': pref('spill.access', '') }, body: blob })
       .then(async (r) => {
@@ -835,7 +846,8 @@ async function startRecording() {
   const cut = (more) => new Promise((done) => {
     const p = piece; if (!p) return done();
     p.r.onstop = () => { paras.set(p.n, !!p.para); if (p.heard) send(new Blob(p.chunks, { type: p.r.mimeType || type }), p.n); else results.set(p.n, null); write(); done(); };
-    p.r.stop(); piece = null;
+    if (p.r.state === 'inactive') p.r.onstop(); else p.r.stop();   // a recorder that already stopped itself still finishes
+    piece = null;
     if (more) begin();
   });
   // listen for pauses: a piece ends after 0.7s of quiet once someone has spoken for at least 1.5s
@@ -854,10 +866,14 @@ async function startRecording() {
   begin(); setListening(true); status('mic', '');
   recorder = {
     async finish() {
-      clearInterval(tick); await cut(false);
+      const me = recorder;
+      clearInterval(tick);
+      try { await cut(false); } finally {
+        stream.getTracks().forEach((t) => t.stop()); ctx.close().catch(() => {});   // the mic is released at once
+      }
+      if (recorder === me) recorder = null;         // free to start again while the last pieces finish
       await Promise.all([...pending]);
-      stream.getTracks().forEach((t) => t.stop()); ctx.close().catch(() => {});
-      recorder = null; el.interim.textContent = '';
+      if (!recorder) el.interim.textContent = '';
     },
   };
 }
@@ -1230,6 +1246,7 @@ function showLibrary(on) {
   if (on) setTimeout(() => library.querySelector('.current .lib-open')?.focus({ preventScroll: true, focusVisible: false }), 50);   // ready for the keyboard, no ring after a click
 }
 function openNote(n) {
+  if (scratch && book.notes.includes(n)) scratch = false;   // a real note opened from /home saves as usual
   if (listening) el.mic.click();
   stopSample(); state = n; book.current = n.id;
   rendered.clear(); painted.clear(); cancelAdvance(); sampling = false; usedBefore = new Set(); asked = ''; typing = false; msg.mic = ''; status('picker', '');
@@ -1289,7 +1306,7 @@ if (scratch) openNote(blankNote());
 if (new URLSearchParams(location.search).has('new') || location.pathname === '/new') {
   let n = book.notes.find((x) => !x.transcript.trim() && !x.phrases.length && !(x.draft || '').trim());
   // a note that only holds the sample is disposable: clear it rather than make another
-  const sampleOnly = book.notes.find((x) => x.transcript.trim() && SAMPLE.startsWith(x.transcript.trim()) && !(x.draft || '').trim());
+  const sampleOnly = book.notes.find((x) => x.transcript.trim() && SAMPLE.startsWith(x.transcript.trim()) && (!(x.draft || '').trim() || x.draft === x.sampleDraft));
   if (!n && sampleOnly) n = Object.assign(sampleOnly, { ...blankNote(), id: sampleOnly.id, created: sampleOnly.created });
   if (!n) { n = blankNote(); book.notes.push(n); }   // asked for by address, so it may go past the usual limit
   n.mode = 'spill'; openNote(n);
