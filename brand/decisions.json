@@ -53,7 +53,7 @@
       "area": "interaction",
       "title": "The first page is only what matters",
       "supersedes": "first-page",
-      "decision": "Everything from the first-page decision stands, with two changes. On the first page the bottom controls (settings, Talk and Write, the mic, hide marks) and the note's title are hidden; only the wordmark stays at the top. When you start talking or typing, the controls and title rise in over about half a second.",
+      "decision": "Everything from the first-page decision stands, with three changes. The page is one left-aligned column, centred on the page as a block: flame, headline, line, action and links share one left edge. On the first page the bottom controls (settings, Talk and Write, the mic, hide marks) and the note's title are hidden; only the wordmark stays at the top. When you start talking or typing, the controls and title rise in over about half a second.",
       "why": "A second set of controls competed with the one action the page asks for. The animated flame gives the page a quiet sign of life without adding anything to read."
     },
     {

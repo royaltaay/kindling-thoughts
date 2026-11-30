@@ -1339,3 +1339,11 @@ body.blank .rail { max-height: none !important; overflow: visible !important; pa
 }
 .tn-last { white-space: nowrap; }
 .theme-name .theme-count { margin-left: 10px; letter-spacing: .02em; }
+
+/* The first page reads as one left-aligned column, centred on the page as a block: flame, headline,
+   line, action and the two quiet links all share one left edge. */
+[data-look="poster"] body.blank .empty, body.blank .empty { text-align: left; max-width: 30rem; }
+body.blank .hero-mark { margin: 0 0 20px -6px; }
+[data-look="poster"] .empty p, .empty p { margin-left: 0; }
+.starts { justify-content: start; }
+.start-talk { justify-self: start; }
