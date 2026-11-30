@@ -7,7 +7,7 @@
       "area": "interaction",
       "title": "Settings grows out of the bar",
       "supersedes": "settings-native",
-      "decision": "On a desk, everything in the floating bar nests: each icon is a 40px circle set 10px in from the 60px pill, so its rounding is concentric with the bar's ends, and hover fills that circle instead of a square. Settings opens as part of the bar: a panel the bar's exact width, with matching generous rounding and a hairline edge, sitting just above it and unrolling upward from the bar's edge; its button stays filled while it's open. Inside, every control matches: pill segmented control, pill field and Save, circular accent swatches. On a phone Settings stays a bottom sheet.",
+      "decision": "On a desk, everything in the floating bar nests: each icon is a 40px circle set 10px in from the 60px pill, so its rounding is concentric with the bar's ends, and hover fills that circle instead of a square. Settings opens as part of the bar: a panel the bar's exact width, with matching generous rounding and a hairline edge, sitting just above it and unrolling upward from the bar's edge; its button stays filled while it's open. Inside, every control matches: pill segmented control, pill field and Save, circular accent swatches. On a phone Settings stays a bottom sheet. Every circle sits exactly 10px from the bar's edge on all four sides (the bar's 1px border counts), and the two tools on the right are an even pair 4px apart. Hiding marks draws a slash across the eye rather than squashing it.",
       "why": "Square hover states and a separate card inside a fully rounded bar read as two systems. A menu that comes up out of the control that opened it, in the same shape, feels like one object."
     },
     {

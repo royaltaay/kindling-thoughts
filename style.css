@@ -1456,3 +1456,18 @@ body.listening #transcript { min-height: 0 !important; }   /* words in progress 
   #settings .seg, #settings .seg-thumb, #settings .set-field, #settings .set-field input, #settings .set-field button, #settings .set-done { border-radius: 999px !important; }
   #settings .swatch { border-radius: 50% !important; }
 }
+
+/* The bar's ends are exact: the side groups sit inside its 10px inset (an older rule pulled them out to
+   the edge), so the first and last circles are concentric with the rounded ends, and the two tools on
+   the right sit as an even pair. Hiding marks no longer squashes the eye: a slash draws across it. */
+@media (min-width: 761px) {
+  .dock .dock-left, .dock .dock-right { margin: 0 !important; gap: 4px; }
+  .dock, body[data-mode="write"] .dock { padding: 0 9px !important; }   /* 1px border + 9px = the same 10px as top and bottom */
+}
+#marks .tool-icon path:not(.slash), #marks .tool-icon circle { transform: none !important; opacity: 1; }
+#marks .slash { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 260ms var(--ease); }
+#marks[aria-pressed="true"] .slash { stroke-dashoffset: 0; }
+#marks[aria-pressed="true"] .tool-icon { opacity: 1; }
+#marks[aria-pressed="true"] .tool-icon path:not(.slash), #marks[aria-pressed="true"] .tool-icon circle { opacity: .45; }
+.dock .tool:active, .dock .icon-btn:active { transform: scale(.94) !important; }
+@media (prefers-reduced-motion: reduce) { #marks .slash { transition: none; } }
