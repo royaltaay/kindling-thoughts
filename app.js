@@ -30,19 +30,15 @@ const SAMPLE_THEMES = [
     { line: 4, label: 'blank dashboard feels like a dead end', cues: ['blank dashboard', 'dead end', 'blank screen', 'empty state'] },
     { line: 4, label: 'should feel like an invitation', cues: ['invitation', 'inviting', 'welcome', 'next step'] }] },
 ];
-// …and the piece the speaker might then write from them, in their own words. It touches every idea, so
-// trying the sample shows the whole loop: each idea ticks off and links to the words that cover it.
+// …and the piece the speaker might then write from them, in their own words: no headings echoing the
+// themes, just prose that touches every idea, so trying the sample shows the whole loop honestly.
 const SAMPLE_DRAFT = [
-  '<h1>Onboarding, rewritten</h1>',
-  '<p>Our onboarding is too long. People sign up excited, then fill out six screens before they see anything real, and the excitement is gone by the time they do.</p>',
-  '<h2>Time to value</h2>',
-  '<p>The first win has to land in under a minute. If that means showing the product working with sample data, we do it.</p>',
-  '<h2>Teaching by doing</h2>',
-  '<p>Nobody reads the tooltips. All that helper copy gets dismissed in a second. So the product has to teach by doing: every first action should show what it does.</p>',
-  '<h2>Simplicity</h2>',
-  '<p>I would rather cut features than explain them. If a setting needs a paragraph to justify it, it shouldn’t be a setting.</p>',
-  '<h2>Empty states</h2>',
-  '<p>A blank dashboard is a dead end. It should be an invitation instead: one clear next step, already half done.</p>',
+  '<h1>The first five minutes</h1>',
+  '<p>We lose most new people before they’ve seen anything. They sign up curious, and we hand them forms: name, team, role, goals, six screens of it. By the time the product appears, the curiosity has gone.</p>',
+  '<p>So the first thing to fix is time. Someone should see it working within a minute of arriving, even if that means running it on sample data until theirs is in.</p>',
+  '<p>We also explain too much. The tooltips get ignored, and honestly I don’t blame anyone. People learn by using things, so the product should be hands-on from the first click and let the result do the explaining.</p>',
+  '<p>Some of what we explain shouldn’t exist at all. I’d sooner trim a feature than write a guide to it, and if one of our settings needs a paragraph to justify itself, that’s the answer.</p>',
+  '<p>And when there’s nothing there yet, the page shouldn’t feel like a dead end. An empty state is the best moment we get to say welcome and point to one clear next step.</p>',
 ];
 let sampling = false;   // true while the transcript is exactly the sample (or the start of it)
 const stillSample = () => sampling && SAMPLE.startsWith(state.transcript.trim());
