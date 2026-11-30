@@ -1305,8 +1305,8 @@ body.controls-in .dock { animation: controls-in 520ms var(--ease) both; }
 body.controls-in .bar .crumb, body.controls-in .bar #noteTitle { animation: controls-in 520ms var(--ease) 80ms both; }
 @keyframes controls-in { from { opacity: 0; translate: 0 10px; } }
 
-/* The flame on the first page: dots rise in from the bottom row up; then the body holds and only the
-   top burns. Tip dots go out and catch again, and sparks climb out above the mark (app.js). */
+/* The flame on the first page: dots rise in from the bottom row up; then its own top dots come away
+   on wisps and their places catch again (app.js). */
 .hero-mark { overflow: visible; }
 .hero-mark circle { transform-box: fill-box; transform-origin: center;
   animation: dot-rise 560ms cubic-bezier(.22, 1, .36, 1) backwards; animation-delay: calc((48 - var(--y, 24)) * 14ms); }
