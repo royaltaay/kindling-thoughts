@@ -1223,3 +1223,23 @@ body[data-mode="write"] .phrase.placed { animation: placed 600ms var(--spring); 
   #settings { opacity: 0 !important; } #settings.open { opacity: 1 !important; }
   .seg-thumb { transition: none; }
 }
+
+/* ================= reading a long page =================
+   The header never cuts the page off with a line. Text dissolves under it through a soft fade,
+   and on a desk, in Write, the header slides away while you read down and returns when you scroll
+   back up, so the draft can use the full height of the window. The idea margin is pinned exactly
+   where it starts, so it never travels before it sticks. */
+.bar, body.scrolled .bar { box-shadow: none; }
+.bar::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 24px; pointer-events: none;
+  background: linear-gradient(to bottom, var(--paper), color-mix(in srgb, var(--paper) 0%, transparent));
+  opacity: 0; transition: opacity var(--t) var(--ease); }
+body.scrolled .bar::after { opacity: 1; }
+@media (max-width: 760px) { .bar { position: relative; } }
+@media (min-width: 761px) {
+  .bar { transition: transform 320ms var(--ease), opacity 600ms var(--ease); }
+  body[data-mode="write"].bar-away .bar { transform: translateY(-100%); }
+  body[data-mode="write"].bar-away .bar::after { opacity: 0; }
+  body[data-mode="write"] .rail { top: calc(var(--bar) + var(--u) * 8);
+    max-height: calc(100vh - var(--bar) - var(--u) * 8 - var(--dock-h, 72px) - 24px); }
+}
+@media (prefers-reduced-motion: reduce) { .bar { transition: opacity 150ms linear; } }

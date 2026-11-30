@@ -2,6 +2,14 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "long-page",
+      "date": "2026-11-30",
+      "area": "interaction",
+      "title": "A long page reads to the top of the window",
+      "decision": "The header no longer ends in a hairline once the page scrolls under it; the text fades out softly beneath it instead. On a desk, in Write, the header slides away as you read down and returns as soon as you scroll back up, so a long draft gets the whole height of the window. The ideas in the margin are pinned exactly where they start, so they never travel before they stick.",
+      "why": "On a long draft the hard line under the header cut the page off and made the writing feel boxed in, and the idea margin drifting up 44px before sticking was movement with no purpose."
+    },
+    {
       "id": "settings-native",
       "date": "2026-11-30",
       "area": "interaction",

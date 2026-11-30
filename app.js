@@ -957,6 +957,12 @@ setMode(state.mode); showPeek();
 requestAnimationFrame(() => { quietSync = false; });
 
 // A hairline under the header appears once the page has scrolled beneath it.
+// In Write on a desk, the header also slides away while you read down and comes back on the way up.
+let lastY = 0;
 for (const scroller of [el.stage, window]) scroller.addEventListener('scroll', () => {
-  document.body.classList.toggle('scrolled', (el.stage.scrollTop || scrollY) > 4);
+  const y = el.stage.scrollTop || scrollY;
+  document.body.classList.toggle('scrolled', y > 4);
+  if (Math.abs(y - lastY) < 6) return;
+  document.body.classList.toggle('bar-away', y > lastY && y > 120);
+  lastY = y;
 }, { passive: true });
