@@ -475,31 +475,40 @@ function drawLines() {
   const live = new Set();
   if (state.mode === 'write' && !phone.matches) {  // on a phone the underline carries it
     const rail = el.rail.getBoundingClientRect(), margin = el.draft.getBoundingClientRect().left - 12, listRight = el.list.getBoundingClientRect().right;
-    const rows = new Map();                        // text line -> how many dots already sit at its margin
+    // First find every line to draw, so ideas that land on the same text line can share it neatly.
+    const top = document.querySelector('.bar').getBoundingClientRect().bottom, floor = document.querySelector('.dock').getBoundingClientRect().top;
+    const todo = [];
     for (const mark of el.draft.querySelectorAll('mark[data-id]')) {
       const li = el.list.querySelector(`[data-id="${mark.dataset.id}"]`), to = mark.getClientRects()[0];
       if (!li || !to) continue;
       const from = li.querySelector('.label, .theme-name').getBoundingClientRect(), cy = from.top + from.height / 2;
       if (cy < rail.top - 4 || cy > rail.bottom + 4) continue;
-      // Only draw to words you can see: not under the header, not behind the dock.
-      const top = document.querySelector('.bar').getBoundingClientRect().bottom, floor = document.querySelector('.dock').getBoundingClientRect().top;
-      if (to.bottom < top || to.top > floor) continue;
-      const row = Math.round(to.top), n = rows.get(row) || 0;
-      rows.set(row, n + 1);
-      // Every line leaves from the column's edge, so none cross the words.
-      const sx = listRight + 8, ex = margin - n * 7, ey = to.top + to.height / 2, k = Math.max(16, (ex - sx) * 0.5);
-      let g = paths.get(mark.dataset.id);
-      if (!g) {
-        g = svg('g', 'link'); g.dataset.id = mark.dataset.id;
-        const ln = svg('path', 'ln'); ln.setAttribute('pathLength', '1');
-        g.append(ln, svg('circle', 'end'));
-        el.lines.appendChild(g); paths.set(mark.dataset.id, g);
-        if (drawn.has(mark.dataset.id)) g.classList.add('seen'); else drawn.add(mark.dataset.id);
-        requestAnimationFrame(() => requestAnimationFrame(() => g.classList.add('on')));
-      }
-      g.firstChild.setAttribute('d', `M${sx},${cy} C${sx + k},${cy} ${ex - k},${ey} ${ex},${ey}`);
-      const dot = g.lastChild; dot.setAttribute('cx', ex); dot.setAttribute('cy', ey); dot.setAttribute('r', 2.5);
-      live.add(mark.dataset.id);
+      if (to.bottom < top || to.top > floor) continue;   // only words you can see: not under the header or behind the bar
+      todo.push({ id: mark.dataset.id, cy, to, row: Math.round(to.top) });
+    }
+    // Ideas that land on the same text line stack their dots down the margin, centred on the line and in
+    // the order their ideas sit in the list, so the curves fan in side by side instead of crossing.
+    const rows = new Map();
+    for (const t of todo) (rows.get(t.row) || rows.set(t.row, []).get(t.row)).push(t);
+    for (const group of rows.values()) {
+      group.sort((a, b) => a.cy - b.cy);
+      const gap = Math.min(7, (group[0].to.height - 4) / Math.max(1, group.length - 1));
+      group.forEach((t, i) => {
+        // Every line leaves from the column's edge, so none cross the words.
+        const sx = listRight + 8, ex = margin, ey = t.to.top + t.to.height / 2 + (i - (group.length - 1) / 2) * gap, k = Math.max(16, (ex - sx) * 0.5);
+        let g = paths.get(t.id);
+        if (!g) {
+          g = svg('g', 'link'); g.dataset.id = t.id;
+          const ln = svg('path', 'ln'); ln.setAttribute('pathLength', '1');
+          g.append(ln, svg('circle', 'end'));
+          el.lines.appendChild(g); paths.set(t.id, g);
+          if (drawn.has(t.id)) g.classList.add('seen'); else drawn.add(t.id);
+          requestAnimationFrame(() => requestAnimationFrame(() => g.classList.add('on')));
+        }
+        g.firstChild.setAttribute('d', `M${sx},${t.cy} C${sx + k},${t.cy} ${ex - k},${ey} ${ex},${ey}`);
+        const dot = g.lastChild; dot.setAttribute('cx', ex); dot.setAttribute('cy', ey); dot.setAttribute('r', 2.5);
+        live.add(t.id);
+      });
     }
   }
   const inDraft = new Set([...el.draft.querySelectorAll('mark[data-id]')].map((m) => m.dataset.id));

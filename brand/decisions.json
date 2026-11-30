@@ -2,6 +2,14 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "lines-stack-on-a-row",
+      "date": "2026-11-30",
+      "area": "visual",
+      "title": "Lines landing on one text line stack down the margin",
+      "decision": "When several ideas are covered on the same line of the draft, their connector dots no longer sit side by side in the margin. They stack vertically, 7px apart (closer if the line is short), centred on that text line and in the order their ideas sit in the list, so the curves fan in side by side without crossing.",
+      "why": "Side-by-side dots bunched the curves into a knot right where they meet the text."
+    },
+    {
       "id": "flame-hover-spread",
       "date": "2026-11-30",
       "area": "motion",
