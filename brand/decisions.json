@@ -2,6 +2,14 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "themes-never-link",
+      "date": "2026-11-30",
+      "area": "interaction",
+      "title": "Only ideas connect to the draft",
+      "decision": "A theme's name appearing in your draft no longer underlines those words, draws a line from the theme, or marks the theme as touched. Only ideas connect to your writing, one line each. A theme completes when all its ideas are covered.",
+      "why": "Themes are the outline's headings, not points to make. Linking them doubled the lines on busy text and rewarded repeating a category word instead of covering what was said."
+    },
+    {
       "id": "lines-stack-on-a-row",
       "date": "2026-11-30",
       "area": "visual",

@@ -420,7 +420,7 @@ function findAll(toks, key) {
 function matchDraft(text) {
   const toks = tokens(text), cands = [];
   for (const p of state.phrases) for (const k of [p.key, ...(p.cues || [])]) for (const m of findAll(toks, k)) cands.push({ id: p.id, color: hue(p), ...m, idea: 1 });
-  for (const t of state.themes) for (const m of findAll(toks, t.key)) cands.push({ id: t.id, color: 'var(--accent, var(--ink))', ...m, idea: 0 });
+  // Themes are never matched in the draft: only ideas connect to your words. A theme completes when all its ideas do.
   cands.sort((a, b) => a.s - b.s || b.idea - a.idea || (b.e - b.s) - (a.e - a.s));
   const taken = [], matched = new Set();
   for (const c of cands) {
