@@ -1036,12 +1036,15 @@ library.addEventListener('click', (e) => {
 });
 renderNotes();
 
-// ?new opens the first page: an empty note if there is one, or a new one if there's room. Handy for
-// coming back to the start without clearing anything.
+// ?new opens the first page: an empty note if there is one, else a note that only holds the sample
+// (cleared), else a new one. Handy for coming back to the start.
 if (new URLSearchParams(location.search).has('new')) {
   let n = book.notes.find((x) => !x.transcript.trim() && !x.phrases.length && !(x.draft || '').trim());
-  if (!n && book.notes.length < MAX_NOTES) { n = blankNote(); book.notes.push(n); }
-  if (n) { if (n.mode !== 'spill') n.mode = 'spill'; openNote(n); }
+  // a note that only holds the sample is disposable: clear it rather than make another
+  const sampleOnly = book.notes.find((x) => x.transcript.trim() && SAMPLE.startsWith(x.transcript.trim()) && !(x.draft || '').trim());
+  if (!n && sampleOnly) n = Object.assign(sampleOnly, { ...blankNote(), id: sampleOnly.id, created: sampleOnly.created });
+  if (!n) { n = blankNote(); book.notes.push(n); }   // asked for by address, so it may go past the usual limit
+  n.mode = 'spill'; openNote(n);
   history.replaceState(null, '', location.pathname);
 }
 
