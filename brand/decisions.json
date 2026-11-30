@@ -2,13 +2,24 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "header-roll",
+      "date": "2026-11-30",
+      "area": "motion",
+      "title": "The header rolls in and out, flame first",
+      "supersedes": "header-motion",
+      "decision": "When the header leaves or returns in Write, its pieces move one after another, 45ms apart: the flame, then the slash, then the note's title. Leaving, each rolls up 10px and fades over 300ms, and the paper behind them fades once they've gone. Returning, the paper is back at once and each rolls up into place from 10px below over 420ms, in the same order. It still waits for a deliberate scroll, and with reduced motion it simply fades.",
+      "why": "A staggered roll reads as one intentional gesture led by the mark, rather than a block appearing and disappearing."
+    },
+    {
       "id": "header-motion",
       "date": "2026-11-30",
       "area": "motion",
       "title": "The header leaves slowly and comes back quickly",
       "supersedes": "long-page",
       "decision": "In Write on a desk, the header no longer slides off as one block. It waits for a deliberate scroll (a steady 64px down) and then lifts 12px and dissolves over about half a second, the note's title going a beat before the flame. A 32px scroll back up, reaching the top of the page, or moving the pointer to the top edge brings it back in about 300ms, flame first and title just after. The soft fade under the header and the pinned idea margin stay as before. With reduced motion it simply fades.",
-      "why": "The first version reacted to every small nudge and moved like a shutter. Waiting for intent, taking its time to leave and arriving promptly makes it feel calm and answerable."
+      "why": "The first version reacted to every small nudge and moved like a shutter. Waiting for intent, taking its time to leave and arriving promptly makes it feel calm and answerable.",
+      "status": "superseded",
+      "supersededBy": "header-roll"
     },
     {
       "id": "flame-mark",

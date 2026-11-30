@@ -1236,23 +1236,21 @@ body[data-mode="write"] .phrase.placed { animation: placed 600ms var(--spring); 
 body.scrolled .bar::after { opacity: 1; }
 @media (max-width: 760px) { .bar { position: relative; } }
 @media (min-width: 761px) {
-  /* Leaving is unhurried and arriving is quick: the header lifts a few pixels and dissolves, its
-     title going a beat before the flame; on the way back the flame lands first and the title follows. */
-  body .bar { transition: transform 300ms var(--ease), opacity 300ms var(--ease); }
-  .bar .where > * { transition: opacity 260ms var(--ease), transform 300ms var(--ease); }
-  .bar #homeBtn { transition-delay: 0ms; }
-  .bar .crumb, .bar .note-current { transition-delay: 50ms; }
-  body[data-mode="write"].bar-away .bar { transform: translateY(-12px); opacity: 0; pointer-events: none;
-    transition: transform 520ms cubic-bezier(.4, 0, .2, 1), opacity 420ms cubic-bezier(.4, 0, .2, 1) 60ms; }
-  body[data-mode="write"].bar-away .bar .where > * { opacity: 0; transform: translateY(-4px);
-    transition: opacity 280ms cubic-bezier(.4, 0, .2, 1), transform 400ms cubic-bezier(.4, 0, .2, 1); }
-  body[data-mode="write"].bar-away .bar .crumb, body[data-mode="write"].bar-away .bar .note-current { transition-delay: 0ms; }
-  body[data-mode="write"].bar-away .bar #homeBtn { transition-delay: 70ms; }
+  /* The header rolls: flame, slash, then title, each a quick beat after the last. Leaving, they roll
+     up and out, and the paper behind them fades once they've gone; returning, the paper is back at once
+     and they roll up into place from just below, in the same order. */
+  body .bar { transition: transform 260ms var(--ease), opacity 220ms var(--ease); }
+  body[data-mode="write"].bar-away .bar { transform: translateY(-6px); opacity: 0; pointer-events: none;
+    transition: transform 420ms cubic-bezier(.4, 0, .2, 1) 140ms, opacity 340ms cubic-bezier(.4, 0, .2, 1) 160ms; }
+  body[data-mode="write"].bar-away .bar .where > * { animation: roll-out 300ms cubic-bezier(.4, 0, .2, 1) both; }
+  body[data-mode="write"].bar-back .bar .where > * { animation: roll-in 420ms cubic-bezier(.22, 1, .36, 1) both; }
+  .bar .where > .crumb { animation-delay: 45ms !important; }
+  .bar .where > .note-current { animation-delay: 90ms !important; }
   body[data-mode="write"].bar-away .bar::after { opacity: 0; }
   body[data-mode="write"] .rail { top: calc(var(--bar) + var(--u) * 8);
     max-height: calc(100vh - var(--bar) - var(--u) * 8 - var(--dock-h, 72px) - 24px); }
 }
-@media (prefers-reduced-motion: reduce) { .bar, body[data-mode="write"].bar-away .bar { transition: opacity 150ms linear; transform: none; } .bar .where > *, body[data-mode="write"].bar-away .bar .where > * { transition: none; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .bar, body[data-mode="write"].bar-away .bar { transition: opacity 150ms linear; transform: none; } body .bar .where > * { animation: none !important; } }
 
 /* ================= the flame =================
    Inside a note the header leads with the flame instead of the full name, so the note's own title
@@ -1262,3 +1260,5 @@ body.scrolled .bar::after { opacity: 1; }
 body:not(.in-library):not(.blank) #homeBtn .wm-text { display: none; }
 body:not(.in-library):not(.blank) #homeBtn .wm-flame { display: block; }
 #homeBtn:hover .wm-flame { color: var(--accent); }
+@keyframes roll-out { to { opacity: 0; transform: translateY(-10px); } }
+@keyframes roll-in { from { opacity: 0; transform: translateY(10px); } }

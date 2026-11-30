@@ -968,7 +968,12 @@ requestAnimationFrame(() => { quietSync = false; });
 // It waits for a deliberate scroll, not a nudge: a steady 64px down to leave, 32px back up (or
 // reaching the top, or the pointer moving up to it) to return.
 let lastY = 0, travel = 0, scrollQueued = false;
-const barAway = (on) => document.body.classList.toggle('bar-away', on);
+let backT;
+const barAway = (on) => {
+  const b = document.body.classList; if (on === b.contains('bar-away')) return;
+  b.toggle('bar-away', on); b.toggle('bar-back', !on);
+  clearTimeout(backT); if (!on) backT = setTimeout(() => b.remove('bar-back'), 700);
+};
 const onScroll = () => {
   scrollQueued = false;
   const y = el.stage.scrollTop || scrollY, dy = y - lastY; lastY = y;
