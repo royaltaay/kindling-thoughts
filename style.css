@@ -1273,7 +1273,7 @@ body:not(.in-library):not(.blank) #homeBtn .wm-flame { display: block; }
    Everything is centred, on the same axis as the mic. */
 body.blank .stage { padding-top: 0; }
 [data-look="poster"] body.blank .empty, body.blank .empty { max-width: 34rem; margin: 0 auto; padding-top: clamp(48px, 16vh, 168px); text-align: center; }
-body.blank .hero-mark { width: 40px; margin: 0 auto 24px; }
+body.blank .hero-mark { width: 64px; margin: 0 auto 20px; }
 [data-look="poster"] .empty h1, .empty h1 { margin: 0; font-size: var(--s48); font-weight: 800; letter-spacing: -.035em; line-height: 1.05; }
 [data-look="poster"] .empty p, .empty p { margin: 16px auto 0; max-width: 26em; font-size: var(--s18); line-height: 1.45; color: var(--soft); text-wrap: pretty; }
 .starts { display: grid; grid-template-columns: auto auto; justify-content: center; column-gap: 24px; row-gap: 12px; margin-top: 32px; }
@@ -1305,11 +1305,15 @@ body.controls-in .dock { animation: controls-in 520ms var(--ease) both; }
 body.controls-in .bar .crumb, body.controls-in .bar #noteTitle { animation: controls-in 520ms var(--ease) 80ms both; }
 @keyframes controls-in { from { opacity: 0; translate: 0 10px; } }
 
-/* The flame on the first page: dots rise in from the bottom row up, then the core breathes. */
+/* The flame on the first page: dots rise in from the bottom row up, then the drawn mark hands over
+   to a burning one on the same grid (app.js), whose dots catch and go out like fire. */
 .hero-mark circle { transform-box: fill-box; transform-origin: center;
   animation: dot-rise 560ms cubic-bezier(.22, 1, .36, 1) both; animation-delay: calc((48 - var(--y, 24)) * 14ms); }
-.hero-mark g:last-child circle { animation: dot-rise 560ms cubic-bezier(.22, 1, .36, 1) both, ember 2.6s ease-in-out infinite;
-  animation-delay: calc((48 - var(--y, 24)) * 14ms), calc(900ms + var(--i, 0) * 180ms); }
 @keyframes dot-rise { from { opacity: 0; transform: translateY(6px) scale(.4); } }
-@keyframes ember { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
-@media (prefers-reduced-motion: reduce) { .hero-mark circle, .hero-mark g:last-child circle { animation: none; } body.controls-in .dock, body.controls-in .bar .crumb, body.controls-in .bar #noteTitle { animation: none; } }
+.hero-mark > g:not(.fire) { transition: opacity 500ms var(--ease); }
+.hero-mark.burning > g:not(.fire) { opacity: 0; }
+.hero-mark .fire circle { animation: none; fill: currentColor; opacity: 0; transform: scale(.5);
+  transition: opacity 160ms linear, transform 220ms var(--ease), fill 260ms linear; }
+.hero-mark .fire circle.lit { opacity: 1; transform: none; }
+.hero-mark .fire circle.hot { opacity: 1; transform: none; fill: var(--accent); }
+@media (prefers-reduced-motion: reduce) { .hero-mark circle { animation: none; } body.controls-in .dock, body.controls-in .bar .crumb, body.controls-in .bar #noteTitle { animation: none; } }

@@ -98,10 +98,51 @@ function refreshBlank(now = false) {
 }
 
 /* ---------- the flame on the first page ----------
-   Its dots rise into place from the bottom row up, then the blue core glows like an ember. */
-document.querySelectorAll('.hero-mark circle').forEach((c, i) => {
-  c.style.setProperty('--y', c.getAttribute('cy')); c.style.setProperty('--i', i % 7);
-});
+   Its dots rise into place from the bottom row up. Then it burns: on the same dot grid, a flame
+   shape sways and licks upward through a drifting noise field, so dots catch and go out like fire,
+   and the hottest dots in its heart burn in the accent. It runs at a low frame rate (the dots ease
+   between frames) and only while the first page is on screen. */
+document.querySelectorAll('.hero-mark circle').forEach((c) => c.style.setProperty('--y', c.getAttribute('cy')));
+(() => {
+  const svg = document.querySelector('.hero-mark');
+  if (!svg || still.matches) return;
+  const N = 11, ns = 'http://www.w3.org/2000/svg', g = document.createElementNS(ns, 'g'), dots = [];
+  g.setAttribute('class', 'fire');
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const c = document.createElementNS(ns, 'circle');
+    c.setAttribute('cx', 4 + x * 4); c.setAttribute('cy', 4 + y * 4); c.setAttribute('r', 1.76);
+    g.appendChild(c); dots.push({ c, x, y, on: -1 });
+  }
+  svg.appendChild(g);
+  const hash = (x, y) => { const h = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return h - Math.floor(h); };
+  const noise = (x, y) => {
+    const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, sx = xf * xf * (3 - 2 * xf), sy = yf * yf * (3 - 2 * yf);
+    const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
+    return a + (b - a) * sx + (c - a) * sy + (a - b - c + d) * sx * sy;
+  };
+  let raf = 0, last = 0;
+  const frame = (now) => {
+    raf = requestAnimationFrame(frame);
+    if (now - last < 70) return; last = now;
+    const t = now / 1000;
+    for (const d of dots) {
+      const v = d.y / (N - 1);                                   // 0 at the top, 1 at the base
+      const sway = Math.sin(t * 2.3 + (1 - v) * 2.6) * Math.pow(1 - v, 1.4) * 1.6;   // the tip whips, the base holds
+      const half = 5.3 * Math.pow(v, .6) * (v > .8 ? 1 - Math.pow((v - .8) / .2, 2) * .45 : 1) + .5;
+      const u = Math.abs(d.x - 5 - sway) / half;
+      const n = noise(d.x * .6, d.y * .5 + t * 2.6);             // drifts upward
+      const f = 1 - u - (1 - v) * .15 + (n - .5) * (.5 + (1 - v) * .5);
+      const state = f > .22 ? (f > .74 && v > .5 ? 2 : 1) : 0;
+      if (state !== d.on) { d.on = state; d.c.setAttribute('class', state === 2 ? 'hot' : state ? 'lit' : ''); }
+    }
+  };
+  const run = () => {
+    const go = document.body.classList.contains('blank') && !document.hidden;
+    if (go && !raf) { svg.classList.add('burning'); raf = requestAnimationFrame(frame); }
+    if (!go && raf) { cancelAnimationFrame(raf); raf = 0; }
+  };
+  setTimeout(() => { run(); new MutationObserver(run).observe(document.body, { attributes: true, attributeFilter: ['class'] }); document.addEventListener('visibilitychange', run); }, 1100);
+})();
 
 /* ---------- phrases ---------- */
 // Ideas read as notes, not sentences: start lower-case unless the first word is I or an acronym.
