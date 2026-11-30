@@ -60,7 +60,7 @@ let state = book.notes.find((n) => n.id === book.current) || book.notes[0];
 
 // ?home is a scratch first page for trying the start over and over: it always opens on the first
 // page, and nothing done there is saved, so it never touches your notes and a reload starts it fresh.
-const scratch = new URLSearchParams(location.search).has('home');
+const scratch = new URLSearchParams(location.search).has('home') || location.pathname === '/home';
 let saveT;
 const save = () => { if (scratch) return; clearTimeout(saveT); saveT = setTimeout(() => {
   state.updated = Date.now(); book.current = state.id;
@@ -655,13 +655,14 @@ function say(text) {
 }
 
 // The sample "talks" one line at a time so you can watch phrases land.
-$('typeIt').addEventListener('click', () => {
+// Typing from the first page (only when this browser can't listen): open the working view, then focus the field.
+const startTyping = () => {
   typing = true;
   const vt = refreshBlank(true);
   const ready = () => { if (phone.matches) openSheet(true); el.transcript.focus({ preventScroll: true }); };
   // the field is on the page once the new view is in place; focus it then (or at once, with no transition)
   if (vt) vt.updateCallbackDone.then(ready, ready); else ready();
-});
+};
 // The sample plays on timers; switching notes (or starting it again) cancels the rest.
 let sampleTimers = [];
 const stopSample = () => { sampleTimers.forEach(clearTimeout); sampleTimers = []; };
@@ -709,9 +710,10 @@ function setListening(on) {
   if (!on) { el.interim.textContent = ''; showPeek(); }
   keepAwake(on); buzz(on ? 12 : 6);
 }
-// The first page's own button: talk if this browser can listen, otherwise start typing.
+// The first page's one button starts the mic straight away and the working view opens around it;
+// you can type there too. Where this browser can't listen, it starts typing instead.
 if (!SR) { $('startTalk').querySelector('span').textContent = 'Start typing'; }
-$('startTalk').addEventListener('click', () => (SR ? el.mic.click() : $('typeIt').click()));
+$('startTalk').addEventListener('click', () => (SR ? el.mic.click() : startTyping()));
 if (!SR) {
   el.mic.disabled = true;
   status('mic', 'Voice needs Chrome or Safari.');
@@ -1042,14 +1044,14 @@ renderNotes();
 if (scratch) openNote(blankNote());
 // ?new opens the first page: an empty note if there is one, else a note that only holds the sample
 // (cleared), else a new one. Handy for coming back to the start.
-if (new URLSearchParams(location.search).has('new')) {
+if (new URLSearchParams(location.search).has('new') || location.pathname === '/new') {
   let n = book.notes.find((x) => !x.transcript.trim() && !x.phrases.length && !(x.draft || '').trim());
   // a note that only holds the sample is disposable: clear it rather than make another
   const sampleOnly = book.notes.find((x) => x.transcript.trim() && SAMPLE.startsWith(x.transcript.trim()) && !(x.draft || '').trim());
   if (!n && sampleOnly) n = Object.assign(sampleOnly, { ...blankNote(), id: sampleOnly.id, created: sampleOnly.created });
   if (!n) { n = blankNote(); book.notes.push(n); }   // asked for by address, so it may go past the usual limit
   n.mode = 'spill'; openNote(n);
-  history.replaceState(null, '', location.pathname);
+  history.replaceState(null, '', '/');
 }
 
 el.transcript.value = state.transcript;

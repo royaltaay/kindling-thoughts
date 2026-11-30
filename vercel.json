@@ -25,5 +25,15 @@
         }
       ]
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/home",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/new",
+      "destination": "/index.html"
+    }
   ]
 }

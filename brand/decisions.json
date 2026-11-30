@@ -6,8 +6,8 @@
       "date": "2026-11-30",
       "area": "interaction",
       "title": "The first page's ways in, by weight",
-      "decision": "The first page's three ways in are no longer a button and two equal links. Start talking is the one button, and beside it the alternatives read as one quiet sentence in the same row: \"or type instead. New here? Try a sample.\" On a phone the sentence drops beneath the button.",
-      "why": "Typing is an alternative to talking, and the sample is a demo. Laid out as equals, they competed with the one thing the page asks you to do."
+      "decision": "The first page has one action: Start talking. It starts the mic at once and the working view opens around it, where you can also just type (the page says so). The only other thing is a quiet line beside the button: \"New here? Try a sample.\" Where the browser can't listen, the button reads Start typing. On a phone the line drops beneath the button.",
+      "why": "Typing doesn't need its own way in when the page Start talking opens already takes typing; one action is the clearest start. The sample is help, not a choice."
     },
     {
       "id": "first-page-name",
