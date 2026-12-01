@@ -2,6 +2,14 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "focus-tinted",
+      "date": "2026-12-01",
+      "area": "visual",
+      "title": "A tapped idea's words are tinted too",
+      "decision": "On a phone, the idea you tap lights its words with the strong wash the idea you're on takes (30% on paper, 38% in dark), with no underline. The rest of focus holds: every other mark fades to plain text and only its dot shows at the page's edge, larger.",
+      "why": "Focus still drew a thick accent underline after covered words moved to a tint, the one red line left under words, on the words you had just asked to see."
+    },
+    {
       "id": "shortcut-tooltips",
       "date": "2026-12-01",
       "area": "interaction",

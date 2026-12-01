@@ -556,7 +556,8 @@ const paths = new Map();
 // the draft just caught). All of them at once is a tangle at that size.
 let focusId = null;
 const focusStyle = document.head.appendChild(document.createElement('style'));
-/* In focus: the tapped idea's words lit, every other mark in the draft faded back to plain text, and at the
+/* In focus: the tapped idea's words lit with the strong wash (the one the idea you're on takes, no underline:
+   a red line under words reads as a typo), every other mark in the draft faded back to plain text, and at the
    page's edge only its dot. It holds from the tap, through the way back to the full page, until you tap the
    page, type, or scroll well away; then the rest fades back in. A rule, not classes: the editor redraws marks. */
 let litId = null, litAt = 0;
@@ -565,7 +566,8 @@ function setLit(id) {
   focusStyle.textContent = id ? `
     #draft mark:not([data-id="${id}"]) { background: transparent !important; box-shadow: none !important; text-decoration-color: transparent !important; }
     #draft mark[data-id="${id}"] { background: color-mix(in srgb, var(--accent) 30%, transparent) !important;
-      text-decoration: underline 3px var(--accent) !important; text-underline-offset: 2px; border-radius: 3px; }
+      text-decoration: none !important; box-shadow: none !important; border-radius: 3px; }
+    :root[data-dark] #draft mark[data-id="${id}"] { background: color-mix(in srgb, var(--accent) 38%, transparent) !important; }
     .edge i:not([data-id="${id}"]) { opacity: .15; }
     .edge i[data-id="${id}"] { transform: scale(1.8); background: var(--accent); box-shadow: none; }` : '';
 }
