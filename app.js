@@ -911,7 +911,8 @@ fetch('/api/transcribe').then((r) => (r.ok ? r.json() : null)).then((c) => {
 // A first visit, with no key and nothing of your own yet, leads with the sample: it shows the whole idea in
 // twenty seconds, where talking without a key only gets the basic picker. After that, talking leads.
 function talkNow() { return voice !== 'none' ? el.mic.click() : startTyping(); }
-function isFresh() { let key = ''; try { key = localStorage.getItem('spill.key') || ''; } catch {} return !key && !book.notes.some((n) => n.transcript.trim() && !SAMPLE.startsWith(n.transcript.trim())); }
+// ?first shows the first-visit page whatever this browser holds, for checking it
+function isFresh() { if (new URLSearchParams(location.search).has('first')) return true; let key = ''; try { key = localStorage.getItem('spill.key') || ''; } catch {} return !key && !book.notes.some((n) => n.transcript.trim() && !SAMPLE.startsWith(n.transcript.trim())); }
 function showStart() {
   const fresh = isFresh();
   document.body.classList.toggle('fresh', fresh);
@@ -1614,7 +1615,7 @@ if (new URLSearchParams(location.search).has('new') || location.pathname === '/n
   if (!n && sampleOnly) n = Object.assign(sampleOnly, { ...blankNote(), id: sampleOnly.id, created: sampleOnly.created });
   if (!n) { n = blankNote(); book.notes.push(n); }   // asked for by address, so it may go past the usual limit
   n.mode = 'spill'; openNote(n);
-  history.replaceState(null, '', '/');
+  history.replaceState(null, '', new URLSearchParams(location.search).has('first') ? '/?first' : '/');
 }
 
 el.transcript.value = state.transcript;
