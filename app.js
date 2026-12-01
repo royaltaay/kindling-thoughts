@@ -388,8 +388,7 @@ el.list.addEventListener('click', (e) => {
     // not used yet has nowhere to point, so it's placed at the cursor.
     const mark = el.draft.querySelector(`mark[data-id="${p.id}"]`);
     if (mark && focusId !== p.id) return focusIdea(p.id);
-    if (mark) toWords(mark, true);                    // the page grows back with those words in the middle
-    canvas.close();
+    canvas.close();                                   // the page grows back with those words in the middle (see canvas)
     if (!mark) setTimeout(() => insertPhrase(p), T_OUT + 80);
     return;
   }
@@ -541,7 +540,7 @@ const paths = new Map();
 let focusId = null;
 const focusStyle = document.head.appendChild(document.createElement('style'));
 function focusIdea(id) {
-  focusId = id; hot(id);
+  focusId = id; hot(id); clearTimeout(focusStyle.t);
   // the tapped idea's words light up too; a rule rather than a class, since the editor redraws its marks
   // the words flash bright, then hold a strong tint with a full underline, so they read even in miniature
   focusStyle.textContent = id ? `#draft mark[data-id="${id}"] { background: color-mix(in srgb, var(--accent) 38%, transparent) !important;
@@ -1038,7 +1037,18 @@ var canvas = (() => {   // var: drawLines may ask before this line has run
   const paint = (v) => { r = v; stage.style.setProperty('--r', v.toFixed(4)); };
   function to(open, ms) {
     clearTimeout(settleT);
-    if (!open && focusId) { focusId = null; hot(null); focusStyle.textContent = ''; }
+    if (!open && focusId) {
+      // However you leave (a second tap, a swipe, a tap on the page, Back), you land where the idea is: the full
+      // page opens with its words in the middle, still lit, and they fade once you're there.
+      const id = focusId, mark = el.draft.querySelector(`mark[data-id="${id}"]`);
+      focusId = null; hot(null);
+      if (mark) {
+        toWords(mark, true);
+        focusStyle.textContent = `#draft mark[data-id="${id}"] { text-decoration: underline 3px var(--accent) !important; text-underline-offset: 2px;
+          animation: words-landed 2600ms var(--ease) both; }`;
+        clearTimeout(focusStyle.t); focusStyle.t = setTimeout(() => { focusStyle.textContent = ''; }, 2700);
+      } else focusStyle.textContent = '';
+    }
     if (open === split && !stage.classList.contains('moving') && !drag) return;
     stage.classList.add('moving'); stage.classList.remove('split');
     if (ms != null) stage.style.setProperty('--settle', ms + 'ms'); else stage.style.removeProperty('--settle');

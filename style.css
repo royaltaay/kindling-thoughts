@@ -488,6 +488,7 @@ html.auto-advance::view-transition-new(draft) { animation-duration: 560ms; anima
   .lines .link .ln { stroke-width: 2.25; }
   .lines .link .end { r: 4px; }
   @keyframes words-found { 0%, 35% { background: color-mix(in srgb, var(--accent) 70%, transparent); } }
+  @keyframes words-landed { 0%, 45% { background: color-mix(in srgb, var(--accent) 38%, transparent); } 100% { background: transparent; text-decoration-color: transparent; } }
   /* iPhone Safari only sends a tap to plain text that looks clickable; without this, taps on ideas and the edge vanish */
   body[data-mode="write"] .phrase, body[data-mode="write"] .phrase .label, .edge, .edge i { cursor: pointer; }
   .stage.split :is(.pane-spill, .pane-write) { cursor: pointer; }

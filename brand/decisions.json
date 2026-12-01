@@ -6,7 +6,7 @@
       "date": "2026-12-01",
       "area": "interaction",
       "title": "On a phone, one line at a time",
-      "decision": "The phone's split shows no lines until you tap an idea; then only that idea's line, to its words. During the sample, each idea's line shows as the draft catches it.",
+      "decision": "The phone's split shows no lines until you tap an idea; then only that idea's line, to its words. During the sample, each idea's line shows as the draft catches it. However you leave the split after tapping an idea (a second tap, a swipe back, a tap on the page, Back), the full page opens with that idea's words in the middle, lit, fading once you're there.",
       "why": "Every line at once was a tangle at phone size; one at a time reads as an answer to 'where did I use this?'."
     },
     {
