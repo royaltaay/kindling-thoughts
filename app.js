@@ -630,8 +630,9 @@ function hot(id) {
   document.body.classList.toggle('linking', !!id);
 }
 // And the other way: pointing at underlined words in the draft finds their idea.
-el.draft.addEventListener('pointerover', (e) => { const m = e.target.closest('mark[data-id]'); hot(m ? m.dataset.id : null); });
-el.draft.addEventListener('pointerleave', () => hot(null));
+// Mouse only: on iPhone a touch that changes the page on 'hover' is taken as a hover, and the tap never arrives.
+el.draft.addEventListener('pointerover', (e) => { if (e.pointerType !== 'mouse') return; const m = e.target.closest('mark[data-id]'); hot(m ? m.dataset.id : null); });
+el.draft.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') hot(null); });
 
 // While you type, the page steps back; the pointer brings it back.
 let restAt = { x: 0, y: 0 };
@@ -644,8 +645,8 @@ addEventListener('pointermove', (e) => {
   if (Math.hypot(e.clientX - restAt.x, e.clientY - restAt.y) > 12) document.body.classList.remove('typing');
 });
 el.draft.addEventListener('focusout', () => document.body.classList.remove('typing'));
-el.list.addEventListener('pointerover', (e) => { const li = e.target.closest('.phrase, .theme'); if (li) hot(li.dataset.id); });
-el.list.addEventListener('pointerleave', () => hot(null));
+el.list.addEventListener('pointerover', (e) => { if (e.pointerType !== 'mouse') return; const li = e.target.closest('.phrase, .theme'); if (li) hot(li.dataset.id); });
+el.list.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') hot(null); });
 // While you type, the lines step back; they return once you pause.
 let typingT;
 function typed() {
