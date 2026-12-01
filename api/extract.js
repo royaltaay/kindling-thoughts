@@ -37,6 +37,6 @@ export default async function handler(req, res) {
 // busy → the page waits and retries; no_model → it quietly uses its built-in picker; failed → it says so.
 function fail(res, err, what) {
   const kind = err instanceof ModelError ? err.kind : 'failed';
-  if (kind !== 'busy') console.error(`${what}: ${kind}${err?.message && err.message !== kind ? ` (${err.message})` : ''}`);
+  if (kind !== 'busy' && err?.message !== 'KINDLING_PROVIDER=none') console.error(`${what}: ${kind}${err?.message && err.message !== kind ? ` (${err.message})` : ''}`);
   return res.status(kind === 'busy' ? 429 : kind === 'no_model' ? 503 : 502).json({ error: kind });
 }

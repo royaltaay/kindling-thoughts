@@ -29,7 +29,7 @@ Then add your own [Anthropic](https://console.anthropic.com) or [OpenRouter](htt
 **2. Run it on your own machine.** Free, unlimited, and with a local model completely private. The quickest way is to hand it to a coding agent (Claude Code, Codex, Cursor) with this; it follows [AGENTS.md](AGENTS.md):
 
 ```text
-Set up Kindling Thoughts to run locally on this machine. Clone https://github.com/royaltaay/kindling-thoughts and follow its AGENTS.md: it needs Node 22 or newer, installs two packages, and asks me which model to use (my Anthropic key, a free local model with Ollama, or none for now). When it's running, open it in my browser.
+Set up Kindling Thoughts to run locally on this machine. Clone https://github.com/royaltaay/kindling-thoughts and follow its AGENTS.md: it needs Node 22 or newer, installs its two dependencies, and asks me which model to use (my Anthropic key, a free local model with Ollama, or none for now). When it's running, open it in my browser.
 ```
 
 Or do it by hand, below.
@@ -44,9 +44,9 @@ You need [Node.js](https://nodejs.org) 22 or newer.
 
 ```bash
 git clone https://github.com/royaltaay/kindling-thoughts && cd kindling-thoughts
-npm install
+npm install --omit=dev   # the two packages it runs on
 cp .env.example .env      # then pick a model in .env (below)
-npm start                 # → http://localhost:5190
+npm start                 # → http://127.0.0.1:5190
 ```
 
 Notes are saved in your browser's local storage. Nothing leaves your machine except what goes to the model and speech-to-text you chose (see Privacy).

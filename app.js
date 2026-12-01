@@ -1674,7 +1674,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListe
    mark goes to the code. */
 const openKey = () => { settingsOpen(true); setTimeout(() => { $('keyForm').scrollIntoView({ block: 'center' }); $('keyInput').focus({ preventScroll: true }); }, 320); };
 {
-  const AGENT = 'Set up Kindling Thoughts to run locally on this machine. Clone https://github.com/royaltaay/kindling-thoughts and follow its AGENTS.md: it needs Node 22 or newer, installs two packages, and asks me which model to use (my Anthropic key, a free local model with Ollama, or none for now). When it\u2019s running, open it in my browser.';
+  const AGENT = 'Set up Kindling Thoughts to run locally on this machine. Clone https://github.com/royaltaay/kindling-thoughts and follow its AGENTS.md: it needs Node 22 or newer, installs its two dependencies, and asks me which model to use (my Anthropic key, a free local model with Ollama, or none for now). When it\u2019s running, open it in my browser.';
   const pill = $('agentPill'), done = pill.querySelector('.at-done');   // the two labels share one cell: no shift
   let t = 0;
   $('agentCopy').addEventListener('click', async () => {

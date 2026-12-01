@@ -64,10 +64,17 @@ async function api(req, res, route = handler, json = true) {
 
 const send = (res, code, text, headers = {}) => { res.writeHead(code, { 'content-type': 'text/plain', ...headers }); res.end(text); };
 
+server.on('error', (err) => {
+  if (err.code !== 'EADDRINUSE') throw err;
+  console.error(`Port ${PORT} is already in use. Start it on another: PORT=${PORT + 1} npm start`); process.exit(1);
+});
 server.listen(PORT, HOST, () => {
   const p = provider(), model = process.env.KINDLING_MODEL || (p === 'anthropic' ? 'claude-opus-5-5' : '(set KINDLING_MODEL)');
   const where = p === 'openai' ? ` at ${process.env.KINDLING_BASE_URL || 'http://localhost:11434/v1'}` : '';
+  // say plainly when there's no model, rather than naming one that can't answer
+  const keyless = p === 'anthropic' && !process.env.KINDLING_API_KEY && !process.env.ANTHROPIC_API_KEY;
   console.log(`Kindling Thoughts: http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}`);
-  console.log(`Model: ${p} · ${model}${where}${process.env.ACCESS_CODE ? ' · access code required' : ''}`);
+  console.log(p === 'none' ? 'Model: none (the built-in picker gathers phrases; add a key in Settings or .env)'
+    : `Model: ${p} · ${model}${where}${keyless ? ' (no key in .env: uses an `ant auth login` sign-in if you have one, else the built-in picker)' : ''}${process.env.ACCESS_CODE ? ' · access code required' : ''}`);
   console.log(`Speech: ${sttMode() === 'server' ? `${process.env.KINDLING_STT_MODEL || 'whisper-1'} at ${process.env.KINDLING_STT_BASE_URL || 'https://api.openai.com/v1'}` : "the browser's own"}`);
 });
