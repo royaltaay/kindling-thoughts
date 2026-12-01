@@ -2,6 +2,15 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "dark-by-default",
+      "date": "2026-12-01",
+      "area": "visual",
+      "supersedes": "app-icon-flame",
+      "title": "Kindling opens dark",
+      "decision": "A first visit opens in dark, with dark's red accent; Light and Device stay one tap away in Settings and are remembered. The favicon is the flame on a dark rounded tile (light dots, red heart) so it reads on any tab bar; the app icons, the 1200 × 630 share card and the installed app's window colour (manifest and theme colour) are dark to match.",
+      "why": "Dark is the look Kindling is shown in, on the site, in the clips and on social; opening light and sharing light made it look like two products."
+    },
+    {
       "id": "agent-pill",
       "date": "2026-12-01",
       "area": "interaction",
@@ -54,7 +63,9 @@
       "title": "App icon: the dot flame",
       "supersedes": "app-icon-k",
       "decision": "The home-screen and touch icons are the dot flame, ink with its blue heart, centred on paper; the maskable icon keeps it inside the safe circle. A 32px PNG backs up the SVG favicon for browsers that don't take SVG.",
-      "why": "The header, favicon and first page all moved to the flame; the k. icon was the last place the old mark remained."
+      "why": "The header, favicon and first page all moved to the flame; the k. icon was the last place the old mark remained.",
+      "status": "superseded",
+      "supersededBy": "dark-by-default"
     },
     {
       "id": "phone-idea-focus",

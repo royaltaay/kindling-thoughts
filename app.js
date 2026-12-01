@@ -1268,7 +1268,7 @@ const settingsBtn = $('settingsBtn'), settings = $('settings'), scrim = $('scrim
 const darkQuery = matchMedia('(prefers-color-scheme: dark)');
 const pref = (k, d) => { try { return localStorage.getItem(k) || d; } catch { return d; } };
 const keep = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
-const isDark = () => { const s = pref('spill.scheme', 'system'); return s === 'dark' || (s === 'system' && darkQuery.matches); };
+const isDark = () => { const s = pref('spill.scheme', 'dark'); return s === 'dark' || (s === 'system' && darkQuery.matches); };
 const accentFor = (mode) => pref('spill.accent.' + mode, mode === 'light' ? pref('spill.accent', DEFAULT_ACCENT.light) : DEFAULT_ACCENT.dark);
 function applyLook() {
   const dark = isDark(), mode = dark ? 'dark' : 'light', id = accentFor(mode).toLowerCase(), root = document.documentElement;
@@ -1278,7 +1278,7 @@ function applyLook() {
   $('themeColor').content = dark ? '#0e1013' : '#fcfbf8';
   $('accentFor').textContent = dark ? 'for dark' : 'for light';
   for (const b of swatchRow.children) { b.style.setProperty('--s', b.dataset[mode]); b.setAttribute('aria-pressed', b.dataset.hex === id); }
-  const scheme = pref('spill.scheme', 'system'), opts = [...schemeRow.querySelectorAll('[data-scheme]')];
+  const scheme = pref('spill.scheme', 'dark'), opts = [...schemeRow.querySelectorAll('[data-scheme]')];
   opts.forEach((b) => b.setAttribute('aria-pressed', b.dataset.scheme === scheme));
   schemeRow.style.setProperty('--i', Math.max(0, opts.findIndex((b) => b.dataset.scheme === scheme)));
   queueLines();
@@ -1407,7 +1407,7 @@ keyForm.addEventListener('submit', (e) => {
 });
 keyDrop.addEventListener('click', () => { keep('spill.key', ''); keep('spill.keyModel', ''); showKey(); regather(); });
 showKey();
-darkQuery.addEventListener('change', () => { if (pref('spill.scheme', 'system') === 'system') applyLook(); });
+darkQuery.addEventListener('change', () => { if (pref('spill.scheme', 'dark') === 'system') applyLook(); });
 applyLook();
 
 /* ---------- hide marks ---------- */
@@ -1675,7 +1675,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListe
 const openKey = () => { settingsOpen(true); setTimeout(() => { $('keyForm').scrollIntoView({ block: 'center' }); $('keyInput').focus({ preventScroll: true }); }, 320); };
 {
   const AGENT = 'Set up Kindling Thoughts to run locally on this machine. Clone https://github.com/royaltaay/kindling-thoughts and follow its AGENTS.md: it needs Node 22 or newer, installs two packages, and asks me which model to use (my Anthropic key, a free local model with Ollama, or none for now). When it\u2019s running, open it in my browser.';
-  const pill = $('agentPill'), text = $('agentText'), first = text.textContent;
+  const pill = $('agentPill'), done = pill.querySelector('.at-done');   // the two labels share one cell: no shift
   let t = 0;
   $('agentCopy').addEventListener('click', async () => {
     let ok = false;
@@ -1684,8 +1684,8 @@ const openKey = () => { settingsOpen(true); setTimeout(() => { $('keyForm').scro
       const box = document.createElement('textarea'); box.value = AGENT; box.className = 'agent-fallback'; box.readOnly = true;
       pill.after(box); box.select(); try { ok = document.execCommand('copy'); } catch {} if (ok) box.remove();
     }
-    pill.classList.toggle('copied', ok); text.textContent = ok ? 'Copied. Paste it into your agent' : 'Copy the prompt above';
-    clearTimeout(t); t = setTimeout(() => { pill.classList.remove('copied'); text.textContent = first; }, 2600);
+    done.textContent = ok ? 'Copied' : 'Copy it above'; pill.classList.add('copied');
+    clearTimeout(t); t = setTimeout(() => pill.classList.remove('copied'), 2600);
   });
 }
 

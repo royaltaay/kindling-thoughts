@@ -22,8 +22,8 @@ console.log('stills');
 for (const [file, w, h, extra] of [
   ['icon-512.png', 512, 512, ''], ['icon-192.png', 192, 192, ''], ['icon-180.png', 180, 180, ''],
   ['icon-maskable.png', 512, 512, '&mask=1'], ['favicon-32.png', 32, 32, ''],
-]) writeFileSync(ROOT + file, await png(await open(`/brand/social/render.html?piece=icon&w=${w}&h=${h}${extra}`, w, h)));
-writeFileSync(ROOT + 'og-image.png', await png(await open('/brand/social/render.html?piece=og&w=1200&h=630', 1200, 630)));
+]) writeFileSync(ROOT + file, await png(await open(`/brand/social/render.html?piece=icon&w=${w}&h=${h}${extra}&theme=dark`, w, h)));   // the app opens dark
+writeFileSync(ROOT + 'og-image.png', await png(await open('/brand/social/render.html?piece=og&w=1200&h=630&theme=dark', 1200, 630)));
 writeFileSync(OUT + 'flame-square.png', await png(await open('/brand/social/render.html?piece=square&w=1080&h=1080', 1080, 1080)));
 
 // the concepts sheet is HTML, so it's a screenshot

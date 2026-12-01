@@ -1775,8 +1775,10 @@ body.fresh .starts { column-gap: 16px; }
   border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); font-size: var(--s12); color: var(--soft); }
 .agent-marks { display: flex; gap: 5px; color: var(--ink); opacity: .85; }
 .agent-marks .am { width: 13px; height: 13px; }
-.agent-text { font-weight: 600; letter-spacing: -.005em; transition: color var(--t-fast); }
-.agent-pill.copied .agent-text { color: var(--ink); }
+.agent-text { display: grid; font-weight: 600; letter-spacing: -.005em; }
+.agent-text > span { grid-area: 1 / 1; transition: opacity var(--t-fast); }
+.agent-text .at-done, .agent-pill.copied .at-run { opacity: 0; }
+.agent-pill.copied .at-done { opacity: 1; color: var(--ink); }
 .agent-acts { display: flex; gap: 1px; margin-left: 2px; }
 .agent-btn { display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border-radius: 50%; color: var(--soft);
   transition: background var(--t-fast), color var(--t-fast), transform var(--t-fast); }
