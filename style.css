@@ -462,14 +462,14 @@ html.auto-advance::view-transition-new(draft) { animation-duration: 560ms; anima
      while the page shrinks beside it to a miniature, lines running from each idea to its words. --r is
      how far open (0 the page, 1 the split); only transforms move, set by the finger (app.js: canvas). */
   .stage, body[data-mode="write"] .stage {
-    --r: 0; --ow: 56vw; --ss: .42;
+    --r: 0; --ow: 64vw; --ss: .62;
     position: relative; display: block; flex: 1; min-height: 0; overflow: hidden;
     max-width: none; width: 100%; margin: 0; padding: 0; touch-action: pan-y;
   }
   body.blank .stage { overflow-y: auto; padding: 8px var(--gutter) 32px; }
   body.blank .rail { position: static; max-height: none; overflow: visible; padding: 0; }
   body:not(.blank) .rail {
-    position: absolute; top: 0; bottom: 0; left: 0; z-index: 2; width: var(--ow); max-height: none;
+    position: absolute; top: 0; bottom: 0; left: 0; z-index: 2; width: var(--ow); max-height: none; align-self: stretch; height: auto;
     overflow-y: auto; overscroll-behavior: contain; padding: 12px 12px calc(var(--dock) + 32px) var(--gutter); background: var(--paper);
     transform: translateX(calc((var(--r) - 1) * 100%)); visibility: hidden;
   }
@@ -477,7 +477,7 @@ html.auto-advance::view-transition-new(draft) { animation-duration: 560ms; anima
   body:not(.blank) .pane-spill, body:not(.blank) .pane-write {
     position: absolute; top: 0; right: 0; width: 100%; height: 100%; overflow-y: auto; overscroll-behavior: contain;
     padding: 8px var(--gutter) calc(var(--dock) + 40px); background: var(--paper);
-    transform-origin: 100% 0; transform: scale(calc(1 - var(--r) * (1 - var(--ss))));
+    transform-origin: 0 0; transform: translateX(calc(var(--r) * (var(--ow) + 4px))) scale(calc(1 - var(--r) * (1 - var(--ss))));
   }
   /* while it opens and while it's open the page box is as tall as the miniature needs to reach the bottom */
   body:not(.blank) .stage:is(.moving, .split) :is(.pane-spill, .pane-write) { height: calc(100% / var(--ss)); padding-bottom: calc((var(--dock) + 40px) / var(--ss)); }
@@ -698,9 +698,10 @@ body[data-mode="write"] [data-look="poster"] .theme-count, [data-look="poster"] 
 
 /* Hide marks: one switch turns off every annotation (underlines, lines, source tint, used states)
    and leaves just the ideas and your writing. */
-body.clean #draft mark { box-shadow: none !important; background: none !important; }
+body.clean #draft mark { box-shadow: none !important; background: none !important; text-decoration: none !important; }
 body.clean .lines { display: none; }
-body.clean .said-mirror mark { background: none; animation: none; }
+body.clean .said-mirror mark { background: none !important; box-shadow: none !important; text-decoration: none !important; animation: none; }
+body.clean .edge i.used { background: none; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 45%, transparent); }
 body.clean .phrase.used .label { opacity: 1; text-decoration-color: transparent; }
 body.clean .phrase.used .dot { color: inherit; background: var(--paper); }
 body.clean .phrase.used .dot svg { opacity: 0; }

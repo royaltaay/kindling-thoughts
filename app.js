@@ -551,6 +551,7 @@ function drawLines() {
       const from = li.querySelector('.label, .theme-name').getBoundingClientRect(), cy = from.top + from.height / 2;
       if (cy < rail.top - 4 || cy > rail.bottom + 4) continue;
       if (to.bottom < top || to.top > floor) continue;   // only words you can see: not under the header or behind the bar
+      if (to.left > innerWidth - 12) continue;         // on a phone's split, words that ran off the right edge
       todo.push({ id: mark.dataset.id, cy, to, row: Math.round(to.top) });
     }
     // Ideas that land on the same text line stack their dots down the margin, centred on the line and in
