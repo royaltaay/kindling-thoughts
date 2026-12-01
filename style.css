@@ -480,13 +480,17 @@ html.auto-advance::view-transition-new(draft) { animation-duration: 560ms; anima
     transform-origin: 0 0; transform: translateX(calc(var(--r) * (var(--ow) + 14px))) scale(calc(1 - var(--r) * (1 - var(--ss))));
   }
   /* while it opens and while it's open the page box is as tall as the miniature needs to reach the bottom */
-  body:not(.blank) .stage:is(.moving, .split) :is(.pane-spill, .pane-write) { height: calc(100% / var(--ss)); padding-bottom: calc((var(--dock) + 40px) / var(--ss)); }
+  /* (the extra room below, --grown, is what the box grew by, so it can still scroll as far as the full page can:
+     a glide to words near the end then runs all the way while the page grows back) */
+  body:not(.blank) .stage:is(.moving, .split) :is(.pane-spill, .pane-write) { height: calc(100% / var(--ss)); padding-bottom: calc((var(--dock) + 40px) / var(--ss) + var(--grown, 0px)); }
   .stage.moving:not(.dragging) :is(.rail, .pane-spill, .pane-write) { transition: transform var(--settle, var(--t)) var(--ease); }   /* only the swipe moves them; loading never slides */
   body:has(.stage.moving) .lines { opacity: 0; transition: none; }   /* lines wait for the page to settle */
   /* one line at a time here, so it speaks up: full strength, thicker, a bigger dot at the page's edge */
   .lines .link.on { opacity: 1; color: var(--accent); }
   .lines .link .ln { stroke-width: 2.25; }
   .lines .link .end { r: 4px; }
+  .lines .link:not(.on) .end { opacity: 0; }   /* never a dot without its line */
+  body.writing .lines { opacity: 1; }   /* the desk dims lines while you write; here the one line is the point */
   @keyframes words-found { 0%, 35% { background: color-mix(in srgb, var(--accent) 70%, transparent); } }
   @keyframes words-landed { 0%, 45% { background: color-mix(in srgb, var(--accent) 38%, transparent); } 100% { background: transparent; text-decoration-color: transparent; } }
   /* iPhone Safari only sends a tap to plain text that looks clickable; without this, taps on ideas and the edge vanish */
@@ -1706,3 +1710,6 @@ kbd { display: inline-grid; place-items: center; min-width: 22px; height: 22px; 
   font-family: inherit; font-size: var(--s12, .75rem); font-weight: 600; line-height: 1; color: var(--ink);
   background: color-mix(in srgb, var(--ink) 6%, var(--paper)); box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--ink) 12%, transparent); }
 .set-keys .set-help kbd { min-width: 0; height: 20px; vertical-align: 1px; }
+
+/* Where the dot is a number (the default look), the spark leaves from just above its digits, not on top of them. */
+:is([data-look="bierut"], [data-look="poster"]) .spark { top: -2px; width: 4px; height: 4px; margin: -2px 0 0 -2px; }

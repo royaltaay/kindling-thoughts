@@ -552,10 +552,16 @@ function focusIdea(id) {
 // Centre a word on the page by scrolling the page itself (scrollIntoView would also scroll the clipped stage),
 // whatever size the page is drawn at.
 // `full` centres it for the full-size page you're about to return to, measured from the miniature now.
-function toWords(mark, full = false) {
+// `ms` glides there over that long on the --ease curve, so it can move as one with the page growing back.
+function toWords(mark, full = false, ms = full ? 0 : 360) {
   const pane = document.querySelector('.pane-write'), stage = el.stage.getBoundingClientRect();
   const k = new DOMMatrixReadOnly(getComputedStyle(pane).transform).a || 1, m = mark.getBoundingClientRect();
-  pane.scrollTo({ top: pane.scrollTop + (m.top + m.height / 2 - stage.top) / k - stage.height / (full ? 1 : k) / 2, behavior: still.matches || full ? 'auto' : 'smooth' });
+  const from = pane.scrollTop, to = Math.max(0, from + (m.top + m.height / 2 - stage.top) / k - stage.height / (full ? 1 : k) / 2);
+  cancelAnimationFrame(toWords.raf);
+  if (!ms || still.matches) { pane.scrollTop = to; return; }
+  const t0 = performance.now(), ease = (t) => 1 - Math.pow(1 - t, 4);   // close to --ease: quick off the mark, long settle
+  const step = (now) => { const t = Math.min(1, (now - t0) / ms); pane.scrollTop = from + (to - from) * ease(t); if (t < 1) toWords.raf = requestAnimationFrame(step); };
+  toWords.raf = requestAnimationFrame(step);
 }
 // A line draws itself once, when its idea is first covered. Scrolled away and back, it just fades in.
 const drawn = new Set();
@@ -603,7 +609,9 @@ function drawLines() {
           g.append(ln, svg('circle', 'end'));
           el.lines.appendChild(g); paths.set(t.id, g);
           if (drawn.has(t.id)) g.classList.add('seen'); else drawn.add(t.id);
-          requestAnimationFrame(() => requestAnimationFrame(() => g.classList.add('on')));
+          // on a phone the one line appears whole and fades in at once: waiting frames to draw it left its dot alone
+          if (phone.matches) g.classList.add('seen', 'on');
+          else requestAnimationFrame(() => requestAnimationFrame(() => g.classList.add('on')));
         }
         if (t.id === focusId) g.classList.add('hot');   // drawn after the tap: it is the line being pointed at, not one of the dimmed rest
         g.firstChild.setAttribute('d', `M${sx},${t.cy} C${sx + k},${t.cy} ${ex - k},${ey} ${ex},${ey}`);
@@ -615,7 +623,9 @@ function drawLines() {
   const inDraft = new Set([...el.draft.querySelectorAll('mark[data-id]')].map((m) => m.dataset.id));
   for (const id of drawn) if (!inDraft.has(id)) drawn.delete(id);   // uncovered: next time it draws again
   for (const [id, g] of paths) if (!live.has(id)) {
-    paths.delete(id); g.classList.add('off');      // fades, then goes
+    paths.delete(id);
+    if (phone.matches) { g.remove(); continue; }   // one line at a time: the old one makes way at once
+    g.classList.add('off');                        // fades, then goes
     setTimeout(() => g.remove(), T_OUT + 20);
   }
 }
@@ -1033,6 +1043,7 @@ var canvas = (() => {   // var: drawLines may ask before this line has run
   const stage = el.stage;
   let r = 0, split = false, drag = null, settleT, landing = null;
   const ow = () => el.rail.offsetWidth || innerWidth * 0.56;
+  const grown = () => { const ss = parseFloat(getComputedStyle(stage).getPropertyValue('--ss')) || .62; stage.style.setProperty('--grown', Math.round(stage.clientHeight * (1 / ss - 1)) + 'px'); };
   const usable = () => phone.matches && !document.body.classList.contains('blank') && !document.body.classList.contains('in-library');
   const paint = (v) => { r = v; stage.style.setProperty('--r', v.toFixed(4)); };
   function to(open, ms) {
@@ -1043,13 +1054,14 @@ var canvas = (() => {   // var: drawLines may ask before this line has run
       const id = focusId, mark = el.draft.querySelector(`mark[data-id="${id}"]`);
       focusId = null; hot(null);
       if (mark) {
-        toWords(mark, true); landing = mark;            // and again once the page is full size (see settle)
+        ms = ms ?? 440; toWords(mark, true, ms); landing = mark;   // one motion: the page grows back as it glides there
         focusStyle.textContent = `#draft mark[data-id="${id}"] { text-decoration: underline 3px var(--accent) !important; text-underline-offset: 2px;
           animation: words-landed 2600ms var(--ease) both; }`;
         clearTimeout(focusStyle.t); focusStyle.t = setTimeout(() => { focusStyle.textContent = ''; }, 2700);
       } else focusStyle.textContent = '';
     }
     if (open === split && !stage.classList.contains('moving') && !drag) return;
+    grown();
     stage.classList.add('moving'); stage.classList.remove('split');
     if (ms != null) stage.style.setProperty('--settle', ms + 'ms'); else stage.style.removeProperty('--settle');
     requestAnimationFrame(() => {
@@ -1063,7 +1075,12 @@ var canvas = (() => {   // var: drawLines may ask before this line has run
         stage.classList.remove('moving'); stage.classList.toggle('split', open); stage.style.removeProperty('--settle');
         // While the split was open the page's box was taller, so it couldn't scroll as far down: a jump to words
         // near the end came up short. Now it's back to full size, finish the jump.
-        if (!open && landing) { if (landing.isConnected) toWords(landing, true); landing = null; }
+        if (!open && landing) {
+          // if the glide fell short (a finger let go mid-way), finish it gently
+          const s = stage.getBoundingClientRect(), m = landing.getBoundingClientRect();
+          if (landing.isConnected && Math.abs(m.top + m.height / 2 - s.top - s.height / 2) > 24) toWords(landing, true, 300);
+          landing = null;
+        }
         if (open !== split) { split = open; if (open) ovOpen('split'); else ovClose('split'); }
         queueLines(); setTimeout(queueLines, 250);
       };
@@ -1086,7 +1103,7 @@ var canvas = (() => {   // var: drawLines may ask before this line has run
       if (Math.abs(dx) < Math.abs(dy) * 1.2 || (drag.r0 < .5 ? dx < 0 : dx > 0)) { drag = null; return; }
       drag.on = true; drag.x0 = e.clientX;
       try { stage.setPointerCapture(e.pointerId); } catch {}
-      clearTimeout(settleT); stage.classList.add('moving', 'dragging'); stage.classList.remove('split');
+      clearTimeout(settleT); grown(); stage.classList.add('moving', 'dragging'); stage.classList.remove('split');
       return;
     }
     let v = drag.r0 + (e.clientX - drag.x0) / ow();
