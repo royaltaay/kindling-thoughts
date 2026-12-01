@@ -136,7 +136,7 @@ body.blank .rail { overflow: visible; }
 /* Write: phrases are for placing, not editing. */
 body[data-mode="write"] .label { font-size: var(--fs-l); letter-spacing: -.02em; cursor: pointer; }
 body[data-mode="write"] .phrase { padding: 6px 0; }
-body[data-mode="write"] .remove, body[data-mode="write"] .add { display: none; }
+body[data-mode="write"] .remove { display: none; }   /* Add an idea stays: you think of things while writing too */
 
 /* ---------- panes ---------- */
 .pane { min-width: 0; padding-bottom: 180px; }
@@ -477,7 +477,7 @@ html.auto-advance::view-transition-new(draft) { animation-duration: 560ms; anima
   body:not(.blank) .pane-spill, body:not(.blank) .pane-write {
     position: absolute; top: 0; right: 0; width: 100%; height: 100%; overflow-y: auto; overscroll-behavior: contain;
     padding: 8px var(--gutter) calc(var(--dock) + 40px); background: var(--paper);
-    transform-origin: 0 0; transform: translateX(calc(var(--r) * (var(--ow) + 4px))) scale(calc(1 - var(--r) * (1 - var(--ss))));
+    transform-origin: 0 0; transform: translateX(calc(var(--r) * (var(--ow) + 14px))) scale(calc(1 - var(--r) * (1 - var(--ss))));
   }
   /* while it opens and while it's open the page box is as tall as the miniature needs to reach the bottom */
   body:not(.blank) .stage:is(.moving, .split) :is(.pane-spill, .pane-write) { height: calc(100% / var(--ss)); padding-bottom: calc((var(--dock) + 40px) / var(--ss)); }

@@ -2,11 +2,19 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "add-idea-in-write",
+      "date": "2026-12-01",
+      "area": "interaction",
+      "title": "Add an idea while writing",
+      "decision": "Add an idea stays at the end of the outline in Write as well as Talk, on every screen. On a phone, typing a new idea keeps the outline open beside the page.",
+      "why": "You think of things while writing; having to go back to Talk to note one breaks the flow."
+    },
+    {
       "id": "phone-one-canvas",
       "date": "2026-11-30",
       "area": "interaction",
       "title": "The phone is the desk, side by side",
-      "decision": "On a phone the outline and the page sit side by side as on a desk. The page (what you said in Talk, your draft in Write) fills the screen, with a sliver of dots at its left edge, one per idea, filling in the accent as each is used. Swipe right anywhere on the page and the outline slides in while the page shrinks beside it to a miniature, with lines running from each idea into its words. A swipe back, a tap on the miniature, the back button or the keyboard closes it. Tapping a used idea there takes you to its words; an unused one is placed at the cursor. Talk and Write swap only the page; the outline never moves. Only transforms move, and the release goes where the finger was heading. This replaces the transcript drawer and the Write chip strip described under phone-pass; the rest of that decision stands.",
+      "decision": "On a phone the outline and the page sit side by side as on a desk. The page (what you said in Talk, your draft in Write) fills the screen, with a sliver of dots at its left edge, one per idea, filling in the accent as each is used. Swipe right anywhere on the page and the outline slides in while the page shrinks beside it to a miniature, with lines running from each idea to the page's edge beside its words, drawn only once the page has settled. A swipe back, a tap on the miniature, the back button or the keyboard closes it. Tapping a used idea there takes you to its words; an unused one is placed at the cursor. Talk and Write swap only the page; the outline never moves. Only transforms move, and the release goes where the finger was heading. This replaces the transcript drawer and the Write chip strip described under phone-pass; the rest of that decision stands.",
       "why": "The phone had become a different app: the outline vanished into chips in Write, what you said hid in a drawer, and the lines that connect ideas to words, the heart of the product, never appeared. One canvas keeps the phone and the desk the same thing at two sizes.",
       "alternatives": [
         "Swipe from the screen edge (rejected: iOS and Android keep edge swipes for Back)",

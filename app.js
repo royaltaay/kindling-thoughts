@@ -542,6 +542,12 @@ function drawLines() {
   const live = new Set();
   if (state.mode === 'write' && (!phone.matches || (canvas?.split && !canvas.moving))) {  // on a phone, in the split
     const rail = el.rail.getBoundingClientRect(), margin = el.draft.getBoundingClientRect().left - 12, listRight = el.list.getBoundingClientRect().right;
+    const pageEdge = el.draft.getBoundingClientRect().left - 3;   // on a phone's split, lines end at the page's edge, beside their words
+    if (phone.matches) {
+      // only once the page really is the miniature: measured while it's still moving, lines land in the paragraph
+      const pane = document.querySelector('.pane-write'), want = parseFloat(getComputedStyle(el.stage).getPropertyValue('--ss')) || .62;
+      if (Math.abs(new DOMMatrixReadOnly(getComputedStyle(pane).transform).a - want) > .01) { setTimeout(queueLines, 80); return; }
+    }
     // First find every line to draw, so ideas that land on the same text line can share it neatly.
     const top = document.querySelector('.bar').getBoundingClientRect().bottom, floor = document.querySelector('.dock').getBoundingClientRect().top;
     const todo = [];
@@ -551,7 +557,6 @@ function drawLines() {
       const from = li.querySelector('.label, .theme-name').getBoundingClientRect(), cy = from.top + from.height / 2;
       if (cy < rail.top - 4 || cy > rail.bottom + 4) continue;
       if (to.bottom < top || to.top > floor) continue;   // only words you can see: not under the header or behind the bar
-      if (to.left > innerWidth - 12) continue;         // on a phone's split, words that ran off the right edge
       todo.push({ id: mark.dataset.id, cy, to, row: Math.round(to.top) });
     }
     // Ideas that land on the same text line stack their dots down the margin, centred on the line and in
@@ -564,7 +569,7 @@ function drawLines() {
       group.forEach((t, i) => {
         // Every line leaves from the column's edge, so none cross the words.
         // on a phone's split the page is a miniature right beside the outline, so the line runs on into its words
-        const sx = listRight + (phone.matches ? 2 : 8), ex = phone.matches ? t.to.left - 2 : margin, ey = t.to.top + t.to.height / 2 + (i - (group.length - 1) / 2) * gap, k = Math.max(16, (ex - sx) * 0.5);
+        const sx = listRight + (phone.matches ? 2 : 8), ex = phone.matches ? pageEdge : margin, ey = t.to.top + t.to.height / 2 + (i - (group.length - 1) / 2) * gap, k = Math.max(16, (ex - sx) * 0.5);
         let g = paths.get(t.id);
         if (!g) {
           g = svg('g', 'link'); g.dataset.id = t.id;
@@ -1008,13 +1013,20 @@ var canvas = (() => {   // var: drawLines may ask before this line has run
     stage.classList.add('moving'); stage.classList.remove('split');
     if (ms != null) stage.style.setProperty('--settle', ms + 'ms'); else stage.style.removeProperty('--settle');
     requestAnimationFrame(() => {
-      paint(open ? 1 : 0);
-      const wait = (ms ?? (open ? T : T_OUT + 40)) + 40;
-      settleT = setTimeout(() => {
+      const from = r; paint(open ? 1 : 0);
+      // Settle when the page has actually finished moving (lines measured mid-flight land in the wrong place),
+      // with a timer behind it in case there was nothing to move.
+      const page = state.mode === 'write' ? document.querySelector('.pane-write') : el.sheet;
+      let done = false;
+      const settle = () => {
+        if (done) return; done = true; clearTimeout(settleT); page.removeEventListener('transitionend', onEnd);
         stage.classList.remove('moving'); stage.classList.toggle('split', open); stage.style.removeProperty('--settle');
         if (open !== split) { split = open; if (open) ovOpen('split'); else ovClose('split'); }
-        queueLines();
-      }, wait);
+        queueLines(); setTimeout(queueLines, 250);
+      };
+      const onEnd = (e) => { if (e.target === page && e.propertyName === 'transform') settle(); };
+      page.addEventListener('transitionend', onEnd);
+      settleT = setTimeout(settle, Math.abs(from - (open ? 1 : 0)) < .001 ? 0 : (ms ?? (open ? T : T_OUT + 40)) + 400);
     });
   }
   stage.addEventListener('pointerdown', (e) => {
@@ -1064,7 +1076,7 @@ var canvas = (() => {   // var: drawLines may ask before this line has run
 })();
 for (const s of [el.rail, el.sheet, document.querySelector('.pane-write')]) s.addEventListener('scroll', () => queueLines(), { passive: true });
 phone.addEventListener('change', () => canvas.close());
-new MutationObserver(() => { if (document.body.classList.contains('kb') && canvas.split) canvas.close(); })
+new MutationObserver(() => { if (document.body.classList.contains('kb') && canvas.split && !el.rail.contains(document.activeElement)) canvas.close(); })
   .observe(document.body, { attributes: true, attributeFilter: ['class'] });
 // The edge: a dot per idea in outline order, filled once the idea is used.
 function paintEdge(used) {
