@@ -2,6 +2,14 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "first-page-ways-in",
+      "date": "2026-12-01",
+      "area": "interaction",
+      "title": "The first page says how to keep it",
+      "decision": "Under Start talking and Try a sample, one quiet line: Install the app · Use your own key · Run it yourself. Install opens the browser's own install prompt where there is one, and otherwise says how (Share, then Add to Home Screen on an iPhone); it hides once you're in the installed app. Use your own key opens Settings at the key field. Run it yourself goes to the code on GitHub. The installed app opens offline.",
+      "why": "Kindling is free and open with no hosted allowance, so a first visit has to show the three ways to really use it, without a pitch."
+    },
+    {
       "id": "bring-your-own-key",
       "date": "2026-12-01",
       "area": "interaction",

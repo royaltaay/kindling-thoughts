@@ -1751,3 +1751,10 @@ kbd { display: inline-grid; place-items: center; min-width: 22px; height: 22px; 
   html.switching:is(.to-write, .to-talk)::view-transition-old(*), html.switching:is(.to-write, .to-talk)::view-transition-new(*) { transform: none !important; }
   .dock .mode.mode[data-go="spill"]::after { transition: none !important; }
 }
+
+/* The first page's ways in: install, your own key, run it yourself. Quiet, under the start. */
+.empty p.ways { margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.empty p.ways .dot { display: inline; font-size: inherit; line-height: inherit; color: var(--soft); opacity: .6; }
+.empty p.ways a.link { text-decoration-line: underline; }
+.empty p.install-hint { margin-top: 8px; }
+@media (display-mode: standalone) { .empty p.ways #install, .empty p.ways #install + .dot { display: none; } }

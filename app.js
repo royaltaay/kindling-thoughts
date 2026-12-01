@@ -1650,3 +1650,22 @@ addEventListener('pointermove', (e) => { if (e.clientY < 72 && document.body.cla
 /* ---------- works offline ----------
    A service worker keeps a copy of the page, so the installed app opens with no connection (sw.js). */
 if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+
+/* ---------- ways in, on the first page ----------
+   Install: where the browser offers it (Chrome, Edge, Android) the button opens its install prompt;
+   elsewhere it says how (Safari: Share, then Add to Home Screen). Your own key opens Settings at the key. */
+{
+  let offer = null;
+  const hint = $('installHint'), say = (t) => { hint.textContent = t; hint.hidden = !t; };
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); offer = e; });
+  addEventListener('appinstalled', () => { offer = null; say('Installed. Open Kindling from your apps or home screen.'); });
+  $('install').addEventListener('click', async () => {
+    if (offer) { offer.prompt(); const { outcome } = await offer.userChoice; if (outcome === 'accepted') offer = null; return; }
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const safari = /Safari/.test(navigator.userAgent) && !/Chrome|Chromium|Edg|CriOS|FxiOS/.test(navigator.userAgent);
+    say(ios ? 'Tap Share, then Add to Home Screen.'
+      : safari ? 'In Safari, choose File, then Add to Dock.'
+      : 'Use your browser’s menu: Install Kindling Thoughts, or Add to Home Screen.');
+  });
+  $('ownKey').addEventListener('click', () => { settingsOpen(true); setTimeout(() => { $('keyForm').scrollIntoView({ block: 'center' }); $('keyInput').focus({ preventScroll: true }); }, 320); });
+}
