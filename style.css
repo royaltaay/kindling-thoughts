@@ -1774,3 +1774,4 @@ body.fresh #orSample, body:not(.fresh) #orTalk { display: none; }
 .next-up .next-x { display: grid; place-items: center; width: 28px; height: 28px; margin: -6px -8px -6px -4px; border-radius: 50%; color: var(--soft); }
 .next-up .next-x:hover { color: var(--ink); }
 @media (max-width: 760px) { .next-up { flex-wrap: wrap; justify-content: center; row-gap: 6px; max-width: calc(100vw - 32px); } }
+body.fresh .starts { column-gap: 16px; }
