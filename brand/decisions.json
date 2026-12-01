@@ -2,6 +2,23 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "social-kit",
+      "date": "2026-12-01",
+      "area": "visual",
+      "title": "A share card and social clips, drawn from the app's own motion",
+      "decision": "Links to kindlingthoughts.com unfurl with a 1200 × 630 card: the dot flame on paper beside the name, one line on what it does, and the address in the accent. Alongside it, square clips and stills for posting: the flame burning from its tip (the first page), catching from its blue heart outward and back (hover and gathering), and hearing a voice (the mic), plus a sheet of every flame direction drawn, with the one that won set in ink. They are rendered from brand/social/render.html and concepts.html, which redraw the mark and replay the app's timings frame by frame, so they can be made again whenever the mark changes.",
+      "why": "Shared links showed nothing, and the motion that makes the flame ours only lived inside the app."
+    },
+    {
+      "id": "app-icon-flame",
+      "date": "2026-12-01",
+      "area": "visual",
+      "title": "App icon: the dot flame",
+      "supersedes": "app-icon-k",
+      "decision": "The home-screen and touch icons are the dot flame, ink with its blue heart, centred on paper; the maskable icon keeps it inside the safe circle. A 32px PNG backs up the SVG favicon for browsers that don't take SVG.",
+      "why": "The header, favicon and first page all moved to the flame; the k. icon was the last place the old mark remained."
+    },
+    {
       "id": "phone-idea-focus",
       "date": "2026-12-01",
       "area": "interaction",
@@ -634,8 +651,9 @@
       "decision": "A lowercase k in Schibsted Grotesk 900, warm ink on paper, followed by a cobalt period. Source: brand/assets/icon-source.html (rendered with headless Chrome at 180, 192, 512 and a 512 maskable with a wider safe zone).",
       "why": "The first icon (three coloured bars) belonged to the first, colourful direction. The period echoes ‘Think out loud.’ and the accent is the one spot of colour, as in the app.",
       "alternatives": "The colour-bar icon (kept at brand/assets/icon-v1-colour-bars.png).",
-      "status": "current",
-      "supersedes": "icon-bars"
+      "status": "superseded",
+      "supersedes": "icon-bars",
+      "supersededBy": "app-icon-flame"
     },
     {
       "id": "theme-rules-to-space",

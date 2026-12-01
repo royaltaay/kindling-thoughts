@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flame marks</title>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root { --paper: #fcfbf8; --ink: #1c1915; --accent: #1f3fff; --muted: #8a857c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Schibsted Grotesk", system-ui, sans-serif; }
+  header { padding: 48px 48px 8px; }
+  h1 { margin: 0; font-size: 48px; font-weight: 900; letter-spacing: -.04em; }
+  header p { margin: 8px 0 0; color: var(--muted); font-size: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; padding: 32px 48px 64px; }
+  .card { border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); border-radius: 14px; overflow: hidden; }
+  .hero { display: grid; place-items: center; height: 200px; }
+  .hero svg { width: 112px; height: 112px; }
+  .meta { padding: 14px 16px 16px; border-top: 1px solid color-mix(in srgb, var(--ink) 8%, transparent); }
+  .meta b { font-size: 18px; letter-spacing: -.02em; }
+  .meta b span { color: var(--muted); font-weight: 500; margin-right: 6px; }
+  .meta p { margin: 4px 0 12px; font-size: 14px; color: var(--muted); line-height: 1.4; }
+  .row { display: flex; align-items: center; gap: 14px; }
+  .chip { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; padding: 6px 10px; border-radius: 8px; }
+  .chip svg { width: 24px; height: 24px; }
+  .chip.dark { background: #1c1915; color: #fcfbf8; --ink: #fcfbf8; --paper: #1c1915; --accent: #7d8cff; }
+  .chip .slash { color: var(--muted); font-weight: 400; }
+  .tiny svg { width: 16px; height: 16px; }
+  @media (max-width: 600px) { header, .grid { padding-left: 16px; padding-right: 16px; } }
+</style></head>
+<body>
+<header><h1>Flame marks</h1><p>Ten directions for the kindling flame. Each is shown large, in the header at 24px, on dark, and at 16px.</p></header>
+<main class="grid" id="grid"></main>
+<script src="explore-flames.js"></script>
+</body></html>
