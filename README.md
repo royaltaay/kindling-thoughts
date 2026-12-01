@@ -13,7 +13,18 @@ The model only ever gathers notes. It never writes your prose.
 
 ## Three ways to use it
 
-**1. Install it.** Open [kindlingthoughts.com](https://kindlingthoughts.com) and install it (Chrome and Edge: the install icon in the address bar; iPhone: Share → Add to Home Screen). It opens in its own window and works offline. Add your own [Anthropic](https://console.anthropic.com) or [OpenRouter](https://openrouter.ai) key in Settings: it stays on your device and goes straight from your browser to that provider, never through Kindling. Without a key, a simple built-in picker still pulls out key phrases.
+**1. Add it to your Dock or Home Screen.** Kindling is a web app: your browser turns [kindlingthoughts.com](https://kindlingthoughts.com) into an app with its own icon and window, and it opens offline. There's nothing to download. The link at the bottom of the first page does it for you where the browser allows, and otherwise shows these steps:
+
+| Where | How |
+|---|---|
+| **Safari on Mac** | In the menu bar, choose File → Add to Dock. |
+| **Chrome** | Click the install icon at the right end of the address bar, or ⋮ → Cast, save and share → Install page as app. |
+| **Edge** | ⋯ → Apps → Install this site as an app. |
+| **iPhone and iPad** | Tap Share → Add to Home Screen. |
+| **Android** | ⋮ → Add to Home screen. |
+| **Firefox** | Can't add web apps; use Chrome, Edge or Safari. |
+
+Then add your own [Anthropic](https://console.anthropic.com) or [OpenRouter](https://openrouter.ai) key in Settings: it stays on your device and goes straight from your browser to that provider, never through Kindling. Without a key, a simple built-in picker still pulls out key phrases.
 
 **2. Run it on your own machine.** Free, unlimited, and with a local model completely private. See below.
 
