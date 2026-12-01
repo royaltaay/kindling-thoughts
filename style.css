@@ -4,8 +4,8 @@
             Everything else (controls, status, focus, the mic) is ink on white.
    Surface  is flat white. Hairlines separate. Only the mic, the one physical object, has a shadow.
    Type     Bricolage for the app and your phrases, Source Serif for your prose. Five sizes.
-   Motion   three speeds, two curves. --ease moves everything. --spring is kept for the two
-            moments a phrase becomes yours: when it lands and when it's ticked off.
+   Motion   three speeds, two curves. --ease moves everything, landing ideas included: they settle,
+            they don't bounce. --spring is a slight give, kept for presses and a tick going in.
             Anything leaving takes 0.7 of its way in. Only transform and opacity animate.
    Modes    in Spill you gather and edit phrases; in Write you place them. */
 :root {
@@ -34,7 +34,7 @@
   --t-slow: 480ms;      /* something travelling */
   --t-out: 170ms;       /* leaving: 0.7 of --t */
   --ease: cubic-bezier(.22, 1, .36, 1);
-  --spring: cubic-bezier(.34, 1.56, .64, 1);
+  --spring: cubic-bezier(.34, 1.3, .64, 1);   /* a slight give, not a bounce */
   --ease-drawer: cubic-bezier(.32, .72, 0, 1);   /* sheets and panels that slide in from an edge */
   --ease-leave: cubic-bezier(.4, 0, .2, 1);      /* the header and the first page stepping away */
 }
@@ -102,10 +102,10 @@ body.blank .rail { overflow: visible; }
 /* ---------- phrases: a thread running top to bottom ---------- */
 .phrases { list-style: none; margin: 0; padding: 0; position: relative; }
 .phrases::before { content: ""; position: absolute; left: 8px; top: 20px; bottom: 20px; width: 2px; background: var(--hair); border-radius: 2px; }
-.phrase { position: relative; display: flex; align-items: center; gap: 12px; padding: 8px 0; animation: land var(--t-slow) var(--spring) both; }
+.phrase { position: relative; display: flex; align-items: center; gap: 12px; padding: 8px 0; animation: land var(--t-slow) var(--ease) both; }
 .phrase.settled { animation: none; }
 .phrase.leaving { opacity: 0; transform: scale(.96); transition: opacity var(--t-out) var(--ease), transform var(--t-out) var(--ease); }
-@keyframes land { from { opacity: 0; transform: translateY(-12px) scale(.94); } }
+@keyframes land { from { opacity: 0; transform: translateY(-6px); } }
 
 .dot {
   position: relative; flex: none; width: 18px; height: 18px; border-radius: 50%;
@@ -650,7 +650,7 @@ html.auto-advance::view-transition-new(draft) { animation-duration: 560ms; anima
 .phrases.grouped .theme { display: flex; align-items: baseline; gap: 10px; list-style: none; }   /* count sits by the name, clear of the lines */
 [data-look="poster"] .phrases.grouped .theme {
   padding: 14px 0 10px 28px; margin-top: 36px;   /* space, not a rule, separates themes */
-  animation: land var(--t-slow) var(--spring) both;
+  animation: land var(--t-slow) var(--ease) both;
 }
 [data-look="poster"] .phrases.grouped .theme:first-child { margin-top: 0; }
 [data-look="poster"] .phrases.grouped .theme.settled { animation: none; }
@@ -1021,19 +1021,14 @@ body.in-library .dock .mode, body.in-library .dock-mid, body.in-library .dock-ri
   body[data-mode="write"].draft-long #draft { padding-bottom: 45vh; }
 }
 
-/* While you type, everything that isn't your sentence steps back. Move the pointer and it returns.
-   It leaves slowly and comes back quickly, and only with a mouse: a finger can't hover to bring it back.
-   The ideas column dims item by item, not as a whole, so the idea you've just covered can light back up
-   while you keep typing (.catching, set by spark() in app.js), then step back with the rest. */
+/* While you type, the header and the bar step back; move the pointer and they return. They leave slowly
+   and come back quickly, and only with a mouse: a finger can't hover to bring them back. The ideas and
+   their lines stay at full strength: you write with them, so they're never muted. */
 @media (hover: hover) and (pointer: fine) {
-  body .bar, body .dock, body .rail > *, body .lines { transition: opacity var(--t) var(--ease); }
-  /* ideas keep their own press (transform) and leave (.leaving) transitions */
-  body .phrases > li:not(.leaving) { transition: opacity var(--t) var(--ease), transform var(--t-fast) var(--ease); }
-  body.typing :is(.bar, .dock, .rail > *, .phrases > li:not(.leaving), .lines) { transition-duration: var(--t-slow); }
+  body .bar, body .dock { transition: opacity var(--t) var(--ease); }
+  body.typing :is(.bar, .dock) { transition-duration: var(--t-slow); }
   body.typing .bar, body.typing .dock { opacity: 0; }
-  body.typing .rail > :not(.phrases), body.typing .phrases > li, body.typing .lines { opacity: .28; }
-  body.typing .phrases > li.catching { opacity: 1; transition-duration: var(--t-fast); }
-  body.typing .bar:hover, body.typing .dock:hover, body.typing .rail:hover > *, body.typing .rail:hover .phrases > li { opacity: 1; }
+  body.typing .bar:hover, body.typing .dock:hover { opacity: 1; }
 }
 @media (max-width: 760px) { body.typing .bar, body.typing .dock { opacity: 1; } }
 
@@ -1073,7 +1068,7 @@ body.scrolled .bar { box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 9%, trans
 
 /* A chip you tap flashes the accent as its words land in the draft. */
 @keyframes placed { 0% { transform: scale(.94); background: color-mix(in srgb, var(--accent) 22%, var(--paper)); } 100% { transform: none; } }
-body[data-mode="write"] .phrase.placed { animation: placed var(--t) var(--spring); }
+body[data-mode="write"] .phrase.placed { animation: placed var(--t) var(--ease); }
 
 @media (max-width: 760px) {
   /* ---- Talk: more ideas on a screen ---- */
@@ -1633,16 +1628,17 @@ body.in-library .dock { visibility: hidden !important; opacity: 0 !important; po
 #fontRow .f-sans { font-family: "Geist", ui-sans-serif, system-ui, sans-serif; }
 #fontRow .f-mono { font-family: "Geist Mono", ui-monospace, monospace; font-size: var(--s12); }
 
-/* The floating bar's shadow is made of the page itself, not of ink: a soft halo of the background colour
-   lifts it off the writing underneath, with a faint dark shadow below. In dark mode an ink-coloured
-   shadow glowed white; a page-coloured one simply lets the text fade beneath the bar. */
+/* The floating bar sits on a fade, not a halo: the page dissolves downward into its own colour over the
+   bottom of the window, so writing scrolls softly out of sight behind the bar, and the bar itself keeps
+   only a light shadow. (A ring of page colour around the pill read as a heavy blot; an ink shadow glowed
+   white in dark mode.) The fade steps back with the bar while you type. */
 @media (min-width: 761px) {
-  .dock, body[data-mode="write"] .dock {
-    box-shadow: 0 0 28px 12px color-mix(in srgb, var(--paper) 85%, transparent), 0 10px 28px color-mix(in srgb, #000 8%, transparent) !important;
-  }
-  :root[data-dark] .dock, :root[data-dark] body[data-mode="write"] .dock {
-    box-shadow: 0 0 28px 12px color-mix(in srgb, var(--paper) 85%, transparent), 0 12px 32px rgba(0, 0, 0, .5) !important;
-  }
+  .dock, body[data-mode="write"] .dock { box-shadow: 0 8px 20px -10px rgba(0, 0, 0, .18) !important; }
+  :root[data-dark] .dock, :root[data-dark] body[data-mode="write"] .dock { box-shadow: 0 10px 24px -10px rgba(0, 0, 0, .55) !important; }
+  body:not(.blank):not(.in-library)::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 112px; z-index: 21; pointer-events: none;
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--paper) 0%, transparent), color-mix(in srgb, var(--paper) 90%, transparent) 70%);
+    transition: opacity var(--t) var(--ease); }
+  body.typing::after { opacity: 0; transition-duration: var(--t-slow); }
 }
 
 /* ================= gathering =================
@@ -1650,10 +1646,10 @@ body.in-library .dock { visibility: hidden !important; opacity: 0 !important; po
    and settle back, over and over (the hover's motion, looping), beside "Gathering your thoughts…" where
    the next ideas will land, and in the header too. Reduced motion: the flame simply holds its glow. */
 /* It floats where it can't be missed: just above the bar on a desk, just under the header on a phone
-   (clear of the transcript's peek at the bottom), in the bar's own pill and halo. */
+   (clear of the transcript's peek at the bottom), in the bar's own pill and light shadow. */
 .kindling { position: fixed; z-index: 23; left: 50%; translate: -50% 0; display: flex; align-items: center; gap: 10px;
   padding: 8px 16px 8px 10px; border-radius: 999px; background: var(--paper); border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
-  box-shadow: 0 0 24px 10px color-mix(in srgb, var(--paper) 85%, transparent), 0 8px 24px color-mix(in srgb, #000 10%, transparent);
+  box-shadow: 0 8px 20px -10px rgba(0, 0, 0, .2);
   font-size: var(--s14); font-weight: 600; color: var(--ink); white-space: nowrap; pointer-events: none;
   bottom: calc(16px + 60px + 12px + env(safe-area-inset-bottom, 0px)); animation: kindle-in var(--t) var(--ease) both; }
 @keyframes kindle-in { from { opacity: 0; transform: translateY(6px); } }
@@ -1734,3 +1730,15 @@ body.hearing .wm-flame circle.heard { fill: var(--accent); transition: fill 60ms
 @media (max-width: 760px) { .lib-del { top: 12px; right: 12px; } }
 /* The gathering pill belongs to the note being gathered, not to the notes page laid over it. */
 body.in-library .kindling { display: none !important; }
+
+/* Keyboard shortcuts, listed in Settings (desk only: a phone has no keys to press). */
+.set-keys { display: none !important; }
+@media (hover: hover) and (pointer: fine) { .set-keys { display: flex !important; } }
+.keys { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; margin: 0; }
+.keys div { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.keys dt { display: flex; gap: 3px; flex: none; min-width: 52px; }
+.keys dd { margin: 0; font-size: var(--s14); color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+kbd { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 6px;
+  font-family: inherit; font-size: var(--s12, .75rem); font-weight: 600; line-height: 1; color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 6%, var(--paper)); box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--ink) 12%, transparent); }
+.set-keys .set-help kbd { min-width: 0; height: 20px; vertical-align: 1px; }

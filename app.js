@@ -503,8 +503,6 @@ function sync() {
    it and rises, flickering and shrinking as it dies, the same flake the first page's flame sheds. */
 function spark(li) {
   const dot = li.querySelector('.dot');
-  li.classList.add('catching'); clearTimeout(li.catchT);   // lit even while the column is dimmed for typing
-  li.catchT = setTimeout(() => li.classList.remove('catching'), 1600);
   if (!dot?.animate || still.matches || document.body.classList.contains('clean')) return;
   dot.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.2)', offset: .3 }, { transform: 'scale(1)' }],
     { duration: 480, easing: 'cubic-bezier(.22, 1, .36, 1)' });
@@ -1344,6 +1342,62 @@ function editable(node, getNote) {
 editable($('noteTitle'), () => state);
 
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('in-library') && !openBand) showLibrary(false); });
+function newNote() {
+  if (book.notes.length >= MAX_NOTES) { showLibrary(true); return; }   // the notes page says why
+  const n = blankNote(); book.notes.push(n); openNote(n); showLibrary(false);
+}
+
+/* ---------- keyboard ----------
+   Single keys when you're not in the text, the same keys with Option (Alt) while you are, and Esc to step
+   out of the text. On the notes page the arrows move between notes and Enter opens one. The list lives in
+   Settings, and ? opens it there. */
+const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
+document.querySelectorAll('.mod-key').forEach((k) => { k.textContent = isMac ? '⌥ Option' : 'Alt'; });
+const inLib = () => document.body.classList.contains('in-library');
+const inField = (t) => !!t?.closest?.('input, textarea, select, [contenteditable="true"]');
+function focusText() {
+  if (inLib()) showLibrary(false);
+  if (state.mode === 'write') ed?.editor.commands.focus('end');
+  else { if (phone.matches) openSheet(true); el.transcript.focus(); el.transcript.setSelectionRange(el.transcript.value.length, el.transcript.value.length); }
+}
+const SHORTCUTS = {
+  KeyN: () => newNote(),
+  KeyL: () => showLibrary(!inLib()),
+  KeyT: () => { if (inLib()) showLibrary(false); go('spill'); },
+  KeyW: () => { if (inLib()) showLibrary(false); go('write'); },
+  KeyM: () => {
+    if (inLib()) showLibrary(false);
+    if (document.body.classList.contains('blank')) $('startTalk').click(); else if (!el.mic.disabled) el.mic.click();
+  },
+  KeyH: () => { if (!inLib()) marksBtn.click(); },
+  KeyC: () => { if (!inLib() && state.mode === 'write') el.copy.click(); },
+  Slash: () => focusText(),
+  Comma: () => settingsOpen(settings.hidden || settings.classList.contains('closing')),
+};
+// Esc steps out of the text. Caught on the way down, since the editor keeps Esc to itself.
+addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || e.isComposing || openBand) return;
+  const t = e.target;
+  if (t === el.transcript || t.closest?.('.ProseMirror')) setTimeout(() => t.blur(), 0);   // after the editor has had its say
+}, true);
+addEventListener('keydown', (e) => {
+  if (e.defaultPrevented || e.isComposing || e.metaKey || e.ctrlKey) return;
+  const field = inField(e.target);
+  if (e.key === '?' && !field) { e.preventDefault(); settingsOpen(true); setTimeout(() => $('keysRow').scrollIntoView({ block: 'nearest' }), 60); return; }
+  if (inLib() && !field && (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'j' || e.key === 'k')) {
+    const items = [...library.querySelectorAll('.lib-open')], i = items.indexOf(document.activeElement);
+    const next = items[Math.max(0, Math.min(items.length - 1, (i < 0 ? -1 : i) + (e.key === 'ArrowDown' || e.key === 'j' ? 1 : -1)))];
+    if (next) { e.preventDefault(); next.focus(); }
+    return;
+  }
+  // letters by their key (so Option+letter still finds them), punctuation by what it types (layouts move it)
+  const run = SHORTCUTS[/^Key[A-Z]$/.test(e.code) ? e.code : { '/': 'Slash', ',': 'Comma' }[e.key]];
+  if (!run || e.repeat) return;
+  if (e.altKey ? false : (field || e.shiftKey)) return;               // a bare letter in the text is just a letter
+  if (openBand && run !== SHORTCUTS.Comma) return;                          // Settings is open: its own controls first
+  e.preventDefault(); run();
+});
+
 // Arming a delete only changes its own word, so the list (and a flame you're pointing at) stays still.
 function showArmed() {
   for (const b of library.querySelectorAll('.lib-del')) {
@@ -1353,10 +1407,7 @@ function showArmed() {
   }
 }
 library.addEventListener('click', (e) => {
-  if (e.target.closest('.lib-new')) {
-    if (book.notes.length >= MAX_NOTES) return;
-    const n = blankNote(); book.notes.push(n); openNote(n); showLibrary(false); return;
-  }
+  if (e.target.closest('.lib-new')) { newNote(); return; }
   const del = e.target.closest('[data-del]');
   const open = e.target.closest('[data-open]') || (!del && e.target.closest('.lib-item')?.querySelector('[data-open]'));
   if (open) { const n = book.notes.find((x) => x.id === open.dataset.open); if (n && n !== state) openNote(n); showLibrary(false); return; }

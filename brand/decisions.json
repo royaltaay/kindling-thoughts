@@ -2,6 +2,42 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "bar-on-a-fade",
+      "date": "2026-11-30",
+      "area": "visual",
+      "title": "The bar sits on a fade, not a halo",
+      "decision": "On a desk, the bottom of the window fades down into the page colour, so writing dissolves softly behind the floating bar; the bar and the gathering pill keep only a light, low shadow. The fade steps back with the bar while you type. This replaces the halo described under one-bar-one-signal; the rest of that decision stands.",
+      "why": "The page-coloured halo around the pill read as a heavy blot over the writing, too strong in both modes."
+    },
+    {
+      "id": "ideas-never-muted",
+      "date": "2026-11-30",
+      "area": "interaction",
+      "title": "Ideas stay at full strength while you type",
+      "decision": "Typing in Write no longer dims the ideas column or its lines; only the header and the bottom bar step back, returning when you move the pointer. The brief relighting of a caught idea is gone with the dimming it worked around.",
+      "why": "You write with the ideas in view and refer to them as you go; muting them was more distracting than focusing."
+    },
+    {
+      "id": "keyboard-shortcuts",
+      "date": "2026-11-30",
+      "area": "interaction",
+      "title": "Keyboard shortcuts for the whole loop",
+      "decision": "Single keys when you're not in the text: N new note, L all notes, T Talk, W Write, M mic, H hide marks, C copy draft, / start typing, comma Settings, ? the list. While typing, Option (Alt) with the same letter. Esc steps out of the text and closes what's open; on the notes page the arrows (or J/K) move between notes and Enter opens one. The list lives at the bottom of Settings, on desks only.",
+      "why": "Talking and writing are keyboard work; reaching for the pointer to switch view or start the mic breaks the flow. Single keys follow the Linear/Gmail pattern; Option keeps them reachable mid-sentence without clashing with browser shortcuts.",
+      "alternatives": [
+        "Cmd/Ctrl combinations (rejected: Chrome keeps Cmd+N, Cmd+1–9 and most Cmd+Shift letters for itself)",
+        "A separate shortcuts overlay (rejected: Settings already unrolls from the bar and has room)"
+      ]
+    },
+    {
+      "id": "ideas-settle",
+      "date": "2026-11-30",
+      "area": "motion",
+      "title": "Ideas settle, they don't bounce",
+      "decision": "Ideas and themes arriving in the outline drop 6px and fade in on the main ease curve, with no overshoot or squeeze; a placed chip's flash likewise. The spring curve is softened to a slight give (1.3 overshoot, from 1.56) and kept only for presses and a tick going in.",
+      "why": "In the sample, a column of ideas bouncing in one after another read as playful and busy, against a brand that's calm and burns slowly."
+    },
+    {
       "id": "note-progress-flames",
       "date": "2026-11-30",
       "area": "visual",
