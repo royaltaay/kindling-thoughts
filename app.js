@@ -1031,7 +1031,7 @@ addEventListener('popstate', () => {
 function openSheet() {}                             // the drawer is gone: what you said is the page itself
 var canvas = (() => {   // var: drawLines may ask before this line has run
   const stage = el.stage;
-  let r = 0, split = false, drag = null, settleT;
+  let r = 0, split = false, drag = null, settleT, landing = null;
   const ow = () => el.rail.offsetWidth || innerWidth * 0.56;
   const usable = () => phone.matches && !document.body.classList.contains('blank') && !document.body.classList.contains('in-library');
   const paint = (v) => { r = v; stage.style.setProperty('--r', v.toFixed(4)); };
@@ -1043,7 +1043,7 @@ var canvas = (() => {   // var: drawLines may ask before this line has run
       const id = focusId, mark = el.draft.querySelector(`mark[data-id="${id}"]`);
       focusId = null; hot(null);
       if (mark) {
-        toWords(mark, true);
+        toWords(mark, true); landing = mark;            // and again once the page is full size (see settle)
         focusStyle.textContent = `#draft mark[data-id="${id}"] { text-decoration: underline 3px var(--accent) !important; text-underline-offset: 2px;
           animation: words-landed 2600ms var(--ease) both; }`;
         clearTimeout(focusStyle.t); focusStyle.t = setTimeout(() => { focusStyle.textContent = ''; }, 2700);
@@ -1061,6 +1061,9 @@ var canvas = (() => {   // var: drawLines may ask before this line has run
       const settle = () => {
         if (done) return; done = true; clearTimeout(settleT); page.removeEventListener('transitionend', onEnd);
         stage.classList.remove('moving'); stage.classList.toggle('split', open); stage.style.removeProperty('--settle');
+        // While the split was open the page's box was taller, so it couldn't scroll as far down: a jump to words
+        // near the end came up short. Now it's back to full size, finish the jump.
+        if (!open && landing) { if (landing.isConnected) toWords(landing, true); landing = null; }
         if (open !== split) { split = open; if (open) ovOpen('split'); else ovClose('split'); }
         queueLines(); setTimeout(queueLines, 250);
       };
@@ -1166,7 +1169,7 @@ function setMode(mode) {
 }
 // Switching modes, each phrase travels to its new place; lines draw once everything has landed.
 function go(mode, auto = false) {
-  if (mode === state.mode) return;
+  if (mode === state.mode) { if (phone.matches && canvas?.split) canvas.close(); return; }   // Write again from the split: back to the page
   if (openBand) band(openBand.el, openBand.btn, false);   // switching views closes any open menu
   document.documentElement.classList.toggle('auto-advance', auto);
   if (!document.startViewTransition || document.hidden) return setMode(mode);
