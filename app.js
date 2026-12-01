@@ -306,8 +306,8 @@ async function pullModel() {
     save();
   } catch (e) {
     if (e.refused) { model = 'off'; status('picker', 'Your key was refused. Check it in Settings.'); }
-    else if (e.locked) { model = 'off'; status('picker', 'No model here yet. Add your own key in Settings.'); }
-    else if (e.off || model === 'unknown') { model = 'off'; status('picker', 'No model connected. Using the basic picker.'); }
+    else if (e.locked) { model = 'off'; status('picker', 'No model here yet. Add your own key in Settings.'); nudgeKey(); }
+    else if (e.off || model === 'unknown') { model = 'off'; status('picker', 'No model connected. Using the basic picker.'); if (!pref('spill.key', '')) nudgeKey(); }
     else status('picker', 'Model didn’t answer. Used the basic picker.');
     pullLocal(true);
   } finally {
@@ -1690,16 +1690,15 @@ const openKey = () => { settingsOpen(true); setTimeout(() => { $('keyForm').scro
 }
 
 /* ---------- without a model ----------
-   Talking with no key (and no access code) only gets the basic picker, so the first time you start, a pill
-   says so and offers your own key. Once per visit. */
+   When a gather finds no model to ask (no key, and the server has none or is locked), a pill says ideas
+   stay basic and offers your own key. Only then: a server with its own model never shows it. Once per visit. */
+let nudged = false;
+function nudgeKey() {
+  if (nudged || pref('spill.key', '')) return;
+  nudged = true; $('keyNudge').hidden = false;
+}
 {
-  let told = false;
-  const nudge = $('keyNudge'), show = (on) => { nudge.hidden = !on; };
-  el.mic.addEventListener('click', () => {
-    if (told) return;
-    if (pref('spill.key', '') || pref('spill.access', '')) return;
-    told = true; setTimeout(() => { if (!pref('spill.key', '')) show(true); }, 600);
-  });
+  const show = (on) => { $('keyNudge').hidden = !on; };
   $('nudgeKey').addEventListener('click', () => { show(false); openKey(); });
   $('nudgeClose').addEventListener('click', () => show(false));
   $('keyForm').addEventListener('submit', () => show(false));
