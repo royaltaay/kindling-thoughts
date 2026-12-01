@@ -1791,3 +1791,15 @@ body.fresh .starts { column-gap: 16px; }
   height: 96px; padding: 10px 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); background: var(--paper); color: var(--ink); font-size: var(--s12); line-height: 1.45; resize: none; }
 body:not(.blank) .agent-fallback { display: none; }
 @media (max-width: 760px) { .agent-pill { left: 20px; translate: none; } }
+
+/* Words that cover an idea are tinted, not underlined: a coloured line under words in an editor reads as
+   a spelling mistake, red most of all. A soft wash of the accent says "linked" instead. The one you're on
+   (hot) takes a stronger wash. */
+[data-look="poster"] #draft mark {
+  text-decoration: none; box-shadow: none; border-radius: 3px; padding: 0 .06em; margin: 0 -.06em;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+[data-look="poster"] #draft mark.hot { text-decoration: none; background: color-mix(in srgb, var(--accent) 30%, transparent); }
+:root[data-dark][data-look="poster"] #draft mark { background: color-mix(in srgb, var(--accent) 20%, transparent); }
+:root[data-dark][data-look="poster"] #draft mark.hot { background: color-mix(in srgb, var(--accent) 38%, transparent); }

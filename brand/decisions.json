@@ -2,6 +2,15 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "marks-tinted",
+      "date": "2026-12-01",
+      "area": "visual",
+      "title": "Covered words are tinted, not underlined",
+      "decision": "In the draft, words that cover an idea get a soft wash of the accent with slightly rounded ends (about 14% on paper, 20% in dark) instead of a thin underline; the idea you're on takes a stronger wash (30%, 38% in dark). Lines, edge dots, focus and Hide marks work as before.",
+      "why": "A coloured line under words in an editor reads as a spelling mistake, and dark's red accent made it unmistakable. A tint reads as linked, and the red stays everywhere else.",
+      "alternatives": "Changing dark's default accent to ember orange: kept the underline but meant re-rendering the favicon, icons, share card and clips, and moving off the red that works."
+    },
+    {
       "id": "labels-stand-alone",
       "date": "2026-12-01",
       "area": "voice",
