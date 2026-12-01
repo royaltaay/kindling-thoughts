@@ -101,3 +101,7 @@ It deploys to [Vercel](https://vercel.com) as is: a static page plus two functio
 | `server.js` | The local server behind `npm start`. It serves the page with the same headers as the hosted version. |
 | `src/editor.js` | The draft editor. Edit it, then `npm run build:editor` to rebuild `vendor/editor.js`. |
 | `brand/` | The brand page and its decision log. |
+
+## License
+
+[MIT](LICENSE). Fork it, change it, run it.
