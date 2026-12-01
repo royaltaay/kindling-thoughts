@@ -1713,3 +1713,35 @@ $('nextTalk').addEventListener('click', () => {
 });
 el.mic.addEventListener('click', () => nextUp(false));
 document.addEventListener('input', () => nextUp(false), true);
+
+/* ---------- tooltips ----------
+   Pointing at a control with a shortcut names it and shows its key: "Hide marks  H". The first one waits a
+   moment; moving to the next while one is showing swaps instantly. Mouse only: a touch shows nothing. The
+   name is read live, so it follows the control (Hide marks / Show marks, Start / Stop talking). */
+{
+  const tip = document.createElement('div'); tip.className = 'tip'; tip.setAttribute('role', 'tooltip'); tip.hidden = true;
+  document.body.appendChild(tip);
+  let on = null, wait = 0, warmUntil = 0;
+  const label = (b) => (b.getAttribute('aria-label') || b.textContent || '').trim();
+  const keyOf = (b) => (b.getAttribute('aria-keyshortcuts') || '').split(' ')[0];
+  const show = (b) => {
+    if (!b.isConnected || b.disabled) return;
+    tip.innerHTML = `<span>${esc(label(b))}</span><kbd>${esc(keyOf(b))}</kbd>`;
+    tip.hidden = false;
+    const r = b.getBoundingClientRect(), t = tip.getBoundingClientRect(), below = r.top < innerHeight / 2;
+    tip.style.left = `${Math.round(Math.min(innerWidth - t.width - 8, Math.max(8, r.left + r.width / 2 - t.width / 2)))}px`;
+    tip.style.top = `${Math.round(below ? r.bottom + 8 : r.top - t.height - 8)}px`;
+    tip.dataset.side = below ? 'below' : 'above';
+  };
+  const hide = () => { clearTimeout(wait); if (on) warmUntil = performance.now() + 300; on = null; tip.hidden = true; };
+  document.addEventListener('pointerover', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const b = e.target.closest?.('[aria-keyshortcuts]');
+    if (!b || b === on) return;
+    clearTimeout(wait); on = b;
+    if (!tip.hidden || performance.now() < warmUntil) { tip.classList.add('instant'); show(b); }
+    else { tip.classList.remove('instant'); wait = setTimeout(() => on === b && show(b), 500); }
+  });
+  document.addEventListener('pointerout', (e) => { if (on && !on.contains(e.relatedTarget)) hide(); });
+  ['pointerdown', 'keydown', 'scroll'].forEach((t) => addEventListener(t, () => { if (on) { warmUntil = 0; clearTimeout(wait); on = null; tip.hidden = true; } }, true));
+}

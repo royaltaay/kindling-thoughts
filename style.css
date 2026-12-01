@@ -1803,3 +1803,17 @@ body:not(.blank) .agent-fallback { display: none; }
 [data-look="poster"] #draft mark.hot { text-decoration: none; background: color-mix(in srgb, var(--accent) 30%, transparent); }
 :root[data-dark][data-look="poster"] #draft mark { background: color-mix(in srgb, var(--accent) 20%, transparent); }
 :root[data-dark][data-look="poster"] #draft mark.hot { background: color-mix(in srgb, var(--accent) 38%, transparent); }
+
+/* Tooltips: a control's name and its key, in a small ink pill. */
+.tip { position: fixed; z-index: 60; display: flex; align-items: center; gap: 8px; padding: 5px 6px 5px 10px; border-radius: 8px;
+  background: var(--ink); color: var(--paper); font-size: var(--s12); font-weight: 600; white-space: nowrap; pointer-events: none;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .22); animation: tip-in var(--t-fast) var(--ease) both; }
+.tip[hidden] { display: none; }
+.tip.instant { animation: none; }
+.tip kbd { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 4px; font-size: 11px; font-weight: 600; line-height: 1;
+  color: var(--paper); background: color-mix(in srgb, var(--paper) 18%, transparent); border: 0; box-shadow: none; }
+@keyframes tip-in { from { opacity: 0; translate: 0 3px; } }
+.tip[data-side="below"] { animation-name: tip-in-down; }
+@keyframes tip-in-down { from { opacity: 0; translate: 0 -3px; } }
+.tip.instant[data-side="below"] { animation: none; }
+@media (prefers-reduced-motion: reduce) { .tip { animation-name: appear; } }

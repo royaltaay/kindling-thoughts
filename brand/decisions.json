@@ -2,6 +2,14 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "shortcut-tooltips",
+      "date": "2026-12-01",
+      "area": "interaction",
+      "title": "Pointing at a control shows its name and key",
+      "decision": "Every control with a keyboard shortcut (All notes, Settings, Talk, Write, the mic, Hide marks, Copy draft) shows a small ink tooltip on hover: its current name and its key, \"Hide marks  H\". The first waits half a second and rises in; moving to the next while one shows swaps instantly. Mouse only, gone on click, key or scroll, and the name is read live (Hide marks / Show marks).",
+      "why": "The shortcuts were only listed in Settings; showing them where you'd reach for the control teaches them as you go."
+    },
+    {
       "id": "marks-tinted",
       "date": "2026-12-01",
       "area": "visual",
