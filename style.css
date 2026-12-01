@@ -1022,13 +1022,18 @@ body.in-library .dock .mode, body.in-library .dock-mid, body.in-library .dock-ri
 }
 
 /* While you type, everything that isn't your sentence steps back. Move the pointer and it returns.
-   It leaves slowly and comes back quickly, and only with a mouse: a finger can't hover to bring it back. */
+   It leaves slowly and comes back quickly, and only with a mouse: a finger can't hover to bring it back.
+   The ideas column dims item by item, not as a whole, so the idea you've just covered can light back up
+   while you keep typing (.catching, set by spark() in app.js), then step back with the rest. */
 @media (hover: hover) and (pointer: fine) {
-  body .bar, body .dock, body .rail, body .lines { transition: opacity var(--t) var(--ease); }
-  body.typing :is(.bar, .dock, .rail, .lines) { transition-duration: var(--t-slow); }
+  body .bar, body .dock, body .rail > *, body .lines { transition: opacity var(--t) var(--ease); }
+  /* ideas keep their own press (transform) and leave (.leaving) transitions */
+  body .phrases > li:not(.leaving) { transition: opacity var(--t) var(--ease), transform var(--t-fast) var(--ease); }
+  body.typing :is(.bar, .dock, .rail > *, .phrases > li:not(.leaving), .lines) { transition-duration: var(--t-slow); }
   body.typing .bar, body.typing .dock { opacity: 0; }
-  body.typing .rail, body.typing .lines { opacity: .28; }
-  body.typing .bar:hover, body.typing .dock:hover, body.typing .rail:hover { opacity: 1; }
+  body.typing .rail > :not(.phrases), body.typing .phrases > li, body.typing .lines { opacity: .28; }
+  body.typing .phrases > li.catching { opacity: 1; transition-duration: var(--t-fast); }
+  body.typing .bar:hover, body.typing .dock:hover, body.typing .rail:hover > *, body.typing .rail:hover .phrases > li { opacity: 1; }
 }
 @media (max-width: 760px) { body.typing .bar, body.typing .dock { opacity: 1; } }
 
@@ -1694,3 +1699,12 @@ body.in-library .dock { visibility: hidden !important; opacity: 0 !important; po
   .kindling { top: auto !important; bottom: calc(var(--dock) + var(--peek) + 12px) !important; animation-name: kindle-in !important; }
   body:has(.pane-spill.open) .kindling { bottom: calc(var(--dock) + 12px) !important; }
 }
+
+/* An idea catches: the spark that breaks off its dot when your draft covers it (app.js: spark). */
+.spark { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%;
+  background: var(--c, var(--accent)); pointer-events: none; }
+
+/* The flame hears you: while the mic is on, the header flame is dim but for its heart, and its dots light
+   from the heart outward with your voice (app.js: hearing). Lighting is quick; the fall is paced in app.js. */
+body.hearing .wm-flame g[fill="currentColor"] circle:not(.heard) { opacity: .3; transition: fill var(--t) var(--ease), opacity var(--t) var(--ease); }
+body.hearing .wm-flame circle.heard { fill: var(--accent); transition: fill 60ms linear, opacity 60ms linear; }

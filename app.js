@@ -144,6 +144,31 @@ function refreshBlank(now = false) {
   });
 }
 
+/* ---------- the flame hears you ----------
+   While the mic is on, the header flame is dim but for its blue heart, and as you speak its dots catch
+   from the heart outward with how loud you are, then fall back over about a second when you pause. Your
+   own speech-to-text measures loudness (startRecording); the browser's own voice only says when it has
+   caught words, so each one it catches rekindles the flame. */
+const hearing = (() => {
+  const dots = [...document.querySelectorAll('.wm-flame g[fill="currentColor"] circle')]
+    .sort((a, b) => a.style.getPropertyValue('--grow') - b.style.getPropertyValue('--grow'));
+  let level = 0, shown = -1, raf = 0, last = 0;
+  const show = (n) => { if (n !== shown) { dots.forEach((c, i) => c.classList.toggle('heard', i < n)); shown = n; } };
+  const frame = (t) => {
+    level = Math.max(0, level - (last ? t - last : 16) / 1000); last = t;   // falls back slowly
+    show(Math.round(level * dots.length));
+    raf = listening ? requestAnimationFrame(frame) : 0;
+  };
+  return {
+    on(v) {
+      document.body.classList.toggle('hearing', v);
+      if (v && !raf) { last = 0; raf = requestAnimationFrame(frame); }
+      if (!v) { level = 0; show(0); }
+    },
+    level(v) { level = Math.max(level, Math.min(1, v)); },   // catches at once
+  };
+})();
+
 /* ---------- the flame on the first page ----------
    Its dots rise into place from the bottom row up. Then the flame burns from its own tip: one of its top
    dots breaks off and licks upward, flickering and shrinking as it dies, like a flake of flame; behind it
@@ -449,11 +474,13 @@ function sync() {
   const { matched } = lastMatch;
 
   let used = 0;
+  const caught = [], writing = document.body.dataset.mode === 'write';
   for (const li of el.list.children) {
     const p = state.phrases.find((x) => x.id === li.dataset.id);
     if (!p) continue;
     const on = matched.has(p.id) || p.ticked;
     if (on) used++;
+    if (on && writing && !quietSync && !usedBefore.has(p.id)) caught.push(li);
     li.classList.toggle('used', on);
     li.querySelector('.dot').setAttribute('aria-pressed', on);
   }
@@ -468,7 +495,29 @@ function sync() {
   el.count.textContent = total ? (all ? `All ${total} used` : `${used} of ${total} used`) : '';
   el.tally.textContent = total ? `${used}/${total}` : '';
   el.count.classList.toggle('all', all); el.tally.classList.toggle('all', all);
+  caught.slice(0, 3).forEach((li, i) => setTimeout(() => spark(li), i * 90));
   queueLines();
+}
+
+/* An idea catches when your draft covers it: its dot swells a touch as it fills, and one spark breaks off
+   it and rises, flickering and shrinking as it dies, the same flake the first page's flame sheds. */
+function spark(li) {
+  const dot = li.querySelector('.dot');
+  li.classList.add('catching'); clearTimeout(li.catchT);   // lit even while the column is dimmed for typing
+  li.catchT = setTimeout(() => li.classList.remove('catching'), 1600);
+  if (!dot?.animate || still.matches || document.body.classList.contains('clean')) return;
+  dot.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.2)', offset: .3 }, { transform: 'scale(1)' }],
+    { duration: 480, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+  const s = document.createElement('i'); s.className = 'spark'; dot.appendChild(s);
+  const rise = 18 + Math.random() * 8, lean = (Math.random() - .5) * 8, ms = 900 + Math.random() * 300;
+  s.animate([
+    { transform: 'translate(0, 0) scale(1)' },
+    { transform: `translate(${(lean * .25).toFixed(1)}px, ${(-rise * .62).toFixed(1)}px) scale(.7)`, offset: .45 },
+    { transform: `translate(${lean.toFixed(1)}px, ${-rise.toFixed(1)}px) scale(.25)` },
+  ], { duration: ms, easing: 'cubic-bezier(.2, .6, .35, 1)', fill: 'both' });
+  const marks = [0, ...Array.from({ length: 3 }, () => .12 + Math.random() * .7).sort(), 1];
+  s.animate(marks.map((k, i) => ({ offset: k, opacity: i === 0 ? 1 : i === marks.length - 1 ? 0 : +((1 - k * .7) * (.55 + Math.random() * .45)).toFixed(2) })),
+    { duration: ms, easing: 'ease-in-out', fill: 'both' }).onfinish = () => s.remove();
 }
 
 /* ---------- connector lines ----------
@@ -730,7 +779,7 @@ async function keepAwake(on) {                      // the screen stays on while
   try { if (on) wake = await navigator.wakeLock?.request('screen'); else { await wake?.release(); wake = null; } } catch {}
 }
 function setListening(on) {
-  listening = on; refreshBlank(); document.body.classList.toggle('listening', on);
+  listening = on; refreshBlank(); document.body.classList.toggle('listening', on); hearing.on(on);
   el.mic.setAttribute('aria-pressed', on);
   el.mic.setAttribute('aria-label', on ? 'Stop talking' : 'Start talking');
   if (!on) { el.interim.textContent = ''; }
@@ -782,6 +831,7 @@ function startBrowserVoice() {
   let heardAt = 0;
   rec.onresult = (e) => {
     if (state !== note) return;                     // a late result for a note you've left
+    hearing.level(.55 + Math.random() * .45);       // caught a word: the flame flares, never quite the same
     const now = performance.now();
     if (heardAt && now - heardAt > PARA_PAUSE) paraNext = true;   // a real pause before these words
     heardAt = now;
@@ -858,6 +908,7 @@ async function startRecording() {
     const level = Math.sqrt(sum / wave.length), now = performance.now();
     const speaking = level > Math.max(0.012, floor * 3);
     if (!speaking) floor = floor * 0.95 + level * 0.05;   // learn the room's quiet
+    hearing.level((20 * Math.log10(level / Math.max(floor, 0.002)) - 6) / 22);   // 6dB over the room is dark, 28dB fully lit
     if (speaking) { if (!piece.heard) piece.para = spokeAt > 0 && now - spokeAt > PARA_PAUSE; piece.heard = true; quietSince = 0; spokeAt = now; }
     else if (piece.heard) quietSince ||= now;
     const long = now - piece.start;

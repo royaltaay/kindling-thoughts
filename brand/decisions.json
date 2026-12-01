@@ -2,6 +2,25 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "flame-hears-you",
+      "date": "2026-11-30",
+      "area": "motion",
+      "title": "The flame hears you",
+      "decision": "While the mic is on, the header flame dims to its blue heart, and its dots light from the heart outward with how loud you are speaking, falling back over about a second when you pause. With the browser's own voice, which gives no loudness, each word it catches rekindles the flame.",
+      "why": "On a large monitor it was hard to tell recording was on. The brand mark becomes the signal that you're being heard, instead of a generic pulse.",
+      "alternatives": [
+        "A second microphone stream to meter the browser's own voice (rejected: risks breaking recognition on Safari)"
+      ]
+    },
+    {
+      "id": "idea-catches",
+      "date": "2026-11-30",
+      "area": "motion",
+      "title": "An idea catches when you cover it",
+      "decision": "When your draft covers an idea, its dot swells slightly as it fills and sheds one spark that rises, flickers and dies: the same flake the first page's flame sheds. At most three at once, staggered; none on first paint, with marks hidden, or with reduced motion.",
+      "why": "Covering an idea is the moment the app exists for; it deserved more than a tick, and the flake ties it to the mark."
+    },
+    {
       "id": "sheet-shadow-shade",
       "date": "2026-11-30",
       "area": "visual",
