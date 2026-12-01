@@ -114,6 +114,7 @@ function refreshBlank(now = false) {
   const b = state.mode === 'spill' && !typing && !listening && !msg.mic && !state.transcript.trim() && !state.phrases.length;
   if (b === blank) return;
   const first = blank === null; blank = b;
+  if (b) try { showStart(); } catch {}   // before the voice is known at load, showVoice() does it
   const apply = () => {
     document.body.classList.toggle('blank', b);
     // Leaving the first page, the controls arrive with a short rise rather than blinking on.
@@ -829,10 +830,14 @@ async function writeSample() {
     sampleTimers.push(setTimeout(() => { const first = el.draft.querySelector('mark[data-id]'); if (stillSample() && canvas.split && first) focusIdea(first.dataset.id); }, end + 900));
     sampleTimers.push(setTimeout(() => { if (stillSample()) canvas.close(); }, end + 2900));
   }
+  sampleTimers.push(setTimeout(() => { if (stillSample()) nextUp(true); }, SAMPLE_DRAFT.length * step + (phone.matches ? 3700 : 1400)));
 }
 // The sample plays on timers; switching notes (or starting it again) cancels the rest.
 let sampleTimers = [];
-const stopSample = () => { sampleTimers.forEach(clearTimeout); sampleTimers = []; };
+const stopSample = () => { sampleTimers.forEach(clearTimeout); sampleTimers = []; nextUp(false); };
+// When the sample has played: try it for real. Talking clears the sample away and starts the mic on a
+// clean page; your key opens Settings at the key.
+function nextUp(on) { const n = $('nextUp'); if (n) n.hidden = !on; }
 el.sample.addEventListener('click', () => {
   stopSample(); sampling = true;
   const lines = SAMPLE.split('\n');
@@ -892,7 +897,7 @@ const canRecord = !!(navigator.mediaDevices?.getUserMedia && window.MediaRecorde
 function showVoice() {
   const ok = voice !== 'none';
   el.mic.disabled = !ok;
-  $('startTalk').querySelector('span').textContent = ok ? 'Start talking' : 'Start typing';
+  showStart();
   if (ok && msg.mic === 'Voice needs Chrome or Safari.') status('mic', '');
   if (!ok) status('mic', 'Voice needs Chrome or Safari.');
 }
@@ -903,7 +908,18 @@ fetch('/api/transcribe').then((r) => (r.ok ? r.json() : null)).then((c) => {
 
 // The first page's one button starts the mic straight away and the working view opens around it;
 // you can type there too. Where this browser can't listen, it starts typing instead.
-$('startTalk').addEventListener('click', () => (voice !== 'none' ? el.mic.click() : startTyping()));
+// A first visit, with no key and nothing of your own yet, leads with the sample: it shows the whole idea in
+// twenty seconds, where talking without a key only gets the basic picker. After that, talking leads.
+function talkNow() { return voice !== 'none' ? el.mic.click() : startTyping(); }
+function isFresh() { let key = ''; try { key = localStorage.getItem('spill.key') || ''; } catch {} return !key && !book.notes.some((n) => n.transcript.trim() && !SAMPLE.startsWith(n.transcript.trim())); }
+function showStart() {
+  const fresh = isFresh();
+  document.body.classList.toggle('fresh', fresh);
+  $('startTalk').querySelector('span').textContent = fresh ? 'See how it works' : voice !== 'none' ? 'Start talking' : 'Start typing';
+  $('talkLink').textContent = voice !== 'none' ? 'start talking' : 'start typing';
+}
+$('startTalk').addEventListener('click', () => (document.body.classList.contains('fresh') ? el.sample.click() : talkNow()));
+$('talkLink').addEventListener('click', talkNow);
 let listeningWith = null;   // the engine that's actually running, whatever the mode says now
 el.mic.addEventListener('click', async () => {
   if (!listening) paraNext = true;                  // talking again starts a new paragraph
@@ -1669,3 +1685,13 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListe
   });
   $('ownKey').addEventListener('click', () => { settingsOpen(true); setTimeout(() => { $('keyForm').scrollIntoView({ block: 'center' }); $('keyInput').focus({ preventScroll: true }); }, 320); });
 }
+
+$('nextClose').addEventListener('click', () => nextUp(false));
+$('nextKey').addEventListener('click', () => { nextUp(false); $('ownKey').click(); });
+$('nextTalk').addEventListener('click', () => {
+  nextUp(false); stopSample(); sampling = false;
+  if (SAMPLE.startsWith(state.transcript.trim())) { Object.assign(state, { ...blankNote(), id: state.id, created: state.created }); state.mode = 'spill'; openNote(state); }
+  setTimeout(talkNow, 350);
+});
+el.mic.addEventListener('click', () => nextUp(false));
+document.addEventListener('input', () => nextUp(false), true);

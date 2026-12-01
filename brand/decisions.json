@@ -2,6 +2,15 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "first-visit-sample-leads",
+      "date": "2026-12-01",
+      "area": "interaction",
+      "title": "A first visit leads with the sample",
+      "decision": "On a first visit (no key saved and nothing of your own said yet) the main button is See how it works, with a play mark, and plays the sample; Or start talking sits beside it. Once you have a key or a note of your own, Start talking leads again and Try a sample goes back to the small link. When the sample has written its piece, a pill in the gathering pill's place says Now try it with your own words, with Start talking (clears the sample and starts the mic on a clean page) and Add your key (opens Settings at the key). It goes away when you talk, type, or dismiss it.",
+      "why": "Without a key, talking only gets the basic picker, so a first visitor who starts there meets the weakest version first. The sample shows the whole idea in twenty seconds with no key and no permissions, then hands off to the real thing.",
+      "alternatives": "A free daily allowance on the hosted model: held off, since it means paying for strangers' usage plus rate limits and probably accounts."
+    },
+    {
       "id": "first-page-ways-in",
       "date": "2026-12-01",
       "area": "interaction",

@@ -1762,3 +1762,15 @@ kbd { display: inline-grid; place-items: center; min-width: 22px; height: 22px; 
 .empty p.install-hint { position: fixed; left: 16px; right: 16px; bottom: calc(max(20px, env(safe-area-inset-bottom)) + 28px); margin: 0; text-align: center; font-size: var(--s13, 13px); }
 @media (display-mode: standalone) { .empty p.ways #install { display: none; } }
 @media (max-width: 760px) { .empty p.ways { justify-content: flex-start; padding: 0 20px; gap: 4px 22px; } .empty p.install-hint { text-align: left; left: 20px; right: 20px; } }
+
+/* A first visit (no key, nothing of your own yet) leads with the sample; after that, with talking. */
+.start-talk .ic-play, body.fresh .start-talk .ic-mic { display: none; }
+body.fresh .start-talk .ic-play { display: block; }
+body.fresh #orSample, body:not(.fresh) #orTalk { display: none; }
+/* When the sample has played, one quiet invitation to do it for real, in the gathering pill's place. */
+.next-up { gap: 14px; pointer-events: auto; }
+.next-up span { color: var(--soft); }
+.next-up .link { padding: 0; font: inherit; font-weight: 600; color: var(--ink); text-decoration: underline 1px; text-underline-offset: 4px; }
+.next-up .next-x { display: grid; place-items: center; width: 28px; height: 28px; margin: -6px -8px -6px -4px; border-radius: 50%; color: var(--soft); }
+.next-up .next-x:hover { color: var(--ink); }
+@media (max-width: 760px) { .next-up { flex-wrap: wrap; justify-content: center; row-gap: 6px; max-width: calc(100vw - 32px); } }
