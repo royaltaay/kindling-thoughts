@@ -6,8 +6,9 @@
       "date": "2026-12-01",
       "area": "interaction",
       "title": "The first page says how to keep it",
-      "decision": "Under Start talking and Try a sample, one quiet line: Install the app · Use your own key · Run it yourself. Install opens the browser's own install prompt where there is one, and otherwise says how (Share, then Add to Home Screen on an iPhone); it hides once you're in the installed app. Use your own key opens Settings at the key field. Run it yourself goes to the code on GitHub. The installed app opens offline.",
-      "why": "Kindling is free and open with no hosted allowance, so a first visit has to show the three ways to really use it, without a pitch."
+      "decision": "Along the bottom of the first page, apart from Start talking and Try a sample, a quiet footer: Install the app, Your own key, Run it yourself, in the soft colour with no underlines (centred on a desk, on the content's left edge on a phone). Install opens the browser's own install prompt where there is one, and otherwise says how (Share, then Add to Home Screen on an iPhone); it hides once you're in the installed app. Your own key opens Settings at the key field. Run it yourself goes to the code on GitHub. The installed app opens offline.",
+      "why": "Kindling is free and open with no hosted allowance, so a first visit has to show the three ways to really use it, without a pitch.",
+      "alternatives": "A second line of underlined links under the start: tried first, and it crowded the start and read as more things to do before talking."
     },
     {
       "id": "bring-your-own-key",

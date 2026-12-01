@@ -1752,9 +1752,13 @@ kbd { display: inline-grid; place-items: center; min-width: 22px; height: 22px; 
   .dock .mode.mode[data-go="spill"]::after { transition: none !important; }
 }
 
-/* The first page's ways in: install, your own key, run it yourself. Quiet, under the start. */
-.empty p.ways { margin-top: 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
-.empty p.ways .dot { display: inline; font-size: inherit; line-height: inherit; color: var(--soft); opacity: .6; }
-.empty p.ways a.link { text-decoration-line: underline; }
-.empty p.install-hint { margin-top: 8px; }
-@media (display-mode: standalone) { .empty p.ways #install, .empty p.ways #install + .dot { display: none; } }
+/* The first page's ways in: install, your own key, run it yourself. They aren't how you start, so they
+   sit apart from Start talking, as a quiet footer along the bottom of the first page. */
+.empty p.ways { position: fixed; left: 0; right: 0; bottom: max(20px, env(safe-area-inset-bottom)); margin: 0; z-index: 2;
+  display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 28px; font-size: var(--s13, 13px); }
+.empty p.ways .dot { display: none; }
+.empty p.ways .link { font-weight: 500; color: var(--soft); text-decoration: none; transition: color var(--t-fast); }
+.empty p.ways .link:hover, .empty p.ways .link:focus-visible { color: var(--ink); }
+.empty p.install-hint { position: fixed; left: 16px; right: 16px; bottom: calc(max(20px, env(safe-area-inset-bottom)) + 28px); margin: 0; text-align: center; font-size: var(--s13, 13px); }
+@media (display-mode: standalone) { .empty p.ways #install { display: none; } }
+@media (max-width: 760px) { .empty p.ways { justify-content: flex-start; padding: 0 20px; gap: 4px 22px; } .empty p.install-hint { text-align: left; left: 20px; right: 20px; } }
