@@ -543,7 +543,9 @@ const focusStyle = document.head.appendChild(document.createElement('style'));
 function focusIdea(id) {
   focusId = id; hot(id);
   // the tapped idea's words light up too; a rule rather than a class, since the editor redraws its marks
-  focusStyle.textContent = id ? `#draft mark[data-id="${id}"] { background: color-mix(in srgb, var(--accent) 22%, transparent) !important; }` : '';
+  // the words flash bright, then hold a strong tint with a full underline, so they read even in miniature
+  focusStyle.textContent = id ? `#draft mark[data-id="${id}"] { background: color-mix(in srgb, var(--accent) 38%, transparent) !important;
+    text-decoration: underline 3px var(--accent) !important; text-underline-offset: 2px; border-radius: 3px; animation: words-found 900ms var(--ease) both; }` : '';
   const mark = el.draft.querySelector(`mark[data-id="${id}"]`);
   if (mark) toWords(mark);                                  // the miniature brings its words into view
   queueLines();
@@ -604,8 +606,9 @@ function drawLines() {
           if (drawn.has(t.id)) g.classList.add('seen'); else drawn.add(t.id);
           requestAnimationFrame(() => requestAnimationFrame(() => g.classList.add('on')));
         }
+        if (t.id === focusId) g.classList.add('hot');   // drawn after the tap: it is the line being pointed at, not one of the dimmed rest
         g.firstChild.setAttribute('d', `M${sx},${t.cy} C${sx + k},${t.cy} ${ex - k},${ey} ${ex},${ey}`);
-        const dot = g.lastChild; dot.setAttribute('cx', ex); dot.setAttribute('cy', ey); dot.setAttribute('r', 2.5);
+        const dot = g.lastChild; dot.setAttribute('cx', ex); dot.setAttribute('cy', ey); dot.setAttribute('r', phone.matches ? 4 : 2.5);
         live.add(t.id);
       });
     }
