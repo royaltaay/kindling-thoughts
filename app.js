@@ -383,6 +383,13 @@ const phraseOf = (node) => { const li = node.closest('.phrase'); return li && st
 el.list.addEventListener('click', (e) => {
   const p = phraseOf(e.target); if (!p) return;
   if (e.target.closest('.dot')) { p.ticked = !p.ticked; buzz(); sync(); save(); return; }
+  if (state.mode === 'write' && phone.matches && canvas?.split) {
+    // from the outline to the page: a used idea takes you to its words, an unused one is placed at the cursor
+    canvas.close();
+    const mark = el.draft.querySelector(`mark[data-id="${p.id}"]`);
+    setTimeout(() => mark ? mark.scrollIntoView({ block: 'center', behavior: still.matches ? 'auto' : 'smooth' }) : insertPhrase(p), T_OUT + 80);
+    return;
+  }
   if (state.mode === 'write') return insertPhrase(p);
   if (e.target.closest('.remove')) {
     const li = e.target.closest('.phrase');
@@ -495,6 +502,7 @@ function sync() {
   el.count.textContent = total ? (all ? `All ${total} used` : `${used} of ${total} used`) : '';
   el.tally.textContent = total ? `${used}/${total}` : '';
   el.count.classList.toggle('all', all); el.tally.classList.toggle('all', all);
+  paintEdge(usedBefore);
   caught.slice(0, 3).forEach((li, i) => setTimeout(() => spark(li), i * 90));
   queueLines();
 }
@@ -530,9 +538,9 @@ let linesQueued = false;
 function queueLines() { if (!linesQueued) { linesQueued = true; requestAnimationFrame(() => { linesQueued = false; drawLines(); }); } }
 const svg = (tag, cls) => { const n = document.createElementNS('http://www.w3.org/2000/svg', tag); if (cls) n.setAttribute('class', cls); return n; };
 function drawLines() {
-  if (travelling) return;                         // geometry is mid-flight during a mode switch
+  if (travelling || (phone.matches && canvas?.moving)) return;   // geometry is mid-flight
   const live = new Set();
-  if (state.mode === 'write' && !phone.matches) {  // on a phone the underline carries it
+  if (state.mode === 'write' && (!phone.matches || (canvas?.split && !canvas.moving))) {  // on a phone, in the split
     const rail = el.rail.getBoundingClientRect(), margin = el.draft.getBoundingClientRect().left - 12, listRight = el.list.getBoundingClientRect().right;
     // First find every line to draw, so ideas that land on the same text line can share it neatly.
     const top = document.querySelector('.bar').getBoundingClientRect().bottom, floor = document.querySelector('.dock').getBoundingClientRect().top;
@@ -554,7 +562,8 @@ function drawLines() {
       const gap = Math.min(7, (group[0].to.height - 4) / Math.max(1, group.length - 1));
       group.forEach((t, i) => {
         // Every line leaves from the column's edge, so none cross the words.
-        const sx = listRight + 8, ex = margin, ey = t.to.top + t.to.height / 2 + (i - (group.length - 1) / 2) * gap, k = Math.max(16, (ex - sx) * 0.5);
+        // on a phone's split the page is a miniature right beside the outline, so the line runs on into its words
+        const sx = listRight + (phone.matches ? 2 : 8), ex = phone.matches ? t.to.left - 2 : margin, ey = t.to.top + t.to.height / 2 + (i - (group.length - 1) / 2) * gap, k = Math.max(16, (ex - sx) * 0.5);
         let g = paths.get(t.id);
         if (!g) {
           g = svg('g', 'link'); g.dataset.id = t.id;
@@ -729,11 +738,14 @@ async function writeSample() {
   if (!stillSample() || state.mode !== 'write' || (state.draft || '').trim()) return;
   await ensureEditor();
   let html = '', last = ed.editor.getHTML();
+  const step = still.matches ? 250 : 650;
   SAMPLE_DRAFT.forEach((block, i) => sampleTimers.push(setTimeout(() => {
     if (!stillSample() || state.mode !== 'write' || ed.editor.getHTML() !== last) return stopSample();
     html += block; ed.editor.commands.setContent(html, { emitUpdate: true }); last = ed.editor.getHTML();
     state.sampleDraft = state.draft;                 // so /new can still tell this note holds only the sample
-  }, i * (still.matches ? 250 : 650))));
+  }, i * step)));
+  // on a phone, once the piece is written and every line has drawn, the page comes back to full size
+  if (phone.matches) sampleTimers.push(setTimeout(() => { if (stillSample()) canvas.close(); }, SAMPLE_DRAFT.length * step + 1600));
 }
 // The sample plays on timers; switching notes (or starting it again) cancels the rest.
 let sampleTimers = [];
@@ -762,6 +774,8 @@ async function afterTalk() {
   while (inFlight) await sleep(250);
   if (!wantAdvance || state.mode !== 'spill' || !state.phrases.length) return;
   status('picker', 'Now write it your way.');
+  // On a phone the sample shows the outline beside the page by opening it itself: the swipe, performed.
+  if (stillSample() && phone.matches) canvas.open();
   advT = setTimeout(() => {
     if (!wantAdvance || listening || state.mode !== 'spill') return;
     wantAdvance = false; status('picker', ''); go('write', true);
@@ -970,65 +984,101 @@ addEventListener('popstate', () => {
   try {
     if (top === 'settings') settingsOpen(false);
     else if (top === 'library') showLibrary(false);
-    else if (top === 'sheet') openSheet(false);
+    else if (top === 'split') canvas.close();
   } finally { ovFromPop = false; const i = ovStack.lastIndexOf(top); if (i >= 0) ovStack.splice(i, 1); }
 });
 
-/* ---------- phone: the sheet holding what you said ----------
-   It follows the finger, and on release goes where the finger was heading. */
-function openSheet(on) {
-  const was = el.sheet.classList.contains('open');
-  el.sheet.classList.toggle('open', on);
-  if (phone.matches && on && !was) ovOpen('sheet');
-  if (!on && was) ovClose('sheet');
-  el.body.inert = phone.matches && !on;            // closed: its text can't take focus
-  if (!on && document.activeElement === el.transcript) el.transcript.blur();
-}
-let drag = null;
-for (const zone of [el.grab, el.peek]) {
-  zone.addEventListener('pointerdown', (e) => {
-    if (!phone.matches || drag) return;            // one finger at a time
-    const m = new DOMMatrixReadOnly(getComputedStyle(el.sheet).transform);
-    drag = { id: e.pointerId, y0: e.clientY, from: m.m42, max: el.sheet.offsetHeight - parseFloat(getComputedStyle(el.sheet).getPropertyValue('--peek')), moved: false, samples: [] };
-    zone.setPointerCapture(e.pointerId);
+/* ---------- phone: one canvas ----------
+   As on a desk, the outline sits beside the page (what you said in Talk, your draft in Write). The page
+   fills the screen; swipe right anywhere on it and the outline slides in while the page shrinks to a
+   miniature beside it, with lines from each idea to its words. A tap on the miniature, a swipe back, the
+   back button or the keyboard closes it. The finger sets --r (0 page, 1 split) and the release goes where
+   it was heading, at its speed. A swipe from the very edge is left to the browser's own back gesture. */
+function openSheet() {}                             // the drawer is gone: what you said is the page itself
+var canvas = (() => {   // var: drawLines may ask before this line has run
+  const stage = el.stage;
+  let r = 0, split = false, drag = null, settleT;
+  const ow = () => el.rail.offsetWidth || innerWidth * 0.56;
+  const usable = () => phone.matches && !document.body.classList.contains('blank') && !document.body.classList.contains('in-library');
+  const paint = (v) => { r = v; stage.style.setProperty('--r', v.toFixed(4)); };
+  function to(open, ms) {
+    clearTimeout(settleT);
+    if (open === split && !stage.classList.contains('moving') && !drag) return;
+    stage.classList.add('moving'); stage.classList.remove('split');
+    if (ms != null) stage.style.setProperty('--settle', ms + 'ms'); else stage.style.removeProperty('--settle');
+    requestAnimationFrame(() => {
+      paint(open ? 1 : 0);
+      const wait = (ms ?? (open ? T : T_OUT + 40)) + 40;
+      settleT = setTimeout(() => {
+        stage.classList.remove('moving'); stage.classList.toggle('split', open); stage.style.removeProperty('--settle');
+        if (open !== split) { split = open; if (open) ovOpen('split'); else ovClose('split'); }
+        queueLines();
+      }, wait);
+    });
+  }
+  stage.addEventListener('pointerdown', (e) => {
+    if (!usable() || drag || e.button > 0) return;
+    if (!split && e.clientX < 16) return;                       // the browser's back swipe
+    drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, r0: r, on: false, samples: [] };
   });
-  zone.addEventListener('pointermove', (e) => {
+  stage.addEventListener('pointermove', (e) => {
     if (!drag || e.pointerId !== drag.id) return;
-    const dy = e.clientY - drag.y0;
-    if (!drag.moved && Math.abs(dy) < 8) return;   // slop, so a tap stays a tap
-    if (!drag.moved) {
-      // catch it where it is now, not where it was at pointerdown: a settle may still have been running
-      drag.moved = true; drag.y0 = e.clientY;
-      drag.from = new DOMMatrixReadOnly(getComputedStyle(el.sheet).transform).m42;
-      el.sheet.style.transform = `translateY(${drag.from}px)`;
-      el.sheet.classList.add('dragging'); return;
+    const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+    if (!drag.on) {
+      if (Math.hypot(dx, dy) < 10) return;
+      // horizontal and the right way (open from the page, close from the split), or it's a scroll
+      if (Math.abs(dx) < Math.abs(dy) * 1.2 || (drag.r0 < .5 ? dx < 0 : dx > 0)) { drag = null; return; }
+      drag.on = true; drag.x0 = e.clientX;
+      try { stage.setPointerCapture(e.pointerId); } catch {}
+      clearTimeout(settleT); stage.classList.add('moving', 'dragging'); stage.classList.remove('split');
+      return;
     }
-    let y = drag.from + dy;
-    if (y < 0) y = -Math.sqrt(-y) * 2;             // past fully open it resists
-    el.sheet.style.transform = `translateY(${Math.min(y, drag.max)}px)`;
-    document.body.style.setProperty('--p', Math.max(0, Math.min(1, 1 - y / drag.max)).toFixed(3));   // how open: the peek and the dim behind follow
-    drag.samples.push({ t: e.timeStamp, y: e.clientY });
-    while (drag.samples.length > 2 && e.timeStamp - drag.samples[0].t > 100) drag.samples.shift();
+    let v = drag.r0 + (e.clientX - drag.x0) / ow();
+    if (v > 1) v = 1 + (v - 1) * .2; if (v < 0) v = v * .2;   // past either end it resists
+    paint(v);
+    drag.samples.push({ t: e.timeStamp, y: e.clientX });
   });
   const end = (e, cancelled) => {
     if (!drag || e.pointerId !== drag.id) return;
     const d = drag; drag = null;
-    const was = el.sheet.classList.contains('open');
-    let open = !was;                               // a tap toggles
-    if (d.moved) {
-      const v = speed(d.samples, { t: e.timeStamp, y: e.clientY });                // px/ms over the last 100ms
-      const now = new DOMMatrixReadOnly(getComputedStyle(el.sheet).transform).m42;
-      open = cancelled ? was : now + v * 99 < d.max / 2;
-      settleFor(el.sheet, paced(open ? now : d.max - now, v, T_FAST, open ? T : T_OUT));
-    } else if (cancelled) open = was;
-    el.sheet.classList.remove('dragging'); el.sheet.style.transform = ''; document.body.style.removeProperty('--p');
-    openSheet(open);
+    if (!d.on) return;
+    stage.classList.remove('dragging');
+    const v = speed(d.samples, { t: e.timeStamp, y: e.clientX });   // px/ms, rightward positive
+    const open = cancelled ? d.r0 > .5 : r + v * 99 / ow() > .5;
+    to(open, paced((open ? 1 - r : r) * ow(), v, T_FAST, open ? T : T_OUT));
   };
-  zone.addEventListener('pointerup', (e) => end(e, false));
-  zone.addEventListener('pointercancel', (e) => end(e, true));
+  stage.addEventListener('pointerup', (e) => end(e, false));
+  stage.addEventListener('pointercancel', (e) => end(e, true));
+  // after a swipe, the click that follows it isn't a tap
+  stage.addEventListener('click', (e) => {
+    if (!usable()) return;
+    if (e.target.closest('.edge')) { to(true); return; }
+    if (split && e.target.closest('.pane-spill, .pane-write')) { e.preventDefault(); to(false); }
+  }, true);
+  return {
+    get split() { return split; },
+    get moving() { return stage.classList.contains('moving'); },
+    open: () => usable() && to(true), close: () => to(false),
+  };
+})();
+for (const s of [el.rail, el.sheet, document.querySelector('.pane-write')]) s.addEventListener('scroll', () => queueLines(), { passive: true });
+phone.addEventListener('change', () => canvas.close());
+new MutationObserver(() => { if (document.body.classList.contains('kb') && canvas.split) canvas.close(); })
+  .observe(document.body, { attributes: true, attributeFilter: ['class'] });
+// The edge: a dot per idea in outline order, filled once the idea is used.
+function paintEdge(used) {
+  const edge = $('edge'); if (!edge) return;
+  const ids = ordered().flatMap((g) => g.ideas.map((p) => p.id));
+  const have = new Map([...edge.children].map((i) => [i.dataset.id, i]));
+  edge.replaceChildren(...ids.map((id) => {
+    const p = state.phrases.find((x) => x.id === id); if (!p) return null;
+    const i = have.get(id) || Object.assign(document.createElement('i'), { className: '' });
+    i.dataset.id = id; i.style.setProperty('--c', hue(p));
+    i.classList.toggle('used', used.has(id));
+    if (have.has(id) || quietSync) i.classList.add('settled');
+    return i;
+  }).filter(Boolean));
 }
-el.stage.addEventListener('click', (e) => { if (phone.matches && !e.target.closest('#sheet, .empty')) openSheet(false); });
-phone.addEventListener('change', () => openSheet(false));
 
 // Track the on-screen keyboard: the visible area shrinking from its tallest seen size at this width.
 const vv = window.visualViewport;

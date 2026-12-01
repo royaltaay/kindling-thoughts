@@ -216,6 +216,7 @@ textarea::placeholder { color: var(--faint); }
 body.linking .said-mirror mark:not(.hot) { --tint: color-mix(in srgb, var(--accent, var(--ink)) 6%, transparent); }   /* the rest steps back */
 
 /* ---------- connectors ---------- */
+.edge { display: none; }   /* the phone's idea sliver (see the phone block) */
 .lines { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 3; }
 /* Hairlines at rest, quieter while you type, full strength only for the idea you point at. */
 .lines { transition: opacity var(--t-slow) var(--ease); }
@@ -446,7 +447,7 @@ html.auto-advance::view-transition-new(draft) { animation-duration: 560ms; anima
     --gutter: max(20px, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
     --bar: 52px; --fs-d: 1.875rem; --fs-prose: 1.125rem;
     --sb: env(safe-area-inset-bottom, 0px);
-    --dock: calc(68px + var(--sb)); --peek: 124px;   /* grab 44 + two lines + room for the raised mic */ --strip: 58px; --kb: 0px;
+    --dock: calc(68px + var(--sb)); --kb: 0px;
   }
   html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
   body { display: flex; flex-direction: column; height: 100dvh; min-height: 0; }
@@ -455,41 +456,59 @@ html.auto-advance::view-transition-new(draft) { animation-duration: 560ms; anima
   .bar { position: static; flex: none; height: calc(var(--bar) + env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px); grid-template-columns: 1fr auto; }
   .bar .modes, .bar .count { display: none; }
 
+  /* ---- one canvas: the outline and the page side by side, as on a desk ----
+     The page (what you said in Talk, your draft in Write) fills the screen. The outline waits just off
+     its left edge, with a sliver of dots that light as ideas land. Swipe right and the outline slides in
+     while the page shrinks beside it to a miniature, lines running from each idea to its words. --r is
+     how far open (0 the page, 1 the split); only transforms move, set by the finger (app.js: canvas). */
   .stage, body[data-mode="write"] .stage {
-    display: block; flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
-    max-width: none; width: 100%; margin: 0; padding: 8px var(--gutter) calc(var(--dock) + var(--peek) + 32px);
+    --r: 0; --ow: 56vw; --ss: .42;
+    position: relative; display: block; flex: 1; min-height: 0; overflow: hidden;
+    max-width: none; width: 100%; margin: 0; padding: 0; touch-action: pan-y;
   }
+  body.blank .stage { overflow-y: auto; padding: 8px var(--gutter) 32px; }
+  body.blank .rail { position: static; max-height: none; overflow: visible; padding: 0; }
+  body:not(.blank) .rail {
+    position: absolute; top: 0; bottom: 0; left: 0; z-index: 2; width: var(--ow); max-height: none;
+    overflow-y: auto; overscroll-behavior: contain; padding: 12px 12px calc(var(--dock) + 32px) var(--gutter); background: var(--paper);
+    transform: translateX(calc((var(--r) - 1) * 100%)); visibility: hidden;
+  }
+  body:not(.blank) .stage:is(.moving, .split) .rail { visibility: visible; }
+  body:not(.blank) .pane-spill, body:not(.blank) .pane-write {
+    position: absolute; top: 0; right: 0; width: 100%; height: 100%; overflow-y: auto; overscroll-behavior: contain;
+    padding: 8px var(--gutter) calc(var(--dock) + 40px); background: var(--paper);
+    transform-origin: 100% 0; transform: scale(calc(1 - var(--r) * (1 - var(--ss))));
+  }
+  /* while it opens and while it's open the page box is as tall as the miniature needs to reach the bottom */
+  body:not(.blank) .stage:is(.moving, .split) :is(.pane-spill, .pane-write) { height: calc(100% / var(--ss)); padding-bottom: calc((var(--dock) + 40px) / var(--ss)); }
+  .stage.moving:not(.dragging) :is(.rail, .pane-spill, .pane-write) { transition: transform var(--settle, var(--t)) var(--ease); }   /* only the swipe moves them; loading never slides */
+  body:has(.stage.moving) .lines { opacity: 0; transition: none; }   /* lines wait for the page to settle */
+  .stage.split :is(.pane-spill, .pane-write) { cursor: pointer; }
+  .stage.split :is(.pane-spill, .pane-write) > * { pointer-events: none; }   /* the miniature is to look at; a tap closes it */
+  .rail .rail-pad { display: none; }
   .pane { padding-bottom: 0; }
-  .rail { position: static; max-height: none; overflow: visible; padding: 0; }
   .empty { margin-top: 20px; }
   .empty h1 { font-size: 24vw; }
   .empty p { margin-top: 24px; }
-  .phrase { scroll-margin-bottom: calc(var(--peek) + 32px); }
   .remove { opacity: 1; }
 
-  /* What you said: a sheet that peeks its latest words. It slides; nothing resizes. */
-  .pane-spill {
-    position: fixed; left: 0; right: 0; bottom: var(--dock); z-index: 4; display: block;
-    height: min(72dvh, calc(100dvh - 140px)); padding: 0;
-    background: var(--paper); border-top: 1px solid var(--hair); border-radius: 20px 20px 0 0;
-    transform: translateY(calc(100% - var(--peek))); transition: transform var(--t-out) var(--ease);
-  }
-  .pane-spill.dragging { will-change: transform; }   /* a layer only while a finger has it */
-  .pane-spill.open { transform: none; transition-duration: var(--t); }
-  .pane-spill.dragging { transition: none; }
-  .grab { position: absolute; top: 0; left: 0; right: 0; height: 44px; min-height: 0; margin: 0; padding: 20px var(--gutter) 0; z-index: 2; background: var(--paper); border-radius: 20px 20px 0 0; touch-action: none; }
-  .grabber { display: block; position: absolute; left: calc(50% - 18px); top: 8px; width: 36px; height: 4px; border-radius: 4px; background: var(--hair); }
+  /* What you said reads as a page, the same as on a desk: the status line on top, then your words. */
+  .grab { position: static; height: auto; min-height: 0; margin: 0 0 8px; padding: 0; background: none; touch-action: auto; }
+  .grabber, .peek { display: none; }
   .status { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .peek {
-    position: absolute; top: 44px; left: 0; right: 0; height: calc(var(--peek) - 44px); z-index: 1; padding: 0 var(--gutter) 29px;
-    display: flex; align-items: flex-end; overflow: hidden; background: var(--paper); color: var(--soft);
-    touch-action: none; transition: opacity var(--t) var(--ease);
-  }
-  .peek.is-empty { color: var(--faint); }
-  .pane-spill.open .peek { opacity: 0; pointer-events: none; transition-duration: var(--t-out); }
-  .sheet-body { height: 100%; overflow-y: auto; padding: 44px var(--gutter) 20px; }
+  .sheet-body { height: auto; overflow: visible; padding: 0; }
   #transcript { min-height: 1.6em; }
   .interim { min-height: 0; }
+
+  /* The edge: one dot per idea, in outline order, at the page's left edge. It lights as ideas are used
+     and is the handle for the swipe (a tap opens the outline too). */
+  .edge { display: grid; position: absolute; z-index: 3; left: 0; top: 50%; translate: 0 -50%; gap: 7px; padding: 14px 6px 14px 5px;
+    opacity: calc(1 - var(--r) * 3); pointer-events: auto; }
+  .edge:empty, body.blank .edge, body.in-library .edge { display: none; }
+  .edge i { width: 5px; height: 5px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 45%, transparent); animation: edge-in var(--t) var(--ease) both; }
+  .edge i.used { background: var(--accent); box-shadow: none; }   /* used reads in the accent, as everywhere */
+  .edge i.settled { animation: none; }
+  @keyframes edge-in { from { opacity: 0; transform: scale(.4); } }
 
   /* Dock: Spill, the mic, Write. In Write the middle shows how many phrases are used. */
   .dock, body[data-mode="write"] .dock {
@@ -507,27 +526,12 @@ html.auto-advance::view-transition-new(draft) { animation-duration: 560ms; anima
   body[data-mode="write"] .mic { opacity: 0; transform: scale(.6); pointer-events: none; transition-duration: var(--t-out); }
   body[data-mode="write"] .tally { opacity: 1; transform: none; }
 
-  /* Write: the thread becomes a strip of chips. */
-  body[data-mode="write"] .stage { padding-bottom: calc(var(--dock) + var(--strip) + 32px); }
-  body[data-mode="write"] .rail {
-    position: fixed; left: 0; right: 0; top: auto; bottom: var(--dock); z-index: 4; height: var(--strip);
-    background: var(--paper); border-top: 1px solid var(--hair); padding: 9px var(--gutter);
-    overflow-x: auto; overflow-y: hidden;
-  }
-  body[data-mode="write"] .phrases { display: flex; flex-wrap: nowrap; gap: 8px; width: max-content; }
-  body[data-mode="write"] .phrases::before, body[data-mode="write"] .empty { display: none; }
-  body[data-mode="write"] .phrase { gap: 8px; height: 40px; padding: 0 16px 0 12px; border-radius: 999px; background: color-mix(in srgb, var(--c) 9%, var(--paper)); animation: none; transition: transform var(--t-fast) var(--ease); }
-  body[data-mode="write"] .phrase:active { transform: scale(.96); }
-  body[data-mode="write"] .label { font-size: var(--fs); white-space: nowrap; padding: 0; margin: 0; }
-  body[data-mode="write"] .dot { width: 14px; height: 14px; border-width: 2px; }
-  body[data-mode="write"] .dot::before { inset: -13px -6px -13px -12px; }
   #draft { min-height: 40dvh; }
 
-  /* Keyboard up: the dock steps aside; strip and sheet sit on the keys. */
+  /* Keyboard up: the bar steps aside and the page ends at the keys. */
   body.kb .dock { display: none; }
-  body.kb .rail, body.kb .pane-spill { bottom: var(--kb); }
-  body.kb .pane-spill { height: min(72dvh, calc(100dvh - var(--kb) - 72px)); }
-  body.kb .stage { padding-bottom: calc(var(--kb) + var(--strip) + 32px); }
+  body.kb .stage { padding-bottom: var(--kb); }
+  body.kb :is(.pane-spill, .pane-write) { padding-bottom: 24px; }
 }
 
 /* ================= looks =================
@@ -602,15 +606,10 @@ html.auto-advance::view-transition-new(draft) { animation-duration: 560ms; anima
   /* The remove mark sits at the row's edge instead of taking width from the phrase. */
   :is([data-look="bierut"], [data-look="poster"]) .phrase { padding-right: 30px; }
   :is([data-look="bierut"], [data-look="poster"]) .remove { position: absolute; right: -4px; top: 50%; margin-top: -14px; }
-  :is([data-look="bierut"], [data-look="poster"]) body[data-mode="write"] .phrase { padding-right: 14px; }
-  :is([data-look="bierut"], [data-look="poster"]) .pane-spill, :is([data-look="bierut"], [data-look="poster"]) .grab { border-radius: 0; }
-  :is([data-look="bierut"], [data-look="poster"]) .pane-spill, :is([data-look="bierut"], [data-look="poster"]) .dock, :is([data-look="bierut"], [data-look="poster"]) body[data-mode="write"] .rail { border-top-width: 2px; }
+  :is([data-look="bierut"], [data-look="poster"]) .dock { border-top-width: 2px; }
   :is([data-look="bierut"], [data-look="poster"]) .mic { box-shadow: 0 0 0 6px var(--paper); }
   :is([data-look="bierut"], [data-look="poster"]) .dock .mode::after { bottom: 12px; left: calc(50% - 16px); width: 32px; }
-  :is([data-look="bierut"], [data-look="poster"]) body[data-mode="write"] .phrase { border: 1.5px solid var(--ink); border-radius: 0; background: none; padding: 0 14px 0 10px; align-items: center; gap: 8px; }
-  :is([data-look="bierut"], [data-look="poster"]) body[data-mode="write"] .dot { width: auto; height: auto; border: 0; font-size: .75rem; }
-  [data-look="geist"] .pane-spill, [data-look="geist"] .grab { border-radius: 12px 12px 0 0; }
-  [data-look="geist"] body[data-mode="write"] .phrase { border-radius: 8px; }
+
 }
 
 /* --- Poster: Bierut, refined. Same black, white and one red; four changes so it reads as a design, not a template.
@@ -685,12 +684,8 @@ body[data-mode="write"] [data-look="poster"] .theme-count, [data-look="poster"] 
 @media (max-width: 760px) {
   :root[data-look="poster"] { --fs-d: clamp(1.5rem, 9.4cqi, 2.5rem); }
   [data-look="poster"] .bar { border-bottom-width: 1px; }
-  [data-look="poster"] body[data-mode="write"] .phrase .label { font-size: var(--fs); }
-  [data-look="poster"] body[data-mode="write"] .phrase { padding: 0 14px 0 10px; }
   [data-look="poster"] .phrases.grouped .theme { padding-left: 0; }
   [data-look="poster"] .phrases .phrase { padding-right: 30px; }            /* room for the × at the row's edge */
-  [data-look="poster"] body[data-mode="write"] .phrases.grouped .theme { display: none; }
-  [data-look="poster"] body[data-mode="write"] .phrase:first-child { border-top-width: 1.5px; }
 }
 
 /* ---------- quieter signals ----------
@@ -1000,10 +995,6 @@ body.in-library .dock .mode, body.in-library .dock-mid, body.in-library .dock-ri
 
 
 /* Phone, softer: chips and the bars' edges use a faint line instead of ink. */
-@media (max-width: 760px) {
-  [data-look="poster"] body[data-mode="write"] .phrase { border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent) !important; border-radius: 999px; }
-  [data-look="poster"] body[data-mode="write"] .rail { border-top-color: color-mix(in srgb, var(--ink) 12%, transparent) !important; }
-}
 .dock { border-top-color: color-mix(in srgb, var(--ink) 10%, transparent) !important; }
 
 /* ================= a page for writing =================
@@ -1088,18 +1079,6 @@ body[data-mode="write"] .phrase.placed { animation: placed var(--t) var(--ease);
   .add { margin: 16px 0 0; padding: 6px 0; }
   .add input { font-size: 1rem; padding: 6px 0; }
 
-  /* ---- What you said: a soft sheet; the list behind it dims when it's open ---- */
-  .pane-spill { border-top: 0 !important; box-shadow: 0 -1px 0 color-mix(in srgb, var(--ink) 8%, transparent), 0 -12px 32px -16px color-mix(in srgb, var(--ink) 22%, transparent); }
-  .grabber { background: color-mix(in srgb, var(--ink) 18%, transparent); transition: transform var(--t) var(--spring); }
-  .pane-spill.open .grabber { transform: scaleX(1.333); }   /* 36 → 48px, by scale (only transform and opacity animate) */
-  .peek { padding-bottom: 26px; }
-  .peek::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 8px; background: linear-gradient(var(--paper), transparent); pointer-events: none; }
-  /* Closed, the sheet shows only its peek: the full text underneath stays out of sight until you pull. */
-  .sheet-body { transition: opacity var(--t) var(--ease); }
-  .pane-spill:not(.open):not(.dragging) .sheet-body { opacity: 0; }
-  .rail { transition: opacity var(--t) var(--ease), filter var(--t) var(--ease); }
-  body:has(.pane-spill.open) .rail { opacity: .35; }
-
   /* ---- The bar: settings and tools share equal sides, so Talk · mic · Write sit dead centre ---- */
   .dock, body[data-mode="write"] .dock {
     display: grid !important; grid-template-columns: minmax(76px, 1fr) 58px 68px 58px minmax(76px, 1fr) !important;
@@ -1115,19 +1094,7 @@ body[data-mode="write"] .phrase.placed { animation: placed var(--t) var(--ease);
   .mic { width: 60px; height: 60px; margin-top: -22px; }
   .settings { border-top: 0 !important; box-shadow: 0 -1px 0 color-mix(in srgb, var(--ink) 8%, transparent), 0 -12px 32px -16px color-mix(in srgb, var(--ink) 22%, transparent); }
 
-  /* ---- Write: a little air under the header; the chip strip fades at its edge ---- */
-  body[data-mode="write"] .stage { padding-top: 16px; }
-  body[data-mode="write"] .rail {
-    border-top: 0 !important; box-shadow: 0 -1px 0 color-mix(in srgb, var(--ink) 8%, transparent);
-    scroll-snap-type: x proximity; scroll-padding-left: var(--gutter);
-  }
-  body[data-mode="write"] .phrases { padding-right: 28px; }
-  body[data-mode="write"] .phrase { scroll-snap-align: start; }
-  body[data-mode="write"] .phrase:active { transform: scale(.94); transition-duration: 90ms; }
-  /* Chips keep their whole outline: the 'space, not rules' reset above must not slice their top edge. */
-  [data-look="poster"] body[data-mode="write"] .phrases .phrase,
-  [data-look="poster"] body[data-mode="write"] .phrases.grouped .phrase,
-  [data-look="poster"] body[data-mode="write"] .phrases.grouped .phrase:first-child { border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent) !important; padding: 0 14px 0 10px; }
+}
 }
 @media (prefers-reduced-motion: reduce) {
   .mode:active, .icon-btn:active, .tool:active, .mic:active, body[data-mode="write"] .phrase:active { transform: none !important; }
@@ -1474,7 +1441,6 @@ body.listening #transcript { min-height: 0 !important; }   /* words in progress 
 /* The status line never stacks over the placeholder: with nothing said, the message is the placeholder;
    with text, it's the quiet line under the text. On a phone, the drawer's preview carries it when empty. */
 @media (min-width: 761px) { .pane-spill .grab .status { display: none !important; } }
-@media (max-width: 760px) { body:has(#transcript:placeholder-shown) .grab .status { visibility: hidden; } }
 body:not(.listening) .interim:empty::before { content: attr(data-msg); color: var(--soft); font-family: inherit; }
 body:has(#transcript:placeholder-shown):not(.listening) .interim:empty::before { content: none; }
 
@@ -1503,10 +1469,6 @@ body[data-mode="write"] .dock-mid::before { display: none; }
 @media (prefers-reduced-motion: reduce) { body.listening .dock-mid::before { animation: none; opacity: .25; transform: scale(1.3); } }   /* a still halo, clear of the mic's paper ring */
 
 /* The phone's sheet: the peek fades and the list behind dims as you pull it, not only on release. */
-@media (max-width: 760px) {
-  .pane-spill.dragging .peek { opacity: calc(1 - var(--p, 0)); transition: none; }
-  body:has(.pane-spill.dragging) .rail { opacity: calc(1 - .65 * var(--p, 0)); transition: none; }
-}
 
 /* Phone: the notes library scrolls (the page itself never does). */
 @media (max-width: 760px) {
@@ -1516,12 +1478,6 @@ body[data-mode="write"] .dock-mid::before { display: none; }
 }
 
 /* Write on a phone: chips are controls, not text. No double-tap zoom, no selection or callout. */
-@media (max-width: 760px) {
-  body[data-mode="write"] .phrase { touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-  /* the strip fades at its edge with an overlay, not a mask on the scroller */
-  body[data-mode="write"] .phrases::after { content: ""; position: sticky; right: 0; flex: none; align-self: stretch; width: 28px; margin-left: -28px;
-    background: linear-gradient(to right, color-mix(in srgb, var(--paper) 0%, transparent), var(--paper)); pointer-events: none; }
-}
 
 /* 44px to tap, without moving anything: invisible hit areas, as .dot and .remove already have. */
 .or .link, #homeBtn, .lib-del, .set-done { position: relative; }
@@ -1689,11 +1645,10 @@ body.in-library .dock { visibility: hidden !important; opacity: 0 !important; po
 /* Phone sheets cast a shadow made of shade, not ink: in dark mode an ink shadow glowed white above the
    drawer. A hairline still marks the edge. */
 @media (max-width: 760px) {
-  .pane-spill, .settings { box-shadow: 0 -1px 0 color-mix(in srgb, var(--ink) 8%, transparent), 0 -12px 32px -16px rgba(0, 0, 0, .22) !important; }
-  :root[data-dark] .pane-spill, :root[data-dark] .settings { box-shadow: 0 -1px 0 color-mix(in srgb, var(--ink) 10%, transparent), 0 -14px 32px -12px rgba(0, 0, 0, .6) !important; }
-  /* the gathering pill sits low, just above the drawer's peek, in the space under the list */
-  .kindling { top: auto !important; bottom: calc(var(--dock) + var(--peek) + 12px) !important; animation-name: kindle-in !important; }
-  body:has(.pane-spill.open) .kindling { bottom: calc(var(--dock) + 12px) !important; }
+  .settings { box-shadow: 0 -1px 0 color-mix(in srgb, var(--ink) 8%, transparent), 0 -12px 32px -16px rgba(0, 0, 0, .22) !important; }
+  :root[data-dark] .settings { box-shadow: 0 -1px 0 color-mix(in srgb, var(--ink) 10%, transparent), 0 -14px 32px -12px rgba(0, 0, 0, .6) !important; }
+  /* the gathering pill sits low, just above the bar */
+  .kindling { top: auto !important; bottom: calc(var(--dock) + 12px) !important; animation-name: kindle-in !important; }
 }
 
 /* An idea catches: the spark that breaks off its dot when your draft covers it (app.js: spark). */
