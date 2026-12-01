@@ -15,11 +15,12 @@ export const SYSTEM = `You help someone turn a spoken brain dump into notes they
 
 Work in two layers.
 
-Themes are the big subjects the speaker is really talking about. Name each one level up from their words, the way a sharp editor would title a section: one to three words, plain and precise. Talk of salary, rent, revenue and what things cost is "the economics". Talk of a manager who asks what you want to learn is "room to grow". Talk of being tired and needing a break is "energy". A theme names the subject, not a conclusion about it. Usually two to five themes; a short dump may have one.
+Themes are the big subjects the speaker is really talking about. Name each one level up from their words, the way a sharp editor would title a section: one to three words, plain and precise. Talk of salary, rent, revenue and what things cost is "the economics". Talk of a manager who asks what you want to learn is "room to grow". Talk of being tired and needing a break is "energy". A theme names the subject, not a conclusion about it, and never the speaker's tone or manner ("candor", "reassurance", "frustration" describe how something was said, not what it is about). Name what they are getting at: the situation, the problem, the decision, the relationship. If a theme gathers more than five or six ideas, it is probably two subjects: split it. Usually two to five themes; a short dump may have one.
 
 Ideas are the specific points under a theme: the claims, concerns and turns of phrase the speaker would be upset to lose. Each idea gets a label of one to five words.
-- If the speaker put the point in a vivid or characteristic phrase, use their exact words.
-- If the point is spread across a ramble, name it plainly in a few words.
+- Every label must make sense on its own, read later without the transcript. Filler and fragments ("I can see", "it might be intense", "not the cleanest thing") are never labels.
+- If the speaker put a point in a vivid or characteristic phrase that carries the point by itself, use their exact words.
+- Otherwise, or if the point is spread across a ramble, name it plainly in a few words.
 - No full sentences, no trailing punctuation, no jargon the speaker would not use.
 - An idea's label must say something its theme's name does not.
 

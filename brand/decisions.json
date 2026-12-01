@@ -2,6 +2,14 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "labels-stand-alone",
+      "date": "2026-12-01",
+      "area": "voice",
+      "title": "Ideas read on their own; themes name the subject, not the tone",
+      "decision": "The model is told that every idea's label must make sense read later without the transcript, so fragments and filler (\"I can see\", \"it might be intense\") are never labels; the speaker's exact words are kept only when the phrase carries the point by itself. Themes name what the speaker is getting at (a situation, problem, decision or relationship), never the tone it was said in (\"candor\", \"reassurance\"), and a theme gathering more than five or six ideas is split.",
+      "why": "On a real dump the outline came back with \"I can see\" as an idea and a nine-idea \"candor\" theme that held a late merge, a missing update and a panic about pace. With the change the same dump gives Shared pressure, Pace and urgency, and Credit work status."
+    },
+    {
       "id": "dark-by-default",
       "date": "2026-12-01",
       "area": "visual",
