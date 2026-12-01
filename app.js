@@ -538,12 +538,27 @@ const paths = new Map();
 // the draft just caught). All of them at once is a tangle at that size.
 let focusId = null;
 const focusStyle = document.head.appendChild(document.createElement('style'));
+/* In focus: the tapped idea's words lit, every other mark in the draft faded back to plain text, and at the
+   page's edge only its dot. It holds from the tap, through the way back to the full page, until you tap the
+   page, type, or scroll well away; then the rest fades back in. A rule, not classes: the editor redraws marks. */
+let litId = null, litAt = 0;
+function setLit(id) {
+  litId = id; litAt = document.querySelector('.pane-write').scrollTop;
+  focusStyle.textContent = id ? `
+    #draft mark:not([data-id="${id}"]) { background: transparent !important; box-shadow: none !important; text-decoration-color: transparent !important; }
+    #draft mark[data-id="${id}"] { background: color-mix(in srgb, var(--accent) 30%, transparent) !important;
+      text-decoration: underline 3px var(--accent) !important; text-underline-offset: 2px; border-radius: 3px; }
+    .edge i:not([data-id="${id}"]) { opacity: .15; }
+    .edge i[data-id="${id}"] { transform: scale(1.8); background: var(--accent); box-shadow: none; }` : '';
+}
+const unfocus = () => { if (litId && !canvas?.split) setLit(null); };
+document.querySelector('.pane-write').addEventListener('pointerdown', unfocus);
+el.draft.addEventListener('keydown', unfocus);
+document.querySelector('.pane-write').addEventListener('scroll', (e) => {
+  if (litId && !canvas?.split && Math.abs(e.target.scrollTop - litAt) > el.stage.clientHeight * .9) setLit(null);
+}, { passive: true });
 function focusIdea(id) {
-  focusId = id; hot(id); clearTimeout(focusStyle.t);
-  // the tapped idea's words light up too; a rule rather than a class, since the editor redraws its marks
-  // the words flash bright, then hold a strong tint with a full underline, so they read even in miniature
-  focusStyle.textContent = id ? `#draft mark[data-id="${id}"] { background: color-mix(in srgb, var(--accent) 38%, transparent) !important;
-    text-decoration: underline 3px var(--accent) !important; text-underline-offset: 2px; border-radius: 3px; animation: words-found 900ms var(--ease) both; }` : '';
+  focusId = id; hot(id); setLit(id);
   const mark = el.draft.querySelector(`mark[data-id="${id}"]`);
   // Scroll so the words sit where the full-size page will have them centred (in the miniature, a third of the
   // way down). Then any way back, a swipe included, just grows the page and they arrive in the middle.
@@ -1055,13 +1070,8 @@ var canvas = (() => {   // var: drawLines may ask before this line has run
   const paint = (v) => { r = v; stage.style.setProperty('--r', v.toFixed(4)); };
   function to(open, ms) {
     clearTimeout(settleT);
-    if (!open && focusId) {
-      const id = focusId;
-      focusId = null; hot(null);
-      focusStyle.textContent = `#draft mark[data-id="${id}"] { text-decoration: underline 3px var(--accent) !important; text-underline-offset: 2px;
-        animation: words-landed 2600ms var(--ease) both; }`;
-      clearTimeout(focusStyle.t); focusStyle.t = setTimeout(() => { focusStyle.textContent = ''; }, 2700);
-    }
+    if (!open && focusId) { focusId = null; hot(null); }   // the words stay in focus as the page grows back (setLit)
+    if (open && !focusId && litId) setLit(null);          // opening the outline again starts fresh
     if (open === split && !stage.classList.contains('moving') && !drag) return;
     grown();
     stage.classList.add('moving'); stage.classList.remove('split');
@@ -1185,8 +1195,8 @@ function go(mode, auto = false) {
   document.documentElement.classList.toggle('auto-advance', auto);
   if (!document.startViewTransition || document.hidden) return setMode(mode);
   travelling = true;
-  document.documentElement.classList.add('switching');   // the panes' hand-off belongs to a view switch only
-  const done = () => { travelling = false; document.documentElement.classList.remove('auto-advance', 'switching'); queueLines(); };
+  document.documentElement.classList.add('switching', mode === 'write' ? 'to-write' : 'to-talk');   // the panes' hand-off belongs to a view switch only
+  const done = () => { travelling = false; document.documentElement.classList.remove('auto-advance', 'switching', 'to-write', 'to-talk'); queueLines(); };
   // Every idea travels, so the list moves as one: ideas that were out of sight start from where they
   // really were (below the fold, or scrolled away) and fade in on the way, rather than popping in late.
   tagVisible(true);

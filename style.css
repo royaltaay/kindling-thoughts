@@ -491,8 +491,9 @@ html.auto-advance::view-transition-new(draft) { animation-duration: 560ms; anima
   .lines .link .end { r: 4px; }
   .lines .link:not(.on) .end { opacity: 0; }   /* never a dot without its line */
   body.writing .lines { opacity: 1; }   /* the desk dims lines while you write; here the one line is the point */
-  @keyframes words-found { 0%, 35% { background: color-mix(in srgb, var(--accent) 70%, transparent); } }
-  @keyframes words-landed { 0%, 45% { background: color-mix(in srgb, var(--accent) 38%, transparent); } 100% { background: transparent; text-decoration-color: transparent; } }
+  /* focus on one idea (app.js: setLit): the other marks and edge dots fade back, and fade in again after */
+  #draft mark { transition: background var(--t-slow) var(--ease), box-shadow var(--t-slow) var(--ease), text-decoration-color var(--t-slow) var(--ease); }
+  .edge i { transition: opacity var(--t-slow) var(--ease), transform var(--t) var(--ease), background var(--t) var(--ease); }
   /* iPhone Safari only sends a tap to plain text that looks clickable; without this, taps on ideas and the edge vanish */
   body[data-mode="write"] .phrase, body[data-mode="write"] .phrase .label, .edge, .edge i { cursor: pointer; }
   .stage.split :is(.pane-spill, .pane-write) { cursor: pointer; }
@@ -1713,3 +1714,40 @@ kbd { display: inline-grid; place-items: center; min-width: 22px; height: 22px; 
 
 /* Where the dot is a number (the default look), the spark leaves from just above its digits, not on top of them. */
 :is([data-look="bierut"], [data-look="poster"]) .spark { top: -2px; width: 4px; height: 4px; margin: -2px 0 0 -2px; }
+
+/* ================= phone: Talk ⇄ Write =================
+   Talk sits left of Write in the bar, so the pages move that way: going to Write, what you said eases out to
+   the left as the draft comes in from the right; back to Talk, the reverse. A short shift with a fade, never a
+   full-width slide. The bar changes in place in the same beat: the mark under Talk slides across to Write, the
+   mic sinks away as the count rises in its place, and Copy opens its space beside the eye instead of popping in. */
+@media (max-width: 760px) {
+  html.switching.to-write::view-transition-old(said), html.switching.to-talk::view-transition-old(draft) {
+    animation: page-away var(--t-out) var(--ease) both; }
+  html.switching.to-write::view-transition-new(draft), html.switching.to-talk::view-transition-new(said) {
+    animation: page-arrive var(--t-slow) var(--ease) both; animation-delay: 70ms; }
+  html.switching.to-write { --away: -28px; --arrive: 28px; }
+  html.switching.to-talk { --away: 28px; --arrive: -28px; }
+  @keyframes page-away { to { opacity: 0; transform: translateX(var(--away)); } }
+  @keyframes page-arrive { from { opacity: 0; transform: translateX(var(--arrive)); } }
+
+  /* one mark slides between Talk and Write (their centres are 58/2 + 68 + 58/2 = 126px apart) */
+  .dock .mode[data-go="write"]::after { display: none; }
+  .dock .mode.mode[data-go="spill"]::after { transform: translateX(0) scaleX(1) !important; transition: transform 380ms var(--ease) !important; }
+  body[data-mode="write"] .dock .mode.mode[data-go="spill"]::after { transform: translateX(126px) scaleX(1) !important; }
+  .dock .mode { transition: color var(--t) var(--ease) 60ms; }
+
+  /* the mic sinks away first, then the count rises where it was (and back) */
+  .dock-mid > .mic { transition: opacity 160ms var(--ease), transform 220ms var(--ease), width var(--t) var(--ease), border-radius var(--t) var(--ease), background var(--t) var(--ease) !important; }
+  body[data-mode="write"] .dock-mid > .mic { opacity: 0; transform: translateY(8px) scale(.7); }
+  .dock-mid > .tally { transition: opacity 200ms var(--ease) 0ms, transform 260ms var(--ease) 0ms; transform: translateY(6px); }
+  body[data-mode="write"] .dock-mid > .tally { transition-delay: 110ms; transform: none; }
+  body[data-mode="spill"] .dock-mid > .mic { transition-delay: 90ms; }
+
+  /* Copy keeps its place and opens it: no jump of the eye beside it */
+  body[data-mode="spill"] .dock #copy.write-only { display: inline-flex; width: 0; min-width: 0; opacity: 0; overflow: hidden; pointer-events: none; }
+  .dock #copy { transition: width var(--t) var(--ease), opacity var(--t) var(--ease) 40ms; }
+}
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
+  html.switching:is(.to-write, .to-talk)::view-transition-old(*), html.switching:is(.to-write, .to-talk)::view-transition-new(*) { transform: none !important; }
+  .dock .mode.mode[data-go="spill"]::after { transition: none !important; }
+}

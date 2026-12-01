@@ -2,6 +2,22 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "phone-idea-focus",
+      "date": "2026-12-01",
+      "area": "interaction",
+      "title": "A tapped idea holds the page's focus",
+      "decision": "After you tap an idea on a phone, it stays in focus through the way back to the page: its words lit, every other mark in the draft faded back to plain text, and at the page's edge only its dot, larger, in the accent. A tap on the page, typing, or scrolling well away lets go, and the rest fades back in.",
+      "why": "Landing on the words was only half of it; with every other underline and dot still showing, the one you chose didn't stand out."
+    },
+    {
+      "id": "phone-talk-write-motion",
+      "date": "2026-12-01",
+      "area": "motion",
+      "title": "Talk and Write hand off sideways on a phone",
+      "decision": "Talk sits left of Write in the bar, so the pages move that way: what you said eases out 28px to the left as the draft comes in from the right, and back. In the same beat the bar changes in place: one mark slides from under Talk to under Write, the mic sinks away as the count rises in its place, and Copy opens its space beside the eye instead of popping in and shoving it.",
+      "why": "The switch was a vertical fade with the bar's parts snapping between states; matching the pages' direction to the bar's order makes the two views read as neighbours."
+    },
+    {
       "id": "phone-one-line",
       "date": "2026-12-01",
       "area": "interaction",
