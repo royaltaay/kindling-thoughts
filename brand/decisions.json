@@ -6,8 +6,8 @@
       "date": "2026-12-01",
       "area": "interaction",
       "title": "On a phone, one line at a time",
-      "decision": "The phone's split shows no lines until you tap an idea; then only that idea's line, to its words. However you leave after a tap (a second tap, a swipe back, a tap on the page, Back, Write), the miniature fades out as the outline slides away, the page is put at that idea's words unseen, and it fades back in there with the words lit, fading once you're there. The sample writes its piece with no lines moving, then shows a single tap: the first idea's line, held a moment, then the fade to that spot.",
-      "why": "Every line at once was a tangle at phone size; one at a time answers 'where did I use this?'. Scrolling the page while it grew back, and drawing a line for every idea as the sample wrote, both judder and flicker on a real phone; a fade lands you there without either."
+      "decision": "The phone's split shows no lines until you tap an idea; then only that idea's line, to its words, and the miniature scrolls so those words sit where the full page will centre them. However you leave (a second tap, a swipe back, a tap on the page, Back, Write), the page simply grows back and the words arrive in the middle, lit, fading once there: no scroll, no fade, nothing to jump. The page scrolls exactly as far at either size, so nothing snaps when it settles. The sample writes its piece with no lines moving, then shows a single tap: the first idea's line, held a moment, then the page grows back to that spot.",
+      "why": "Every line at once was a tangle at phone size; one at a time answers 'where did I use this?'. Scrolling while the page grew back juddered, and a fade read as a flicker on a swipe; placing the words before the move lets the ordinary grow-back do the landing."
     },
     {
       "id": "add-idea-in-write",

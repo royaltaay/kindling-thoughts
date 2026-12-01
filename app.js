@@ -545,7 +545,9 @@ function focusIdea(id) {
   focusStyle.textContent = id ? `#draft mark[data-id="${id}"] { background: color-mix(in srgb, var(--accent) 38%, transparent) !important;
     text-decoration: underline 3px var(--accent) !important; text-underline-offset: 2px; border-radius: 3px; animation: words-found 900ms var(--ease) both; }` : '';
   const mark = el.draft.querySelector(`mark[data-id="${id}"]`);
-  if (mark) toWords(mark);                                  // the miniature brings its words into view
+  // Scroll so the words sit where the full-size page will have them centred (in the miniature, a third of the
+  // way down). Then any way back, a swipe included, just grows the page and they arrive in the middle.
+  if (mark) toWords(mark, true, 360);
   queueLines();
 }
 // Centre a word on the page by scrolling the page itself (scrollIntoView would also scroll the clipped stage),
@@ -1047,27 +1049,6 @@ function openSheet() {}                             // the drawer is gone: what 
 var canvas = (() => {   // var: drawLines may ask before this line has run
   const stage = el.stage;
   let r = 0, split = false, drag = null, settleT;
-  /* However you leave after tapping an idea (a second tap, a swipe, a tap on the page, Back), you land where
-     its words are. Shrinking the page back while also scrolling it judders on a phone, so instead the miniature
-     fades out as the outline slides away, the page is put at the words while unseen, and it fades back in
-     there, the words still lit. */
-  function land(mark, id) {
-    clearTimeout(settleT);
-    stage.classList.add('moving', 'landing'); stage.classList.remove('split'); stage.style.removeProperty('--settle');
-    requestAnimationFrame(() => {
-      paint(0);
-      settleT = setTimeout(() => {
-        stage.classList.add('snap'); stage.classList.remove('moving');   // full size at once, unseen
-        toWords(mark, true, 0);
-        focusStyle.textContent = `#draft mark[data-id="${id}"] { text-decoration: underline 3px var(--accent) !important; text-underline-offset: 2px;
-          animation: words-landed 2600ms var(--ease) both; }`;
-        clearTimeout(focusStyle.t); focusStyle.t = setTimeout(() => { focusStyle.textContent = ''; }, 2700);
-        requestAnimationFrame(() => stage.classList.remove('snap', 'landing'));   // and fades in, already there
-        if (split) { split = false; ovClose('split'); }
-        queueLines();
-      }, still.matches ? 0 : 170);
-    });
-  }
   const ow = () => el.rail.offsetWidth || innerWidth * 0.56;
   const grown = () => { const ss = parseFloat(getComputedStyle(stage).getPropertyValue('--ss')) || .62; stage.style.setProperty('--grown', Math.round(stage.clientHeight * (1 / ss - 1)) + 'px'); };
   const usable = () => phone.matches && !document.body.classList.contains('blank') && !document.body.classList.contains('in-library');
@@ -1075,9 +1056,11 @@ var canvas = (() => {   // var: drawLines may ask before this line has run
   function to(open, ms) {
     clearTimeout(settleT);
     if (!open && focusId) {
-      const id = focusId, mark = el.draft.querySelector(`mark[data-id="${id}"]`);
-      focusId = null; hot(null); focusStyle.textContent = '';
-      if (mark) return land(mark, id);
+      const id = focusId;
+      focusId = null; hot(null);
+      focusStyle.textContent = `#draft mark[data-id="${id}"] { text-decoration: underline 3px var(--accent) !important; text-underline-offset: 2px;
+        animation: words-landed 2600ms var(--ease) both; }`;
+      clearTimeout(focusStyle.t); focusStyle.t = setTimeout(() => { focusStyle.textContent = ''; }, 2700);
     }
     if (open === split && !stage.classList.contains('moving') && !drag) return;
     grown();
