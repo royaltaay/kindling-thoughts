@@ -1752,16 +1752,6 @@ kbd { display: inline-grid; place-items: center; min-width: 22px; height: 22px; 
   .dock .mode.mode[data-go="spill"]::after { transition: none !important; }
 }
 
-/* The first page's ways in: install, your own key, run it yourself. They aren't how you start, so they
-   sit apart from Start talking, as a quiet footer along the bottom of the first page. */
-.empty p.ways { position: fixed; left: 0; right: 0; bottom: max(20px, env(safe-area-inset-bottom)); margin: 0; z-index: 2;
-  display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 28px; font-size: var(--s13, 13px); }
-.empty p.ways .dot { display: none; }
-.empty p.ways .link { font-weight: 500; color: var(--soft); text-decoration: none; transition: color var(--t-fast); }
-.empty p.ways .link:hover, .empty p.ways .link:focus-visible { color: var(--ink); }
-.empty p.install-hint { position: fixed; left: 16px; right: 16px; bottom: calc(max(20px, env(safe-area-inset-bottom)) + 28px); margin: 0; text-align: center; font-size: var(--s13, 13px); }
-@media (display-mode: standalone) { .empty p.ways #install { display: none; } }
-@media (max-width: 760px) { .empty p.ways { justify-content: flex-start; padding: 0 20px; gap: 4px 22px; } .empty p.install-hint { text-align: left; left: 20px; right: 20px; } }
 
 /* A first visit (no key, nothing of your own yet) leads with the sample; after that, with talking. */
 .start-talk .ic-play, body.fresh .start-talk .ic-mic { display: none; }
@@ -1776,5 +1766,27 @@ body.fresh #orSample, body:not(.fresh) #orTalk { display: none; }
 @media (max-width: 760px) { .next-up { flex-wrap: wrap; justify-content: center; row-gap: 6px; max-width: calc(100vw - 32px); } }
 body.fresh .starts { column-gap: 16px; }
 
-.empty p.install-hint .link { font: inherit; font-weight: 600; color: var(--ink); text-decoration: underline 1px; text-underline-offset: 3px; }
-.empty p.install-hint .agent-prompt { display: block; margin: 6px auto 4px; max-width: 560px; color: var(--ink); user-select: all; }
+
+/* Run it yourself: one small floating pill at the foot of the first page, for coding agents. The marks say
+   which agents; Copy prompt hands one the setup; the GitHub mark is the code. */
+.agent-pill { position: fixed; z-index: 2; left: 50%; translate: -50% 0; bottom: max(20px, env(safe-area-inset-bottom));
+  display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 4px 0 12px; border-radius: 999px; white-space: nowrap;
+  background: color-mix(in srgb, var(--paper) 88%, var(--ink)); border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+  font-size: 13px; color: var(--soft); }
+.agent-marks { display: flex; gap: 6px; color: var(--ink); }
+.agent-marks .am { width: 15px; height: 15px; }
+.agent-text { font-weight: 500; transition: color var(--t-fast); }
+.agent-pill.copied .agent-text { color: var(--ink); }
+.agent-btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 999px;
+  font: inherit; font-weight: 600; color: var(--ink); background: color-mix(in srgb, var(--ink) 7%, transparent); transition: background var(--t-fast), color var(--t-fast); }
+.agent-btn:hover { background: color-mix(in srgb, var(--ink) 12%, transparent); }
+.agent-btn:active { transform: scale(.96); }
+.agent-btn .i-done, .agent-pill.copied .agent-btn .i-copy { display: none; }
+.agent-pill.copied .agent-btn .i-done { display: block; color: var(--accent); }
+.agent-gh { width: 32px; padding: 0; justify-content: center; background: none; color: var(--soft); }
+.agent-gh:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.agent-gh .gh { width: 17px; height: 17px; }
+.agent-fallback { position: fixed; z-index: 2; left: 16px; right: 16px; bottom: calc(max(20px, env(safe-area-inset-bottom)) + 52px); max-width: 560px; margin: 0 auto;
+  height: 96px; padding: 10px 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); background: var(--paper); color: var(--ink); font: 13px/1.45 inherit; resize: none; }
+body:not(.blank) .agent-fallback { display: none; }
+@media (max-width: 480px) { .agent-text { display: none; } .agent-pill.copied .agent-text { display: inline; } .agent-pill.copied .agent-btn span { display: none; } }

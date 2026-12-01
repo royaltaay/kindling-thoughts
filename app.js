@@ -1668,45 +1668,45 @@ addEventListener('pointermove', (e) => { if (e.clientY < 72 && document.body.cla
    A service worker keeps a copy of the page, so the installed app opens with no connection (sw.js). */
 if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 
-/* ---------- ways in, on the first page ----------
-   Install: where the browser offers it (Chrome, Edge, Android) the button opens its install prompt;
-   elsewhere it says how (Safari: Share, then Add to Home Screen). Your own key opens Settings at the key. */
+/* ---------- run it yourself ----------
+   The first page's one quiet footer: a pill for coding agents. Copy prompt puts a short setup prompt on
+   the clipboard for Claude Code, Codex or Cursor, which clones the code and follows AGENTS.md; the GitHub
+   mark goes to the code. */
+const openKey = () => { settingsOpen(true); setTimeout(() => { $('keyForm').scrollIntoView({ block: 'center' }); $('keyInput').focus({ preventScroll: true }); }, 320); };
 {
-  let offer = null;
-  const hint = $('installHint'), say = (t) => { hint.textContent = t; hint.hidden = !t; };
-  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); offer = e; });
-  addEventListener('appinstalled', () => { offer = null; say('Installed. Open Kindling from your apps or home screen.'); });
-  // Say what actually happens, in this device's words, and how to do it in this browser.
-  const ua = navigator.userAgent;
-  const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const android = /Android/.test(ua), mac = !ios && /Macintosh/.test(ua);
-  const firefox = /Firefox|FxiOS/.test(ua), edge = /Edg\//.test(ua);
-  const safari = /Safari/.test(ua) && !/Chrome|Chromium|Edg|CriOS|FxiOS/.test(ua);
-  $('install').textContent = ios || android ? 'Add to Home Screen' : mac ? 'Add to Dock' : 'Install the app';
-  $('install').addEventListener('click', async () => {
-    if (offer) { offer.prompt(); const { outcome } = await offer.userChoice; if (outcome === 'accepted') offer = null; return; }
-    say(ios ? (/CriOS|FxiOS|EdgiOS/.test(ua) ? 'Tap the Share button, then Add to Home Screen.' : 'Tap the Share button at the bottom, then Add to Home Screen.')
-      : firefox ? 'Firefox can’t add web apps. Open kindlingthoughts.com in Chrome, Edge or Safari.'
-      : android ? 'Open the ⋮ menu, then Add to Home screen.'
-      : safari ? 'In the menu bar, choose File, then Add to Dock.'
-      : edge ? 'Open the ⋯ menu, then Apps, then Install this site as an app.'
-      : 'Click the install icon at the right end of the address bar, or open the ⋮ menu, then Cast, save and share, then Install page as app.');
-  });
-  // Run it yourself: copies a short prompt for a coding agent (Claude Code, Codex, Cursor), which clones the
-  // code and follows AGENTS.md to set it up. The code itself is linked in the same note.
   const AGENT = 'Set up Kindling Thoughts to run locally on this machine. Clone https://github.com/royaltaay/kindling-thoughts and follow its AGENTS.md: it needs Node 22 or newer, installs two packages, and asks me which model to use (my Anthropic key, a free local model with Ollama, or none for now). When it\u2019s running, open it in my browser.';
-  $('runIt').addEventListener('click', async () => {
-    let ok = false; try { await navigator.clipboard.writeText(AGENT); ok = true; } catch {}
-    hint.innerHTML = (ok ? 'Copied a setup prompt. Paste it into Claude Code, Codex or Cursor and it does the rest.'
-      : `Give your coding agent this: <span class="agent-prompt">${AGENT}</span>`)
-      + ' Or <a class="link" href="https://github.com/royaltaay/kindling-thoughts">see the code</a>.';
-    hint.hidden = false;
+  const pill = $('agentPill'), text = $('agentText'), first = text.textContent;
+  let t = 0;
+  $('agentCopy').addEventListener('click', async () => {
+    let ok = false;
+    try { await navigator.clipboard.writeText(AGENT); ok = true; } catch {}
+    if (!ok) {   // no clipboard here: select the prompt so it can be copied by hand
+      const box = document.createElement('textarea'); box.value = AGENT; box.className = 'agent-fallback'; box.readOnly = true;
+      pill.after(box); box.select(); try { ok = document.execCommand('copy'); } catch {} if (ok) box.remove();
+    }
+    pill.classList.toggle('copied', ok); text.textContent = ok ? 'Copied. Paste it into your agent' : 'Copy the prompt below';
+    clearTimeout(t); t = setTimeout(() => { pill.classList.remove('copied'); text.textContent = first; }, 2600);
   });
-  $('ownKey').addEventListener('click', () => { settingsOpen(true); setTimeout(() => { $('keyForm').scrollIntoView({ block: 'center' }); $('keyInput').focus({ preventScroll: true }); }, 320); });
+}
+
+/* ---------- without a model ----------
+   Talking with no key (and no access code) only gets the basic picker, so the first time you start, a pill
+   says so and offers your own key. Once per visit. */
+{
+  let told = false;
+  const nudge = $('keyNudge'), show = (on) => { nudge.hidden = !on; };
+  el.mic.addEventListener('click', () => {
+    if (told) return;
+    if (pref('spill.key', '') || pref('spill.access', '')) return;
+    told = true; setTimeout(() => { if (!pref('spill.key', '')) show(true); }, 600);
+  });
+  $('nudgeKey').addEventListener('click', () => { show(false); openKey(); });
+  $('nudgeClose').addEventListener('click', () => show(false));
+  $('keyForm').addEventListener('submit', () => show(false));
 }
 
 $('nextClose').addEventListener('click', () => nextUp(false));
-$('nextKey').addEventListener('click', () => { nextUp(false); $('ownKey').click(); });
+$('nextKey').addEventListener('click', () => { nextUp(false); openKey(); });
 $('nextTalk').addEventListener('click', () => {
   nextUp(false); stopSample(); sampling = false;
   if (SAMPLE.startsWith(state.transcript.trim())) { Object.assign(state, { ...blankNote(), id: state.id, created: state.created }); state.mode = 'spill'; openNote(state); }

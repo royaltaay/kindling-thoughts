@@ -13,7 +13,7 @@ The model only ever gathers notes. It never writes your prose.
 
 ## Three ways to use it
 
-**1. Add it to your Dock or Home Screen.** Kindling is a web app: your browser turns [kindlingthoughts.com](https://kindlingthoughts.com) into an app with its own icon and window, and it opens offline. There's nothing to download. The link at the bottom of the first page does it for you where the browser allows, and otherwise shows these steps:
+**1. Add it to your Dock or Home Screen.** Kindling is a web app: your browser turns [kindlingthoughts.com](https://kindlingthoughts.com) into an app with its own icon and window, and it opens offline. There's nothing to download:
 
 | Where | How |
 |---|---|

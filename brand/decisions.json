@@ -2,6 +2,15 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "agent-pill",
+      "date": "2026-12-01",
+      "area": "interaction",
+      "supersedes": "first-page-ways-in",
+      "title": "Run it yourself is a pill for your coding agent",
+      "decision": "The first page's footer of three links becomes one small floating pill at the bottom: the Claude and OpenAI marks, \"Run it yourself with your agent\", a Copy prompt button and the GitHub mark. Copy prompt puts a short setup prompt on the clipboard (clone the repo and follow AGENTS.md) and the pill says Copied; the GitHub mark goes to the code. On a phone the words drop and the marks, Copy prompt and GitHub stay. Add to Dock leaves the page (the browser's own install still works, and the README has the steps). Your own key leaves the footer too: instead, the first time you start talking with no key, a pill says \"Ideas stay basic without a model. Add your own key\", which opens Settings at the key.",
+      "why": "Three text links were a list of chores. One component that names the agents people already use, with the setup a copy away, is simpler and says what it is; the key is asked for at the moment it matters, not before."
+    },
+    {
       "id": "first-visit-sample-leads",
       "date": "2026-12-01",
       "area": "interaction",
@@ -17,7 +26,9 @@
       "title": "The first page says how to keep it",
       "decision": "Along the bottom of the first page, apart from Start talking and Try a sample, a quiet footer: Install the app, Your own key, Run it yourself, in the soft colour with no underlines (centred on a desk, on the content's left edge on a phone). The install link is named for what happens on the device (Add to Home Screen on phones, Add to Dock on a Mac, Install the app elsewhere). It opens the browser's own install prompt where there is one, and otherwise gives the exact steps for that browser (Safari: File, then Add to Dock; iPhone: Share, then Add to Home Screen; Firefox: it can't, so use Chrome, Edge or Safari); it hides once you're in the installed app. Your own key opens Settings at the key field. Run it yourself goes to the code on GitHub. The installed app opens offline.",
       "why": "Kindling is free and open with no hosted allowance, so a first visit has to show the three ways to really use it, without a pitch.",
-      "alternatives": "A second line of underlined links under the start: tried first, and it crowded the start and read as more things to do before talking."
+      "alternatives": "A second line of underlined links under the start: tried first, and it crowded the start and read as more things to do before talking.",
+      "status": "superseded",
+      "supersededBy": "agent-pill"
     },
     {
       "id": "bring-your-own-key",
