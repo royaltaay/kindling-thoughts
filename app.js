@@ -1684,7 +1684,7 @@ const openKey = () => { settingsOpen(true); setTimeout(() => { $('keyForm').scro
       const box = document.createElement('textarea'); box.value = AGENT; box.className = 'agent-fallback'; box.readOnly = true;
       pill.after(box); box.select(); try { ok = document.execCommand('copy'); } catch {} if (ok) box.remove();
     }
-    pill.classList.toggle('copied', ok); text.textContent = ok ? 'Copied. Paste it into your agent' : 'Copy the prompt below';
+    pill.classList.toggle('copied', ok); text.textContent = ok ? 'Copied. Paste it into your agent' : 'Copy the prompt above';
     clearTimeout(t); t = setTimeout(() => { pill.classList.remove('copied'); text.textContent = first; }, 2600);
   });
 }

@@ -1767,26 +1767,25 @@ body.fresh #orSample, body:not(.fresh) #orTalk { display: none; }
 body.fresh .starts { column-gap: 16px; }
 
 
-/* Run it yourself: one small floating pill at the foot of the first page, for coding agents. The marks say
-   which agents; Copy prompt hands one the setup; the GitHub mark is the code. */
-.agent-pill { position: fixed; z-index: 2; left: 50%; translate: -50% 0; bottom: max(20px, env(safe-area-inset-bottom));
-  display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 4px 0 12px; border-radius: 999px; white-space: nowrap;
-  background: color-mix(in srgb, var(--paper) 88%, var(--ink)); border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
-  font-size: 13px; color: var(--soft); }
-.agent-marks { display: flex; gap: 6px; color: var(--ink); }
-.agent-marks .am { width: 15px; height: 15px; }
-.agent-text { font-weight: 500; transition: color var(--t-fast); }
+/* Run it yourself: one small floating pill in the space under the start, for coding agents. The marks say
+   which agents; the copy icon hands one the setup prompt; the GitHub mark is the code. The two icon buttons
+   sit together, nested in the pill's end with the same inset all round. */
+.agent-pill { position: fixed; z-index: 2; left: 50%; translate: -50% 0; bottom: clamp(28px, 14vh, 140px);
+  display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 3px 0 11px; border-radius: 999px; white-space: nowrap;
+  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent); font-size: var(--s12); color: var(--soft); }
+.agent-marks { display: flex; gap: 5px; color: var(--ink); opacity: .85; }
+.agent-marks .am { width: 13px; height: 13px; }
+.agent-text { font-weight: 600; letter-spacing: -.005em; transition: color var(--t-fast); }
 .agent-pill.copied .agent-text { color: var(--ink); }
-.agent-btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 999px;
-  font: inherit; font-weight: 600; color: var(--ink); background: color-mix(in srgb, var(--ink) 7%, transparent); transition: background var(--t-fast), color var(--t-fast); }
-.agent-btn:hover { background: color-mix(in srgb, var(--ink) 12%, transparent); }
-.agent-btn:active { transform: scale(.96); }
+.agent-acts { display: flex; gap: 1px; margin-left: 2px; }
+.agent-btn { display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border-radius: 50%; color: var(--soft);
+  transition: background var(--t-fast), color var(--t-fast), transform var(--t-fast); }
+.agent-btn:hover, .agent-btn:focus-visible { color: var(--ink); background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.agent-btn:active { transform: scale(.92); }
+.agent-btn svg { width: 14px; height: 14px; }
 .agent-btn .i-done, .agent-pill.copied .agent-btn .i-copy { display: none; }
 .agent-pill.copied .agent-btn .i-done { display: block; color: var(--accent); }
-.agent-gh { width: 32px; padding: 0; justify-content: center; background: none; color: var(--soft); }
-.agent-gh:hover { color: var(--ink); background: color-mix(in srgb, var(--ink) 7%, transparent); }
-.agent-gh .gh { width: 17px; height: 17px; }
-.agent-fallback { position: fixed; z-index: 2; left: 16px; right: 16px; bottom: calc(max(20px, env(safe-area-inset-bottom)) + 52px); max-width: 560px; margin: 0 auto;
-  height: 96px; padding: 10px 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); background: var(--paper); color: var(--ink); font: 13px/1.45 inherit; resize: none; }
+.agent-fallback { position: fixed; z-index: 2; left: 16px; right: 16px; bottom: calc(clamp(28px, 14vh, 140px) + 44px); max-width: 520px; margin: 0 auto;
+  height: 96px; padding: 10px 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); background: var(--paper); color: var(--ink); font-size: var(--s12); line-height: 1.45; resize: none; }
 body:not(.blank) .agent-fallback { display: none; }
-@media (max-width: 480px) { .agent-text { display: none; } .agent-pill.copied .agent-text { display: inline; } .agent-pill.copied .agent-btn span { display: none; } }
+@media (max-width: 760px) { .agent-pill { left: 20px; translate: none; } }
