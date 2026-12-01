@@ -2,6 +2,22 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "note-progress-flames",
+      "date": "2026-11-30",
+      "area": "visual",
+      "title": "Each note carries a flame of its progress",
+      "decision": "On the notes page, each note's title is led by a small flame whose dots are lit from the blue heart outward by the share of its ideas used; the rest stay dim. A new note is a cold flame, a finished one burns whole. Pointing at a note (or reaching it by keyboard) rekindles its flame, the lit dots catching one after another; they don't all play on load, where they'd be missed. The meta line says it in words (\"7 of 12 ideas used\"). The flame replaces the accent dot that marked the open note, which still reads \"Open now\" with an accent title.",
+      "why": "It makes the notes page glanceable (which pieces are done, which are just started) using the mark itself rather than a progress bar."
+    },
+    {
+      "id": "quiet-delete",
+      "date": "2026-11-30",
+      "area": "interaction",
+      "title": "Delete is a quiet word, not a pill",
+      "decision": "On the notes page, Delete is a faint word in the note's top corner on the title's line, shown on hover or focus (always on touch). Armed, it reads \"Delete?\" in the accent for three seconds. Arming changes only that word; the list doesn't re-render.",
+      "why": "The grey pill read as a second, competing button and sat off the type system; deleting is the one action here that shouldn't invite a click."
+    },
+    {
       "id": "flame-hears-you",
       "date": "2026-11-30",
       "area": "motion",

@@ -1708,3 +1708,29 @@ body.in-library .dock { visibility: hidden !important; opacity: 0 !important; po
    from the heart outward with your voice (app.js: hearing). Lighting is quick; the fall is paced in app.js. */
 body.hearing .wm-flame g[fill="currentColor"] circle:not(.heard) { opacity: .3; transition: fill var(--t) var(--ease), opacity var(--t) var(--ease); }
 body.hearing .wm-flame circle.heard { fill: var(--accent); transition: fill 60ms linear, opacity 60ms linear; }
+
+/* Each note's flame shows how far it has come: dots lit from the heart outward by the share of its ideas
+   used (app.js: progressFlame). It takes the place of the accent dot that marked the open note; the open
+   note still reads "Open now" and keeps its accent title. */
+.lib-item.current .lib-title::before { content: none; }
+.lib-row { display: flex; align-items: center; gap: 10px; }
+.lib-flame { flex: none; width: 24px; height: 24px; color: var(--ink); }
+.lib-flame circle { fill: currentColor; opacity: .2; }
+.lib-flame circle.lit { fill: var(--accent); opacity: 1; }
+/* one note at a time: pointing at a note (or reaching it by keyboard) rekindles its flame from the heart */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .lib-item:is(:hover, :has(:focus-visible)) .lib-flame circle.lit { animation: flame-catch var(--t) var(--ease) both; animation-delay: calc(var(--i) * 10ms); }
+}
+@keyframes flame-catch { from { fill: currentColor; opacity: .2; } }
+
+/* Delete is a quiet word in the note's top corner, on the title's line, in the meta's voice; armed, it
+   asks in the accent. No pill: it's the one action here that shouldn't invite a click. */
+.lib-item { position: relative; }
+.lib-row { padding-right: 72px; }
+.lib-del { position: absolute; top: 14px; right: 16px; margin: 0 !important; padding: 0 !important; border-radius: 0;
+  line-height: calc(var(--s24) * 1.15); font-size: var(--s14) !important; font-weight: 500; color: var(--faint) !important; background: none !important; }
+.lib-del.armed { color: var(--accent) !important; font-weight: 600; }
+@media (hover: hover) and (pointer: fine) { .lib-del:not(.armed):hover { color: var(--ink) !important; background: none !important; } }
+@media (max-width: 760px) { .lib-del { top: 12px; right: 12px; } }
+/* The gathering pill belongs to the note being gathered, not to the notes page laid over it. */
+body.in-library .kindling { display: none !important; }

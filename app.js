@@ -454,9 +454,9 @@ function findAll(toks, key) {
 
 // Which ideas and themes your draft covers, and where: every spot any of them shows up, then each
 // takes its earliest spot nobody else has. The editor turns the spans into underlines.
-function matchDraft(text) {
+function matchDraft(text, phrases = state.phrases) {
   const toks = tokens(text), cands = [];
-  for (const p of state.phrases) for (const k of [p.key, ...(p.cues || [])]) for (const m of findAll(toks, k)) cands.push({ id: p.id, color: hue(p), ...m, idea: 1 });
+  for (const p of phrases) for (const k of [p.key, ...(p.cues || [])]) for (const m of findAll(toks, k)) cands.push({ id: p.id, color: hue(p), ...m, idea: 1 });
   // Themes are never matched in the draft: only ideas connect to your words. A theme completes when all its ideas do.
   cands.sort((a, b) => a.s - b.s || b.idea - a.idea || (b.e - b.s) - (a.e - a.s));
   const taken = [], matched = new Set();
@@ -1272,6 +1272,8 @@ function renderNotes() {
       .map((l) => (/[.!?…:;]["”’)]?$/.test(l) ? l : l + '.')).join(' ').replace(/\s+/g, ' ');
     return t.length > 170 ? t.slice(0, 170).replace(/\s+\S*$/, '') + '…' : t;
   };
+  // How far a note has come: the share of its ideas your draft covers (or you ticked off by hand).
+  const covered = (n) => { const { matched } = matchDraft(n.draft || '', n.phrases); return n.phrases.filter((p) => matched.has(p.id) || p.ticked).length; };
   library.innerHTML = `
     <aside class="lib-head">
       <p class="lib-count">${plural(book.notes.length, 'note')}</p>
@@ -1281,12 +1283,23 @@ function renderNotes() {
     <ol class="lib-list">${notes.map((n) => `
       <li class="lib-item ${n.id === state.id ? 'current' : ''}">
         <button class="lib-open" data-open="${n.id}">
-          <span class="lib-title">${esc(titleOf(n))}</span>
-          <span class="lib-meta">${n.id === state.id ? 'Open now' : when(n.updated)}${n.themes.length ? ` · ${plural(n.themes.length, 'theme')} · ${plural(n.phrases.length, 'idea')}` : ''}</span>
+          <span class="lib-row">${progressFlame(n.phrases.length ? covered(n) / n.phrases.length : 0)}<span class="lib-title">${esc(titleOf(n))}</span></span>
+          <span class="lib-meta">${n.id === state.id ? 'Open now' : when(n.updated)}${n.themes.length ? ` · ${plural(n.themes.length, 'theme')} · ${covered(n)} of ${plural(n.phrases.length, 'idea')} used` : ''}</span>
           ${excerpt(n) ? `<span class="lib-excerpt">${esc(excerpt(n))}</span>` : ''}
         </button>
         <button class="lib-del ${armedId === n.id ? 'armed' : ''}" data-del="${n.id}" aria-label="${armedId === n.id ? 'Confirm: delete this note' : 'Delete this note'}">${armedId === n.id ? 'Delete?' : 'Delete'}</button>
       </li>`).join('')}</ol>`;
+}
+/* A note's flame: the mark with its dots lit from the blue heart outward by the share of ideas used, the
+   rest unlit. A new note is a cold flame; a finished one burns whole. Pointing at a note rekindles its
+   flame: the lit dots catch one after another in that same order (style.css). */
+const FLAME_DOTS = [...document.querySelectorAll('.wm-flame circle')]
+  .map((c) => ({ x: c.getAttribute('cx'), y: c.getAttribute('cy'), d: Math.hypot(c.getAttribute('cx') - 24, c.getAttribute('cy') - 35) }))
+  .sort((a, b) => a.d - b.d);
+function progressFlame(share) {
+  const lit = Math.round(share * FLAME_DOTS.length);
+  return `<svg class="lib-flame" viewBox="0 0 48 48" aria-hidden="true">${FLAME_DOTS.map((c, i) =>
+    `<circle cx="${c.x}" cy="${c.y}" r="1.76"${i < lit ? ` class="lit" style="--i:${i}"` : ''}/>`).join('')}</svg>`;
 }
 function showLibrary(on) {
   if (on === document.body.classList.contains('in-library')) return;
@@ -1331,6 +1344,14 @@ function editable(node, getNote) {
 editable($('noteTitle'), () => state);
 
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('in-library') && !openBand) showLibrary(false); });
+// Arming a delete only changes its own word, so the list (and a flame you're pointing at) stays still.
+function showArmed() {
+  for (const b of library.querySelectorAll('.lib-del')) {
+    const on = b.dataset.del === armedId;
+    b.classList.toggle('armed', on); b.textContent = on ? 'Delete?' : 'Delete';
+    b.setAttribute('aria-label', on ? 'Confirm: delete this note' : 'Delete this note');
+  }
+}
 library.addEventListener('click', (e) => {
   if (e.target.closest('.lib-new')) {
     if (book.notes.length >= MAX_NOTES) return;
@@ -1341,7 +1362,7 @@ library.addEventListener('click', (e) => {
   if (open) { const n = book.notes.find((x) => x.id === open.dataset.open); if (n && n !== state) openNote(n); showLibrary(false); return; }
   if (del) {
     const id = del.dataset.del;
-    if (armedId !== id) { armedId = id; clearTimeout(armT); armT = setTimeout(() => { armedId = null; renderNotes(); }, 3000); renderNotes(); return; }
+    if (armedId !== id) { armedId = id; clearTimeout(armT); armT = setTimeout(() => { armedId = null; showArmed(); }, 3000); showArmed(); return; }
     armedId = null; clearTimeout(armT);
     book.notes = book.notes.filter((x) => x.id !== id);
     if (!book.notes.length) book.notes.push(blankNote());
