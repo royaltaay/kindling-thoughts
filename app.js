@@ -249,7 +249,8 @@ function pullLocal(includeTail) {
 // Phrase picking goes to the model when one is connected (/api/extract);
 // otherwise, or if a call fails, the local picker in extract.js covers it.
 let model = 'unknown';          // 'unknown' | 'on' | 'off'
-let asked = '', inFlight = false, again = false, pullT;
+const gatheredOf = (n) => n.gathered ?? (n.phrases.length ? n.transcript.trim() : '');   // older notes: ideas mean it was read
+let asked = gatheredOf(state), inFlight = false, again = false, pullT;   // what the model last read for this note
 // What's on the page, grouped the way the model should see it.
 function pageNow() {
   const out = state.themes.map((t) => ({ name: t.name, ideas: state.phrases.filter((p) => p.theme === t.id).map((p) => p.text) }));
@@ -286,6 +287,7 @@ async function pullModel() {
       for (const i of t.ideas || []) if (addPhrase(i.label, false, i.cues || [], tid)) added++;
     }
     if (added) { renderPhrases(true); sync(); }
+    state.gathered = text;                          // so opening this note again doesn't ask about the same words
     save();
   } catch (e) {
     if (e.locked) { model = 'off'; status('picker', 'Model locked. Add your access code in Settings.'); }
@@ -1438,7 +1440,7 @@ function openNote(n) {
   if (scratch && book.notes.includes(n)) scratch = false;   // a real note opened from /home saves as usual
   if (listening) el.mic.click();
   stopSample(); state = n; book.current = n.id;
-  rendered.clear(); painted.clear(); cancelAdvance(); sampling = false; usedBefore = new Set(); asked = ''; typing = false; msg.mic = ''; status('picker', '');
+  rendered.clear(); painted.clear(); cancelAdvance(); sampling = false; usedBefore = new Set(); asked = gatheredOf(state); typing = false; msg.mic = ''; status('picker', '');
   state.phrases.forEach((p) => { rendered.add(p.id); painted.add(p.id); });
   state.themes.forEach((t) => rendered.add(t.id));
   el.transcript.value = state.transcript;
