@@ -26,7 +26,13 @@ The model only ever gathers notes. It never writes your prose.
 
 Then add your own [Anthropic](https://console.anthropic.com) or [OpenRouter](https://openrouter.ai) key in Settings: it stays on your device and goes straight from your browser to that provider, never through Kindling. Without a key, a simple built-in picker still pulls out key phrases.
 
-**2. Run it on your own machine.** Free, unlimited, and with a local model completely private. See below.
+**2. Run it on your own machine.** Free, unlimited, and with a local model completely private. The quickest way is to hand it to a coding agent (Claude Code, Codex, Cursor) with this; it follows [AGENTS.md](AGENTS.md):
+
+```text
+Set up Kindling Thoughts to run locally on this machine. Clone https://github.com/royaltaay/kindling-thoughts and follow its AGENTS.md: it needs Node 22 or newer, installs two packages, and asks me which model to use (my Anthropic key, a free local model with Ollama, or none for now). When it's running, open it in my browser.
+```
+
+Or do it by hand, below.
 
 **3. Deploy your own copy.** One click makes your own hosted Kindling on [Vercel](https://vercel.com), on your account and your key:
 

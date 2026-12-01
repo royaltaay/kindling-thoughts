@@ -1775,3 +1775,6 @@ body.fresh #orSample, body:not(.fresh) #orTalk { display: none; }
 .next-up .next-x:hover { color: var(--ink); }
 @media (max-width: 760px) { .next-up { flex-wrap: wrap; justify-content: center; row-gap: 6px; max-width: calc(100vw - 32px); } }
 body.fresh .starts { column-gap: 16px; }
+
+.empty p.install-hint .link { font: inherit; font-weight: 600; color: var(--ink); text-decoration: underline 1px; text-underline-offset: 3px; }
+.empty p.install-hint .agent-prompt { display: block; margin: 6px auto 4px; max-width: 560px; color: var(--ink); user-select: all; }

@@ -1692,6 +1692,16 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListe
       : edge ? 'Open the ⋯ menu, then Apps, then Install this site as an app.'
       : 'Click the install icon at the right end of the address bar, or open the ⋮ menu, then Cast, save and share, then Install page as app.');
   });
+  // Run it yourself: copies a short prompt for a coding agent (Claude Code, Codex, Cursor), which clones the
+  // code and follows AGENTS.md to set it up. The code itself is linked in the same note.
+  const AGENT = 'Set up Kindling Thoughts to run locally on this machine. Clone https://github.com/royaltaay/kindling-thoughts and follow its AGENTS.md: it needs Node 22 or newer, installs two packages, and asks me which model to use (my Anthropic key, a free local model with Ollama, or none for now). When it\u2019s running, open it in my browser.';
+  $('runIt').addEventListener('click', async () => {
+    let ok = false; try { await navigator.clipboard.writeText(AGENT); ok = true; } catch {}
+    hint.innerHTML = (ok ? 'Copied a setup prompt. Paste it into Claude Code, Codex or Cursor and it does the rest.'
+      : `Give your coding agent this: <span class="agent-prompt">${AGENT}</span>`)
+      + ' Or <a class="link" href="https://github.com/royaltaay/kindling-thoughts">see the code</a>.';
+    hint.hidden = false;
+  });
   $('ownKey').addEventListener('click', () => { settingsOpen(true); setTimeout(() => { $('keyForm').scrollIntoView({ block: 'center' }); $('keyInput').focus({ preventScroll: true }); }, 320); });
 }
 
