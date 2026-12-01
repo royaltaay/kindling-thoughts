@@ -1646,3 +1646,7 @@ addEventListener('pointermove', (e) => { if (e.clientY < 72 && document.body.cla
   if (draft.firstElementChild) ro.observe(draft.firstElementChild);
   addEventListener('resize', fit, { passive: true });
 }
+
+/* ---------- works offline ----------
+   A service worker keeps a copy of the page, so the installed app opens with no connection (sw.js). */
+if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));

@@ -1,18 +1,32 @@
 # Kindling Thoughts
 
+<img src="brand/assets/social/flame-burn.gif" alt="The Kindling flame, burning from its tip" width="240" align="right">
+
 Brain-dump out loud. Kindling gathers your most important thoughts into an outline, so you can write it up in your own words.
+
+I think best by talking: voice-to-text, rambling, circling back. But I want what I publish to be my own writing. So Kindling gives AI the part it's good at, pulling a ramble into an outline of core ideas and key phrases, and leaves the writing to you.
 
 - **Talk**: press the mic (Chrome or Safari) or just type. Themes, named one level up from what you said, stack up with the specific ideas under them.
 - **Write**: draft in your own words. Write about an idea and it's underlined, ticked off and linked back to the outline.
 
 The model only ever gathers notes. It never writes your prose.
 
+## Three ways to use it
+
+**1. Install it.** Open [kindlingthoughts.com](https://kindlingthoughts.com) and install it (Chrome and Edge: the install icon in the address bar; iPhone: Share → Add to Home Screen). It opens in its own window and works offline. Add your own [Anthropic](https://console.anthropic.com) or [OpenRouter](https://openrouter.ai) key in Settings: it stays on your device and goes straight from your browser to that provider, never through Kindling. Without a key, a simple built-in picker still pulls out key phrases.
+
+**2. Run it on your own machine.** Free, unlimited, and with a local model completely private. See below.
+
+**3. Deploy your own copy.** One click makes your own hosted Kindling on [Vercel](https://vercel.com), on your account and your key:
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Froyaltaay%2Fkindling-thoughts&env=ANTHROPIC_API_KEY&envDescription=Your%20Anthropic%20key%2C%20or%20see%20.env.example%20for%20other%20models&envLink=https%3A%2F%2Fgithub.com%2Froyaltaay%2Fkindling-thoughts%2Fblob%2Fmain%2F.env.example)
+
 ## Run it on your own machine
 
 You need [Node.js](https://nodejs.org) 22 or newer.
 
 ```bash
-git clone <your fork> kindling && cd kindling
+git clone https://github.com/royaltaay/kindling-thoughts && cd kindling-thoughts
 npm install
 cp .env.example .env      # then pick a model in .env (below)
 npm start                 # → http://localhost:5190
@@ -64,12 +78,13 @@ With a local model and local speech-to-text, nothing you say or write leaves you
 ## Privacy
 
 - **Your notes** stay in your browser.
+- **Your own key**, if you add one in Settings, stays in your browser and is sent only to its provider.
 - **The model** sees only the transcript and the outline so far. With a local model (Ollama, LM Studio), nothing leaves your machine for it.
 - **Speech-to-text** by default uses your browser's built-in recognition: Chrome sends audio to Google to transcribe it, and Safari uses Apple's service. Set your own (above) to keep it on your machine.
 
 ## Host it
 
-It deploys to [Vercel](https://vercel.com) as is: a static page plus two functions in `api/`. Set the same `KINDLING_*` variables (or `ANTHROPIC_API_KEY`) in the project's environment. To keep strangers from spending your key, set `ACCESS_CODE`; people then enter it in Settings before the model answers.
+It deploys to [Vercel](https://vercel.com) as is: a static page plus two functions in `api/`. Set the same `KINDLING_*` variables (or `ANTHROPIC_API_KEY`) in the project's environment. To keep strangers from spending your key, set `ACCESS_CODE`; people then enter it in Settings before the model answers. Anyone can still use their own key.
 
 ## How it's put together
 
@@ -77,6 +92,9 @@ It deploys to [Vercel](https://vercel.com) as is: a static page plus two functio
 |---|---|
 | `index.html`, `style.css`, `app.js` | The whole app. No framework, no build step. |
 | `extract.js` | The built-in phrase picker used when there's no model. |
+| `notes.js` | The prompt, limits and clean-up for gathering notes, shared by the server and the browser. |
+| `byok.js` | Asks Anthropic or OpenRouter straight from the browser when you've added your own key. |
+| `sw.js` | The service worker that lets the installed app open offline. |
 | `api/extract.js` | Gathers themes and ideas from what you said. |
 | `api/transcribe.js` | Turns a recorded piece of speech into text, when you use your own speech-to-text. |
 | `lib/model.js`, `lib/speech.js` | Talk to whichever model and speech-to-text you configured. |
