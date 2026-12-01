@@ -1676,13 +1676,21 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListe
   const hint = $('installHint'), say = (t) => { hint.textContent = t; hint.hidden = !t; };
   addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); offer = e; });
   addEventListener('appinstalled', () => { offer = null; say('Installed. Open Kindling from your apps or home screen.'); });
+  // Say what actually happens, in this device's words, and how to do it in this browser.
+  const ua = navigator.userAgent;
+  const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const android = /Android/.test(ua), mac = !ios && /Macintosh/.test(ua);
+  const firefox = /Firefox|FxiOS/.test(ua), edge = /Edg\//.test(ua);
+  const safari = /Safari/.test(ua) && !/Chrome|Chromium|Edg|CriOS|FxiOS/.test(ua);
+  $('install').textContent = ios || android ? 'Add to Home Screen' : mac ? 'Add to Dock' : 'Install the app';
   $('install').addEventListener('click', async () => {
     if (offer) { offer.prompt(); const { outcome } = await offer.userChoice; if (outcome === 'accepted') offer = null; return; }
-    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-    const safari = /Safari/.test(navigator.userAgent) && !/Chrome|Chromium|Edg|CriOS|FxiOS/.test(navigator.userAgent);
-    say(ios ? 'Tap Share, then Add to Home Screen.'
-      : safari ? 'In Safari, choose File, then Add to Dock.'
-      : 'Use your browser’s menu: Install Kindling Thoughts, or Add to Home Screen.');
+    say(ios ? (/CriOS|FxiOS|EdgiOS/.test(ua) ? 'Tap the Share button, then Add to Home Screen.' : 'Tap the Share button at the bottom, then Add to Home Screen.')
+      : firefox ? 'Firefox can’t add web apps. Open kindlingthoughts.com in Chrome, Edge or Safari.'
+      : android ? 'Open the ⋮ menu, then Add to Home screen.'
+      : safari ? 'In the menu bar, choose File, then Add to Dock.'
+      : edge ? 'Open the ⋯ menu, then Apps, then Install this site as an app.'
+      : 'Click the install icon at the right end of the address bar, or open the ⋮ menu, then Cast, save and share, then Install page as app.');
   });
   $('ownKey').addEventListener('click', () => { settingsOpen(true); setTimeout(() => { $('keyForm').scrollIntoView({ block: 'center' }); $('keyInput').focus({ preventScroll: true }); }, 320); });
 }
