@@ -2,20 +2,17 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>Flame concepts</title>
 <!-- Source for brand/assets/social/flame-concepts.png: every flame direction from the two explorations,
-     the retired k. icon, and the dot flame that won, on one sheet. Marks are read from the exploration pages. -->
+     the retired k. icon, and the dot flame, as one full-bleed grid with no labels. Marks are read from the exploration pages. -->
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;900&display=block" rel="stylesheet">
 <style>
   :root { --paper: #fcfbf8; --ink: #1c1915; --accent: #1f3fff; --muted: #8a857c; }
   html, body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Schibsted Grotesk", sans-serif; }
-  .sheet { width: 1080px; height: 1350px; box-sizing: border-box; padding: 72px 64px 64px; display: flex; flex-direction: column; }
+  .sheet { width: 1080px; height: 1350px; box-sizing: border-box; padding: 12px; display: flex; flex-direction: column; }
   h1 { margin: 0; font-size: 64px; font-weight: 900; letter-spacing: -.05em; line-height: 1; }
   .sub { margin: 14px 0 40px; font-size: 24px; font-weight: 500; color: var(--muted); letter-spacing: -.01em; }
-  .grid { flex: 1; display: grid; grid-template-columns: repeat(5, 1fr); grid-auto-rows: 1fr; gap: 12px; }
+  .grid { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 1fr; gap: 12px; }
   .tile { position: relative; border-radius: 16px; background: color-mix(in srgb, var(--ink) 4%, var(--paper)); display: grid; place-items: center; }
   .tile svg { width: 58%; height: 58%; overflow: visible; }
-  .tile .n { position: absolute; left: 12px; top: 10px; font-size: 14px; font-weight: 700; color: var(--muted); }
-  .tile.won { background: #1c1915; --ink: #fcfbf8; --paper: #1c1915; --accent: #7b8cff; }
-  .tile.won .n { color: var(--accent); }
   .tile.old .k { font-size: 92px; font-weight: 900; letter-spacing: -.04em; line-height: 1; }
   .tile.old .k i { display: inline-block; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); margin-left: 4px; }
   .guide { display: none; }
@@ -24,10 +21,7 @@
 </style></head>
 <body>
 <div class="sheet">
-  <h1>Finding the flame</h1>
-  <p class="sub">Every direction we drew for Kindling Thoughts, and the one that stuck.</p>
   <main class="grid" id="grid"></main>
-  <footer><span>kindling thoughts</span><span>kindlingthoughts.com</span></footer>
 </div>
 <script>
 // run each exploration's script on its own with a stand-in document, and keep the marks it draws
@@ -42,9 +36,9 @@ window.ready = Promise.all(['../explore-flames.js', '../explore-flames-2.js'].ma
   const marks = [...one, ...two];
   const won = await fetch('../assets/flame-dots.svg').then((r) => r.text());
   const tiles = [
-    `<div class="tile old"><span class="n">00</span><span class="k">k<i></i></span></div>`,
-    ...marks.map((m, i) => `<div class="tile"><span class="n">${String(i + 1).padStart(2, '0')}</span>${m}</div>`),
-    `<div class="tile won"><span class="n">${String(marks.length + 1).padStart(2, '0')} · the one</span>${won.replace(/fill="#1c1915"/g, 'fill="var(--ink)"').replace(/fill="#1f3fff"/g, 'fill="var(--accent)"').replace(/ width="\d+" height="\d+"/, '').replace('<svg ', '<svg style="width:58%;height:58%" ')}</div>`,
+    `<div class="tile old"><span class="k">k<i></i></span></div>`,
+    ...marks.map((m, i) => `<div class="tile">${m}</div>`),
+    `<div class="tile">${won.replace(/fill="#1c1915"/g, 'fill="var(--ink)"').replace(/fill="#1f3fff"/g, 'fill="var(--accent)"').replace(/ width="\d+" height="\d+"/, '').replace('<svg ', '<svg style="width:58%;height:58%" ')}</div>`,
   ];
   grid.innerHTML = tiles.join('');
   await document.fonts.ready;

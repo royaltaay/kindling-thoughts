@@ -9,8 +9,11 @@
 <style>html,body{margin:0;background:#fcfbf8;overflow:hidden}canvas{display:block}</style>
 </head><body><canvas id="c"></canvas>
 <script>
-const PAPER = '#fcfbf8', INK = '#1c1915', ACCENT = '#1f3fff', MUTED = '#8a857c', DARK = '#0e1013';
 const q = new URLSearchParams(location.search);
+// ?theme=dark is the app's dark scheme with the red accent it defaults to there
+const dark = q.get('theme') === 'dark';
+const PAPER = dark ? '#0e1013' : '#fcfbf8', INK = dark ? '#e6e8ec' : '#1c1915', ACCENT = dark ? '#ff4a5a' : '#1f3fff', MUTED = '#8a857c';
+document.documentElement.style.background = PAPER;
 const piece = q.get('piece') || 'burn', W = +q.get('w') || 1080, H = +q.get('h') || 1080;
 const c = document.getElementById('c'); c.width = W; c.height = H; const x = c.getContext('2d');
 

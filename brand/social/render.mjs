@@ -30,8 +30,9 @@ writeFileSync(OUT + 'flame-square.png', await png(await open('/brand/social/rend
 { const p = await open('/brand/social/concepts.html', 1080, 1350); await p.screenshot({ path: OUT + 'flame-concepts.png' }); }
 
 // clips: one exact loop, played twice so a feed that doesn't loop still shows it whole
-for (const piece of ['burn', 'catch', 'hears']) {
-  const page = await open(`/brand/social/render.html?piece=${piece}&w=1080&h=1080`, 1080, 1080);
+for (const [piece, theme] of ['burn', 'catch', 'hears'].flatMap((p) => [[p, ''], [p, 'dark']])) {
+  const tag = piece + (theme ? '-' + theme : ''), th = theme ? '&theme=' + theme : '';
+  const page = await open(`/brand/social/render.html?piece=${piece}&w=1080&h=1080${th}`, 1080, 1080);
   const mp4 = await page.evaluate(async () => {
     const { Muxer, ArrayBufferTarget } = await import('https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/+esm');
     const fps = 30, n = Math.round(window.LOOP * fps), c = document.getElementById('c');
@@ -47,12 +48,12 @@ for (const piece of ['burn', 'catch', 'hears']) {
     await enc.flush(); muxer.finalize();
     return Array.from(new Uint8Array(muxer.target.buffer));
   });
-  writeFileSync(OUT + `flame-${piece}.mp4`, Buffer.from(mp4)); console.log(piece, 'mp4', mp4.length);
+  writeFileSync(OUT + `flame-${tag}.mp4`, Buffer.from(mp4)); console.log(tag, 'mp4', mp4.length);
   // GIF frames at 720px, 25fps
-  const small = await open(`/brand/social/render.html?piece=${piece}&w=720&h=720`, 720, 720);
-  const dir = FRAMES + piece + '/'; mkdirSync(dir, { recursive: true });
+  const small = await open(`/brand/social/render.html?piece=${piece}&w=720&h=720${th}`, 720, 720);
+  const dir = FRAMES + tag + '/'; mkdirSync(dir, { recursive: true });
   const n = await small.evaluate(() => Math.round(window.LOOP * 25));
   for (let i = 0; i < n; i++) { await small.evaluate((t) => window.frame(t), i / 25); writeFileSync(dir + String(i).padStart(4, '0') + '.png', await png(small)); }
-  console.log(piece, 'done', n, 'gif frames');
+  console.log(tag, 'done', n, 'gif frames');
 }
 await browser.close();
