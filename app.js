@@ -539,8 +539,11 @@ const paths = new Map();
 // On a phone's split only one idea's line shows at a time: the one you tapped (or, in the sample, the one
 // the draft just caught). All of them at once is a tangle at that size.
 let focusId = null;
+const focusStyle = document.head.appendChild(document.createElement('style'));
 function focusIdea(id) {
   focusId = id; hot(id);
+  // the tapped idea's words light up too; a rule rather than a class, since the editor redraws its marks
+  focusStyle.textContent = id ? `#draft mark[data-id="${id}"] { background: color-mix(in srgb, var(--accent) 22%, transparent) !important; }` : '';
   const mark = el.draft.querySelector(`mark[data-id="${id}"]`);
   if (mark) toWords(mark);                                  // the miniature brings its words into view
   queueLines();
@@ -1031,7 +1034,7 @@ var canvas = (() => {   // var: drawLines may ask before this line has run
   const paint = (v) => { r = v; stage.style.setProperty('--r', v.toFixed(4)); };
   function to(open, ms) {
     clearTimeout(settleT);
-    if (!open && focusId) { focusId = null; hot(null); }
+    if (!open && focusId) { focusId = null; hot(null); focusStyle.textContent = ''; }
     if (open === split && !stage.classList.contains('moving') && !drag) return;
     stage.classList.add('moving'); stage.classList.remove('split');
     if (ms != null) stage.style.setProperty('--settle', ms + 'ms'); else stage.style.removeProperty('--settle');
