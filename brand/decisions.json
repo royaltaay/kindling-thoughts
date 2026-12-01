@@ -2,6 +2,15 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "bring-your-own-key",
+      "date": "2026-12-01",
+      "area": "interaction",
+      "title": "Bring your own key",
+      "decision": "Settings has a field for your own Anthropic (sk-ant-…) or OpenRouter (sk-or-…) key, with an optional model name. With a key saved, the page asks the model itself, straight from the browser to that provider, using the same prompt and clean-up as the hosted model (notes.js). The key stays on this device, is never shown again once saved, never goes to Kindling's server, and can be removed in one tap. A refused key says so instead of quietly falling back to the basic picker. The access code stays, worded as being for the hosted model.",
+      "why": "Kindling is free and open, and the hosted model can't be given away; your own key makes the live site fully usable at no cost to anyone but you, without trusting Kindling with the key.",
+      "alternatives": "Sending the key through Kindling's server on each request: simpler, but asks people to trust the server with their key."
+    },
+    {
       "id": "social-kit",
       "date": "2026-12-01",
       "area": "visual",

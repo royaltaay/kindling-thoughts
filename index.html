@@ -75,6 +75,12 @@
         <button type="button" data-size="s">Small</button><button type="button" data-size="m">Medium</button><button type="button" data-size="l">Large</button>
       </div>
     </div>
+    <form id="keyForm" class="set-row set-stack">
+      <label for="keyInput" class="set-label">Your own key</label>
+      <span class="set-field"><input id="keyInput" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-… or sk-or-…"><button>Save</button></span>
+      <span class="set-field"><input id="keyModel" type="text" autocomplete="off" spellcheck="false" aria-label="Model" hidden><button type="button" id="keyDrop" class="quiet" hidden>Remove key</button></span>
+      <p id="keyState" class="set-help"></p>
+    </form>
     <form id="accessForm" class="set-row set-stack">
       <label for="accessInput" class="set-label">Access code</label>
       <span class="set-field"><input id="accessInput" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your code"><button>Save</button></span>

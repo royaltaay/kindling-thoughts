@@ -1,5 +1,7 @@
 import { extract, keyOf } from './extract.js';
 import { ACCENTS, DEFAULT_ACCENT } from './tokens.js';
+import { askWithKey, providerOf, PROVIDERS } from './byok.js';
+import { tidyPage } from './notes.js';
 
 // Phrase colours live in style.css as --p0..--p5, so each look can restate them.
 const hue = (p) => `var(--p${parseInt(p.id.slice(1), 10) % 6})`;
@@ -271,15 +273,27 @@ async function pullModel() {
   if (inFlight) { again = true; return; }
   inFlight = true; asked = text; status('picker', ''); thinking(true);
   try {
-    const r = await fetch('/api/extract', {
-      method: 'POST', headers: { 'content-type': 'application/json', 'x-access-code': pref('spill.access', '') },
-      body: JSON.stringify({ text: text.slice(-12000), page: pageNow() }),
-    });
-    if (r.status === 401) throw Object.assign(new Error('locked'), { off: true, locked: true });
-    if ([503, 404, 405, 501, 403].includes(r.status)) throw Object.assign(new Error('off'), { off: true });
-    if (r.status === 429) { asked = ''; status('picker', 'Busy. Phrases will catch up in a moment.'); return; }
-    if (!r.ok) throw new Error('failed');
-    const { themes = [] } = await r.json();
+    let themes;
+    const key = pref('spill.key', '');
+    if (key) {
+      // your own key: the browser asks the provider itself, and Kindling's server is never involved
+      try { themes = await askWithKey({ key, model: pref('spill.keyModel', ''), text: text.slice(-12000), page: tidyPage(pageNow()) }); }
+      catch (e) {
+        if (e.kind === 'busy') { asked = ''; status('picker', 'Busy. Phrases will catch up in a moment.'); return; }
+        if (e.kind === 'refused') throw Object.assign(new Error('refused'), { refused: true });
+        throw Object.assign(new Error(e.kind), { off: e.kind === 'unreachable' });
+      }
+    } else {
+      const r = await fetch('/api/extract', {
+        method: 'POST', headers: { 'content-type': 'application/json', 'x-access-code': pref('spill.access', '') },
+        body: JSON.stringify({ text: text.slice(-12000), page: pageNow() }),
+      });
+      if (r.status === 401) throw Object.assign(new Error('locked'), { off: true, locked: true });
+      if ([503, 404, 405, 501, 403].includes(r.status)) throw Object.assign(new Error('off'), { off: true });
+      if (r.status === 429) { asked = ''; status('picker', 'Busy. Phrases will catch up in a moment.'); return; }
+      if (!r.ok) throw new Error('failed');
+      ({ themes = [] } = await r.json());
+    }
     model = 'on'; status('picker', '');
     let added = 0;
     for (const t of themes) {
@@ -290,7 +304,8 @@ async function pullModel() {
     state.gathered = text;                          // so opening this note again doesn't ask about the same words
     save();
   } catch (e) {
-    if (e.locked) { model = 'off'; status('picker', 'Model locked. Add your access code in Settings.'); }
+    if (e.refused) { model = 'off'; status('picker', 'Your key was refused. Check it in Settings.'); }
+    else if (e.locked) { model = 'off'; status('picker', 'No model here yet. Add your own key in Settings.'); }
     else if (e.off || model === 'unknown') { model = 'off'; status('picker', 'No model connected. Using the basic picker.'); }
     else status('picker', 'Model didn’t answer. Used the basic picker.');
     pullLocal(true);
@@ -1344,16 +1359,37 @@ schemeRow.addEventListener('click', (e) => {
   keep('spill.scheme', b.dataset.scheme); buzz();
   if (document.startViewTransition && !document.hidden) quiet(document.startViewTransition(applyLook)); else applyLook();   // a crossfade, so reduced motion keeps it
 });
-// Access code: unlocks the model while Kindling is private. Kept on this device only.
+// After a key or code changes, ask the model again about this note.
+const regather = () => { model = 'unknown'; asked = ''; status('picker', ''); if (state.transcript.trim()) pull(true, 0); };
+// Access code: unlocks the hosted model for people who've been given one. Kept on this device only.
 const accessForm = $('accessForm'), accessInput = $('accessInput'), accessState = $('accessState');
-const showAccess = () => { accessState.textContent = pref('spill.access', '') ? 'Saved on this device' : 'Needed to use the model'; };
+const showAccess = () => { accessState.textContent = pref('spill.access', '') ? 'Saved on this device' : 'For the hosted model, if you’ve been given one.'; };
 accessForm.addEventListener('submit', (e) => {
   e.preventDefault();
   keep('spill.access', accessInput.value.trim()); accessInput.value = '';
-  showAccess(); model = 'unknown'; asked = ''; status('picker', '');
-  if (state.transcript.trim()) pull(true, 0);
+  showAccess(); regather();
 });
 showAccess();
+// Your own key: kept on this device only and sent straight to its provider, never to Kindling (byok.js).
+// The saved key is never shown again; the field only takes a new one.
+const keyForm = $('keyForm'), keyInput = $('keyInput'), keyState = $('keyState'), keyModel = $('keyModel'), keyDrop = $('keyDrop');
+const showKey = () => {
+  const p = providerOf(pref('spill.key', ''));
+  keyState.textContent = p ? `${PROVIDERS[p].name} key saved on this device. Ideas come from your account.` : 'An Anthropic or OpenRouter key. It stays on this device and goes only to that provider.';
+  keyDrop.hidden = !p; keyModel.hidden = !p;
+  keyModel.placeholder = p ? `Model (${PROVIDERS[p].model})` : '';
+  keyModel.value = pref('spill.keyModel', '');
+};
+keyForm.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const k = keyInput.value.trim();
+  if (k && !providerOf(k)) { keyState.textContent = 'That doesn’t look like an Anthropic (sk-ant-…) or OpenRouter (sk-or-…) key.'; return; }
+  if (k) { keep('spill.key', k); keyInput.value = ''; }
+  keep('spill.keyModel', keyModel.value.trim());
+  showKey(); regather();
+});
+keyDrop.addEventListener('click', () => { keep('spill.key', ''); keep('spill.keyModel', ''); showKey(); regather(); });
+showKey();
 darkQuery.addEventListener('change', () => { if (pref('spill.scheme', 'system') === 'system') applyLook(); });
 applyLook();
 
