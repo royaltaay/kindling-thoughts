@@ -483,6 +483,7 @@ html.auto-advance::view-transition-new(draft) { animation-duration: 560ms; anima
   body:not(.blank) .stage:is(.moving, .split) :is(.pane-spill, .pane-write) { height: calc(100% / var(--ss)); padding-bottom: calc((var(--dock) + 40px) / var(--ss)); }
   .stage.moving:not(.dragging) :is(.rail, .pane-spill, .pane-write) { transition: transform var(--settle, var(--t)) var(--ease); }   /* only the swipe moves them; loading never slides */
   body:has(.stage.moving) .lines { opacity: 0; transition: none; }   /* lines wait for the page to settle */
+  .lines .link.on { opacity: .9; }   /* one line at a time here, so it can speak up */
   .stage.split :is(.pane-spill, .pane-write) { cursor: pointer; }
   .stage.split :is(.pane-spill, .pane-write) > * { pointer-events: none; }   /* the miniature is to look at; a tap closes it */
   .rail .rail-pad { display: none; }

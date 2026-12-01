@@ -384,10 +384,13 @@ el.list.addEventListener('click', (e) => {
   const p = phraseOf(e.target); if (!p) return;
   if (e.target.closest('.dot')) { p.ticked = !p.ticked; buzz(); sync(); save(); return; }
   if (state.mode === 'write' && phone.matches && canvas?.split) {
-    // from the outline to the page: a used idea takes you to its words, an unused one is placed at the cursor
-    canvas.close();
+    // On a phone's split a tap on a used idea draws its line to its words; a second tap goes there. An idea
+    // not used yet has nowhere to point, so it's placed at the cursor.
     const mark = el.draft.querySelector(`mark[data-id="${p.id}"]`);
-    setTimeout(() => mark ? mark.scrollIntoView({ block: 'center', behavior: still.matches ? 'auto' : 'smooth' }) : insertPhrase(p), T_OUT + 80);
+    if (mark && focusId !== p.id) return focusIdea(p.id);
+    if (mark) toWords(mark, true);                    // the page grows back with those words in the middle
+    canvas.close();
+    if (!mark) setTimeout(() => insertPhrase(p), T_OUT + 80);
     return;
   }
   if (state.mode === 'write') return insertPhrase(p);
@@ -504,6 +507,7 @@ function sync() {
   el.count.classList.toggle('all', all); el.tally.classList.toggle('all', all);
   paintEdge(usedBefore);
   caught.slice(0, 3).forEach((li, i) => setTimeout(() => spark(li), i * 90));
+  if (caught.length && phone.matches && canvas?.split) focusIdea(caught[caught.length - 1].dataset.id);   // the newest catch shows its line
   queueLines();
 }
 
@@ -532,6 +536,23 @@ function spark(li) {
    in the draft says which words. They stay hairline-quiet, step back further while you type, and
    come forward only for the idea under your pointer. */
 const paths = new Map();
+// On a phone's split only one idea's line shows at a time: the one you tapped (or, in the sample, the one
+// the draft just caught). All of them at once is a tangle at that size.
+let focusId = null;
+function focusIdea(id) {
+  focusId = id; hot(id);
+  const mark = el.draft.querySelector(`mark[data-id="${id}"]`);
+  if (mark) toWords(mark);                                  // the miniature brings its words into view
+  queueLines();
+}
+// Centre a word on the page by scrolling the page itself (scrollIntoView would also scroll the clipped stage),
+// whatever size the page is drawn at.
+// `full` centres it for the full-size page you're about to return to, measured from the miniature now.
+function toWords(mark, full = false) {
+  const pane = document.querySelector('.pane-write'), stage = el.stage.getBoundingClientRect();
+  const k = new DOMMatrixReadOnly(getComputedStyle(pane).transform).a || 1, m = mark.getBoundingClientRect();
+  pane.scrollTo({ top: pane.scrollTop + (m.top + m.height / 2 - stage.top) / k - stage.height / (full ? 1 : k) / 2, behavior: still.matches || full ? 'auto' : 'smooth' });
+}
 // A line draws itself once, when its idea is first covered. Scrolled away and back, it just fades in.
 const drawn = new Set();
 let linesQueued = false;
@@ -556,6 +577,7 @@ function drawLines() {
       if (!li || !to) continue;
       const from = li.querySelector('.label, .theme-name').getBoundingClientRect(), cy = from.top + from.height / 2;
       if (cy < rail.top - 4 || cy > rail.bottom + 4) continue;
+      if (phone.matches && mark.dataset.id !== focusId) continue;   // a phone shows the tapped idea's line only
       if (to.bottom < top || to.top > floor) continue;   // only words you can see: not under the header or behind the bar
       todo.push({ id: mark.dataset.id, cy, to, row: Math.round(to.top) });
     }
@@ -1009,6 +1031,7 @@ var canvas = (() => {   // var: drawLines may ask before this line has run
   const paint = (v) => { r = v; stage.style.setProperty('--r', v.toFixed(4)); };
   function to(open, ms) {
     clearTimeout(settleT);
+    if (!open && focusId) { focusId = null; hot(null); }
     if (open === split && !stage.classList.contains('moving') && !drag) return;
     stage.classList.add('moving'); stage.classList.remove('split');
     if (ms != null) stage.style.setProperty('--settle', ms + 'ms'); else stage.style.removeProperty('--settle');
