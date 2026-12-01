@@ -506,7 +506,6 @@ function sync() {
   el.count.classList.toggle('all', all); el.tally.classList.toggle('all', all);
   paintEdge(usedBefore);
   caught.slice(0, 3).forEach((li, i) => setTimeout(() => spark(li), i * 90));
-  if (caught.length && phone.matches && canvas?.split) focusIdea(caught[caught.length - 1].dataset.id);   // the newest catch shows its line
   queueLines();
 }
 
@@ -789,7 +788,13 @@ async function writeSample() {
     state.sampleDraft = state.draft;                 // so /new can still tell this note holds only the sample
   }, i * step)));
   // on a phone, once the piece is written and every line has drawn, the page comes back to full size
-  if (phone.matches) sampleTimers.push(setTimeout(() => { if (stillSample()) canvas.close(); }, SAMPLE_DRAFT.length * step + 1600));
+  // On a phone, once it's written, the sample shows a tap: the first idea's line to its words, held a moment,
+  // then the page returns to that spot. One line, one move, nothing flickering across the story while it writes.
+  if (phone.matches) {
+    const end = SAMPLE_DRAFT.length * step;
+    sampleTimers.push(setTimeout(() => { const first = el.draft.querySelector('mark[data-id]'); if (stillSample() && canvas.split && first) focusIdea(first.dataset.id); }, end + 900));
+    sampleTimers.push(setTimeout(() => { if (stillSample()) canvas.close(); }, end + 2900));
+  }
 }
 // The sample plays on timers; switching notes (or starting it again) cancels the rest.
 let sampleTimers = [];
@@ -1041,7 +1046,28 @@ addEventListener('popstate', () => {
 function openSheet() {}                             // the drawer is gone: what you said is the page itself
 var canvas = (() => {   // var: drawLines may ask before this line has run
   const stage = el.stage;
-  let r = 0, split = false, drag = null, settleT, landing = null;
+  let r = 0, split = false, drag = null, settleT;
+  /* However you leave after tapping an idea (a second tap, a swipe, a tap on the page, Back), you land where
+     its words are. Shrinking the page back while also scrolling it judders on a phone, so instead the miniature
+     fades out as the outline slides away, the page is put at the words while unseen, and it fades back in
+     there, the words still lit. */
+  function land(mark, id) {
+    clearTimeout(settleT);
+    stage.classList.add('moving', 'landing'); stage.classList.remove('split'); stage.style.removeProperty('--settle');
+    requestAnimationFrame(() => {
+      paint(0);
+      settleT = setTimeout(() => {
+        stage.classList.add('snap'); stage.classList.remove('moving');   // full size at once, unseen
+        toWords(mark, true, 0);
+        focusStyle.textContent = `#draft mark[data-id="${id}"] { text-decoration: underline 3px var(--accent) !important; text-underline-offset: 2px;
+          animation: words-landed 2600ms var(--ease) both; }`;
+        clearTimeout(focusStyle.t); focusStyle.t = setTimeout(() => { focusStyle.textContent = ''; }, 2700);
+        requestAnimationFrame(() => stage.classList.remove('snap', 'landing'));   // and fades in, already there
+        if (split) { split = false; ovClose('split'); }
+        queueLines();
+      }, still.matches ? 0 : 170);
+    });
+  }
   const ow = () => el.rail.offsetWidth || innerWidth * 0.56;
   const grown = () => { const ss = parseFloat(getComputedStyle(stage).getPropertyValue('--ss')) || .62; stage.style.setProperty('--grown', Math.round(stage.clientHeight * (1 / ss - 1)) + 'px'); };
   const usable = () => phone.matches && !document.body.classList.contains('blank') && !document.body.classList.contains('in-library');
@@ -1049,16 +1075,9 @@ var canvas = (() => {   // var: drawLines may ask before this line has run
   function to(open, ms) {
     clearTimeout(settleT);
     if (!open && focusId) {
-      // However you leave (a second tap, a swipe, a tap on the page, Back), you land where the idea is: the full
-      // page opens with its words in the middle, still lit, and they fade once you're there.
       const id = focusId, mark = el.draft.querySelector(`mark[data-id="${id}"]`);
-      focusId = null; hot(null);
-      if (mark) {
-        ms = ms ?? 440; toWords(mark, true, ms); landing = mark;   // one motion: the page grows back as it glides there
-        focusStyle.textContent = `#draft mark[data-id="${id}"] { text-decoration: underline 3px var(--accent) !important; text-underline-offset: 2px;
-          animation: words-landed 2600ms var(--ease) both; }`;
-        clearTimeout(focusStyle.t); focusStyle.t = setTimeout(() => { focusStyle.textContent = ''; }, 2700);
-      } else focusStyle.textContent = '';
+      focusId = null; hot(null); focusStyle.textContent = '';
+      if (mark) return land(mark, id);
     }
     if (open === split && !stage.classList.contains('moving') && !drag) return;
     grown();
@@ -1073,14 +1092,6 @@ var canvas = (() => {   // var: drawLines may ask before this line has run
       const settle = () => {
         if (done) return; done = true; clearTimeout(settleT); page.removeEventListener('transitionend', onEnd);
         stage.classList.remove('moving'); stage.classList.toggle('split', open); stage.style.removeProperty('--settle');
-        // While the split was open the page's box was taller, so it couldn't scroll as far down: a jump to words
-        // near the end came up short. Now it's back to full size, finish the jump.
-        if (!open && landing) {
-          // if the glide fell short (a finger let go mid-way), finish it gently
-          const s = stage.getBoundingClientRect(), m = landing.getBoundingClientRect();
-          if (landing.isConnected && Math.abs(m.top + m.height / 2 - s.top - s.height / 2) > 24) toWords(landing, true, 300);
-          landing = null;
-        }
         if (open !== split) { split = open; if (open) ovOpen('split'); else ovClose('split'); }
         queueLines(); setTimeout(queueLines, 250);
       };
