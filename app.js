@@ -1688,7 +1688,11 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListe
    mark goes to the code. */
 // On a Mac, a second pill downloads the Mac app (Apple silicon). Inside that app, the row is hidden.
 if (/Electron/.test(navigator.userAgent)) document.body.classList.add('in-app');
-else if (/Mac/.test(navigator.platform) && !navigator.maxTouchPoints) $('macPill').hidden = false;   // an iPad says Mac too, but has touch
+else if (/Mac/.test(navigator.platform) && !navigator.maxTouchPoints) {   // an iPad says Mac too, but has touch
+  $('macPill').hidden = false;
+  // the app is built for Apple silicon: where the browser can say it's an Intel Mac, don't offer it
+  navigator.userAgentData?.getHighEntropyValues?.(['architecture']).then((d) => { if (d.architecture === 'x86') $('macPill').hidden = true; }).catch(() => {});
+}
 const openKey = () => { settingsOpen(true); setTimeout(() => { $('keyForm').scrollIntoView({ block: 'center' }); $('keyInput').focus({ preventScroll: true }); }, 320); };
 {
   const AGENT = 'Set up Kindling Thoughts to run locally on this machine. Clone https://github.com/royaltaay/kindling-thoughts and follow its AGENTS.md: it needs Node 22 or newer, installs its two dependencies, and asks me which model to use (my Anthropic key, a free local model with Ollama, or none for now). When it\u2019s running, open it in my browser.';
@@ -1699,7 +1703,7 @@ const openKey = () => { settingsOpen(true); setTimeout(() => { $('keyForm').scro
     try { await navigator.clipboard.writeText(AGENT); ok = true; } catch {}
     if (!ok) {   // no clipboard here: select the prompt so it can be copied by hand
       const box = document.createElement('textarea'); box.value = AGENT; box.className = 'agent-fallback'; box.readOnly = true;
-      pill.after(box); box.select(); try { ok = document.execCommand('copy'); } catch {} if (ok) box.remove();
+      pill.parentElement.after(box); box.select();   // after the row: inside it, the row's own shift would hold the box try { ok = document.execCommand('copy'); } catch {} if (ok) box.remove();
     }
     done.textContent = ok ? 'Copied' : 'Copy it above'; pill.classList.add('copied');
     clearTimeout(t); t = setTimeout(() => pill.classList.remove('copied'), 2600);
