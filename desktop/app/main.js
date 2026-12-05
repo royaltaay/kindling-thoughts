@@ -131,6 +131,7 @@ async function localSpeech(dir) {
     await runWhisper(bin, model, port);
     process.env.KINDLING_STT = 'openai';
     process.env.KINDLING_STT_BASE_URL = `http://127.0.0.1:${port}/v1`;
+    process.env.KINDLING_STT_LIVE = '1';            // it's on this Mac and quick: show words as they're spoken
     process.env.KINDLING_STT_FORMAT = 'wav';        // whisper.cpp reads WAV; the page converts before sending
     delete process.env.KINDLING_STT_API_KEY;
   } catch (err) {

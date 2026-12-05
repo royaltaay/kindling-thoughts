@@ -2,6 +2,23 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "talk-gather-write-beats",
+      "date": "2026-12-05",
+      "area": "interaction",
+      "title": "Talking ends in three beats you can see",
+      "decision": "Stopping the mic starts a sequence, each step held long enough to read. Gathering: the pill and its working flame appear the moment you stop and stay at least 1.4 seconds, even when the ideas are found at once; the last ideas wait for it. Gathered: new ideas land one after another, 70ms apart, the flame goes fully lit and still, and the same pill reads \"5 ideas. Now write it your way.\" for 2.2 seconds. Then Write. Other pills (add your own key, try it yourself) step out while this one speaks. Talking again, typing, choosing a view yourself or opening another note cancels it. Reduced motion: 0.6 and 0.9 seconds, no stagger. The sample skips the gathering beat, since its ideas land as it speaks.",
+      "why": "With a fast or missing model the page went from talking straight to Write in under two seconds, with no sign that anything had been gathered. One pill in one place now narrates the hand-off.",
+      "alternatives": "Saying \"Now write it your way\" in the status line under the transcript, as before: easy to miss, and on a long note off screen."
+    },
+    {
+      "id": "words-as-you-speak",
+      "date": "2026-12-05",
+      "area": "interaction",
+      "title": "Words appear as you speak",
+      "decision": "Where speech-to-text runs on your own machine (the Mac app), what you're saying shows faintly where it will land within about a second and a half and keeps up with you; when you pause, the phrase settles into the transcript at full strength. Hosted speech services still show a quiet … until each phrase is back, because showing words early means transcribing the same audio several times.",
+      "why": "In the Mac app nothing appeared until the first pause, up to 20 seconds in, so talking felt disconnected from the page."
+    },
+    {
       "id": "mac-download-pill",
       "date": "2026-12-04",
       "area": "interaction",

@@ -103,7 +103,9 @@ body.blank .rail { overflow: visible; }
 .phrases { list-style: none; margin: 0; padding: 0; position: relative; }
 .phrases::before { content: ""; position: absolute; left: 8px; top: 20px; bottom: 20px; width: 2px; background: var(--hair); border-radius: 2px; }
 .phrase { position: relative; display: flex; align-items: center; gap: 12px; padding: 8px 0; animation: land var(--t-slow) var(--ease) both; }
+.phrase:not(.settled), .theme:not(.settled) { animation-delay: var(--land, 0ms); }
 .phrase.settled { animation: none; }
+@media (prefers-reduced-motion: reduce) { .phrase, .theme { animation-delay: 0ms !important; } }
 .phrase.leaving { opacity: 0; transform: scale(.96); transition: opacity var(--t-out) var(--ease), transform var(--t-out) var(--ease); }
 @keyframes land { from { opacity: 0; transform: translateY(-6px); } }
 
@@ -1629,6 +1631,10 @@ body.in-library .dock { visibility: hidden !important; opacity: 0 !important; po
 }
 @media (prefers-reduced-motion: reduce) { .kindling { animation-name: appear; } }
 .kindling[hidden] { display: none; }
+/* Gathered: the flame is lit and still, and the line says how many ideas and what's next. */
+.kindling.done .kindling-mark circle { animation: none !important; opacity: 1; transform: none; }
+.kindling.done .kindling-mark g[fill="currentColor"] circle { fill: var(--accent); }
+.kindling.done span { animation: appear var(--t) var(--ease) both; }
 .kindling-mark { width: 24px; height: 24px; flex: none; color: var(--ink); overflow: visible; }
 /* A dot at a time from the blue heart outward (its delay is its distance), each growing from a small dim
    ember to a full lit dot; the whole flame holds, then burns back down in the same order. 3s a cycle. */
@@ -1759,6 +1765,9 @@ body.fresh .start-talk .ic-play { display: block; }
 body.fresh #orSample, body:not(.fresh) #orTalk { display: none; }
 /* When the sample has played, one quiet invitation to do it for real, in the gathering pill's place. */
 .next-up { gap: 14px; pointer-events: auto; }
+/* The gathering pill has the spot to itself: other pills step out while it speaks, and return after. */
+.next-up { transition: opacity var(--t-fast) var(--ease); }
+body:has(#kindling:not([hidden])) .next-up { opacity: 0; pointer-events: none; }
 .next-up span { color: var(--soft); }
 .next-up .link { padding: 0; font: inherit; font-weight: 600; color: var(--ink); text-decoration: underline 1px; text-underline-offset: 4px; }
 .next-up .next-x { display: grid; place-items: center; width: 28px; height: 28px; margin: -6px -8px -6px -4px; border-radius: 50%; color: var(--soft); }

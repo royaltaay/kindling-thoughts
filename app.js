@@ -264,10 +264,19 @@ function pageNow() {
 // While the model is gathering, the flame shows it: under the ideas, where the new ones will land, a small
 // flame catches light from its blue heart outward, again and again, and the flame in the header does the
 // same. Both settle the moment the ideas arrive.
-function thinking(on) {
+// The same pill then says what was gathered and what's next, with the flame lit and still, before the page
+// moves on to Write. The flame works for as long as anything is: the model reading, or the gathering beat
+// that follows talking (afterTalk), which holds even when the ideas are found at once.
+const busy = new Set(); let gatheredLine = '';
+function kindle() {
+  const k = $('kindling'), on = busy.size > 0;
   document.body.classList.toggle('thinking', on);
-  $('kindling').hidden = !on;
+  k.classList.toggle('done', !on && !!gatheredLine);
+  k.querySelector('span').textContent = on || !gatheredLine ? 'Gathering your thoughts…' : gatheredLine;
+  k.hidden = !on && !gatheredLine;
 }
+function thinking(on, why = 'model') { if (on) busy.add(why); else busy.delete(why); kindle(); }
+function handOff(line) { gatheredLine = line; kindle(); }
 async function pullModel() {
   const text = state.transcript.trim();
   if (!text || text === asked) return;
@@ -307,7 +316,7 @@ async function pullModel() {
   } catch (e) {
     if (e.refused) { model = 'off'; status('picker', 'Your key was refused. Check it in Settings.'); }
     else if (e.locked) { model = 'off'; status('picker', 'No model here yet. Add your own key in Settings.'); nudgeKey(); }
-    else if (e.off || model === 'unknown') { model = 'off'; status('picker', 'No model connected. Using the basic picker.'); if (!pref('spill.key', '')) nudgeKey(); }
+    else if (e.off || model === 'unknown') { model = 'off'; status('picker', pref('spill.key', '') ? 'No model connected. Using the basic picker.' : ''); if (!pref('spill.key', '')) nudgeKey(); }   // without a key, the pill says it once
     else status('picker', 'Model didn’t answer. Used the basic picker.');
     pullLocal(true);
   } finally {
@@ -317,7 +326,7 @@ async function pullModel() {
 }
 function pull(includeTail, wait = 900) {
   if (stillSample()) return;                    // the sample's ideas are already known
-  if (model === 'off') return pullLocal(includeTail);
+  if (model === 'off') return busy.has('beat') ? undefined : pullLocal(includeTail);   // after talking, the last ideas wait for the gathering beat (afterTalk)
   if (!includeTail) return;                    // wait for a finished thought before spending a call
   clearTimeout(pullT); pullT = setTimeout(pullModel, wait); save();
 }
@@ -336,8 +345,10 @@ function ordered() {
 }
 function renderPhrases(added = false) {
   const editable = state.mode === 'spill';      // Spill edits phrases, Write places them
+  let fresh = 0;                                // new ones land one after another, 70ms apart
+  const land = (id) => (rendered.has(id) ? '' : `--land:${Math.min(fresh++, 10) * 70}ms;`);
   const idea = (p) => `
-    <li class="phrase ${rendered.has(p.id) ? 'settled' : ''}" data-id="${p.id}" style="--c:${hue(p)}; view-transition-name:${p.id}">
+    <li class="phrase ${rendered.has(p.id) ? 'settled' : ''}" data-id="${p.id}" style="${land(p.id)}--c:${hue(p)}; view-transition-name:${p.id}">
       <button class="dot" aria-label="Mark as covered"><svg viewBox="0 0 10 10"><path d="M1.5 5.2l2.3 2.3 4.7-5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <span class="label" ${editable ? 'contenteditable="plaintext-only" spellcheck="false"' : 'role="button" tabindex="0"'}>${esc(p.text)}</span>
       <button class="remove" aria-label="Remove phrase">×</button>
@@ -345,7 +356,7 @@ function renderPhrases(added = false) {
   const groups = ordered();
   el.list.classList.toggle('grouped', groups.some((g) => g.theme));
   el.list.innerHTML = groups.map((g) => (g.theme
-    ? `<li class="theme ${rendered.has(g.theme.id) ? 'settled' : ''}" data-theme="${g.theme.id}" data-id="${g.theme.id}" style="view-transition-name:${g.theme.id}"><span class="theme-name">${themeLabel(g.theme.name)}</span></li>`
+    ? `<li class="theme ${rendered.has(g.theme.id) ? 'settled' : ''}" data-theme="${g.theme.id}" data-id="${g.theme.id}" style="${land(g.theme.id)}view-transition-name:${g.theme.id}"><span class="theme-name">${themeLabel(g.theme.name)}</span></li>`
     : '') + g.ideas.map(idea).join('')).join('');
   state.themes.forEach((t) => rendered.add(t.id));
   state.phrases.forEach((p) => rendered.add(p.id));
@@ -855,23 +866,38 @@ el.sample.addEventListener('click', () => {
 /* ---------- talk, then write ----------
    When you finish talking (stop the mic, or the sample ends), the last ideas are picked, their words
    sweep in, and the page moves you on to Write. Typing in what you said, or talking again, cancels it. */
-let wantAdvance = false, advT;
+/* Three beats, each one seen: gathering (the flame works, for at least a moment even when the ideas are
+   found at once), gathered (the last ideas land one after another and the pill says how many, and what's
+   next), then Write. */
+let wantAdvance = false, advT, turn = 0;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-function cancelAdvance() { wantAdvance = false; clearTimeout(advT); }
+function cancelAdvance() { wantAdvance = false; clearTimeout(advT); turn++; thinking(false, 'beat'); handOff(''); }
 async function afterTalk() {
   wantAdvance = true; clearTimeout(pullT);
-  if (stillSample()) { /* already picked */ } else if (model === 'off') pullLocal(true); else await pullModel();
-  while (inFlight) await sleep(250);
-  if (!wantAdvance || state.mode !== 'spill' || !state.phrases.length) return;
-  status('picker', 'Now write it your way.');
+  const mine = ++turn, mineStill = () => mine === turn && wantAdvance;
+  if (!stillSample() && state.transcript.trim()) {   // the sample's ideas landed as it spoke
+    thinking(true, 'beat');
+    const beat = sleep(still.matches ? 600 : 1400);
+    if (model !== 'off') await pullModel();
+    while (inFlight) await sleep(250);
+    await beat;
+    if (!mineStill()) return;                        // talking again, typing or another note already cleared it
+    if (model === 'off') pullLocal(true);            // found at once, shown when the gathering has been seen
+  }
+  if (!mineStill()) return;
+  thinking(false, 'beat');
+  if (state.mode !== 'spill' || !state.phrases.length) return;
+  const n = state.phrases.length;
+  handOff(`${n} ${n === 1 ? 'idea' : 'ideas'}. Now write it your way.`);
   // On a phone the sample shows the outline beside the page by opening it itself: the swipe, performed.
   if (stillSample() && phone.matches) canvas.open();
   advT = setTimeout(() => {
+    handOff('');
     if (!wantAdvance || listening || state.mode !== 'spill') return;
-    wantAdvance = false; status('picker', ''); go('write', true);
+    wantAdvance = false; go('write', true);
     if (stillSample()) setTimeout(writeSample, 1100);   // the sample goes on to write its piece
     else if (!phone.matches) setTimeout(() => ed?.editor.commands.focus('end'), 900);   // once everything has landed
-  }, still.matches ? 900 : 1900);
+  }, still.matches ? 900 : 2200);
 }
 
 /* ---------- voice ---------- */
@@ -894,7 +920,7 @@ function setListening(on) {
 /* Who transcribes. "browser": the browser's own recognition (Chrome, Safari). "server": this app records
    short pieces of speech and sends them to the speech-to-text service it's configured with (see
    lib/speech.js), which may be running on your own machine. The page asks once at load. */
-let voice = SR ? 'browser' : 'none', wavOnly = false;
+let voice = SR ? 'browser' : 'none', wavOnly = false, liveWords = false;
 const canRecord = !!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
 function showVoice() {
   const ok = voice !== 'none';
@@ -905,7 +931,7 @@ function showVoice() {
 }
 showVoice();
 fetch('/api/transcribe').then((r) => (r.ok ? r.json() : null)).then((c) => {
-  if (c?.mode === 'server' && canRecord) { voice = 'server'; wavOnly = c.format === 'wav'; showVoice(); }
+  if (c?.mode === 'server' && canRecord) { voice = 'server'; wavOnly = c.format === 'wav'; liveWords = !!c.live; showVoice(); }
 }).catch(() => {});
 
 // The first page's one button starts the mic straight away and the working view opens around it;
@@ -929,8 +955,10 @@ el.mic.addEventListener('click', async () => {
   if (listening) {
     const note = state, engine = listeningWith; listeningWith = null;
     setListening(false); status('mic', '');
+    thinking(true, 'beat');                         // gathering starts the moment you stop, while the last words arrive
     if (engine === 'server') await recorder?.finish(); else rec?.stop();
-    if (state === note) afterTalk();                // switched notes while stopping: leave the new one alone
+    if (state === note && !listening) afterTalk();  // switched notes, or talking again, while stopping: leave it alone
+    else if (!listening) thinking(false, 'beat');
     return;
   }
   cancelAdvance();
@@ -995,7 +1023,23 @@ async function startRecording() {
   const wave = new Float32Array(meter.fftSize);
   let piece = null, floor = 0.01, quietSince = 0, seq = 0, next = 0, failed = false, spokeAt = 0;
   const results = new Map(), pending = new Set(), paras = new Map();   // piece -> starts a paragraph
-  const write = () => { while (results.has(next)) { const t = results.get(next); results.delete(next); next++; if (t?.text && state === note) say(t.text, t.para); } el.interim.textContent = pending.size ? '…' : ''; showPeek(); };
+  // Words so far for pieces not yet written (liveWords): shown faintly where they'll land, and replaced by
+  // the finished piece. Without them, a quiet … says words are on their way.
+  const drafts = new Map(), settled = new Set(); let drafting = false, draftAt = 0;
+  const showLive = () => {
+    const words = [...drafts.keys()].sort((a, b) => a - b).map((k) => drafts.get(k)).join(' ');
+    el.interim.textContent = state === note ? words || (pending.size ? '…' : '') : ''; showPeek();
+  };
+  const write = () => { while (results.has(next)) { const t = results.get(next); results.delete(next); drafts.delete(next); next++; if (t?.text && state === note) say(t.text, t.para); } showLive(); };
+  const draft = async (p) => {
+    drafting = true;
+    try {
+      const blob = new Blob(p.chunks, { type: p.r.mimeType || type }), body = wavOnly ? await toWav(blob) : blob;
+      const r = await fetch('/api/transcribe', { method: 'POST', headers: { 'content-type': body.type || 'audio/webm', 'x-access-code': pref('spill.access', '') }, body });
+      const text = r.ok ? (await r.json()).text || '' : '';
+      if (text && !settled.has(p.n)) { drafts.set(p.n, text); showLive(); }   // the finished piece may have beaten it back
+    } catch {} finally { drafting = false; draftAt = performance.now(); }
+  };
   const send = (blob, n) => {
     const job = (wavOnly ? toWav(blob).catch(() => blob) : Promise.resolve(blob))
       .then((blob) => fetch('/api/transcribe', { method: 'POST', headers: { 'content-type': blob.type || 'audio/webm', 'x-access-code': pref('spill.access', '') }, body: blob }))
@@ -1010,14 +1054,14 @@ async function startRecording() {
         return '';
       })
       .catch(() => '')
-      .then((text) => { results.set(n, { text, para: paras.get(n) }); pending.delete(job); write(); });
+      .then((text) => { settled.add(n); results.set(n, { text, para: paras.get(n) }); pending.delete(job); write(); });
     pending.add(job); write();
   };
   const begin = () => {
     const chunks = [], r = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
     piece = { r, chunks, start: performance.now(), heard: false, n: seq++ };
     r.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
-    r.start();
+    r.start(liveWords ? 400 : undefined);           // in small parts, so what's said so far can be read
   };
   const cut = (more) => new Promise((done) => {
     const p = piece; if (!p) return done();
@@ -1038,6 +1082,7 @@ async function startRecording() {
     if (speaking) { if (!piece.heard) piece.para = spokeAt > 0 && now - spokeAt > PARA_PAUSE; piece.heard = true; quietSince = 0; spokeAt = now; }
     else if (piece.heard) quietSince ||= now;
     const long = now - piece.start;
+    if (liveWords && piece.heard && !drafting && long > 1200 && now - draftAt > 900 && piece.chunks.length) draft(piece);
     if ((piece.heard && quietSince && now - quietSince > 700 && long > 1500) || long > 20000) { quietSince = 0; cut(true); }
   }, 100);
   begin(); setListening(true); status('mic', '');
@@ -1238,6 +1283,7 @@ function setMode(mode) {
 }
 // Switching modes, each phrase travels to its new place; lines draw once everything has landed.
 function go(mode, auto = false) {
+  if (!auto) cancelAdvance();                       // you chose the view yourself: the hand-off stands down
   if (mode === state.mode) { if (phone.matches && canvas?.split) canvas.close(); return; }   // Write again from the split: back to the page
   if (openBand) band(openBand.el, openBand.btn, false);   // switching views closes any open menu
   document.documentElement.classList.toggle('auto-advance', auto);
