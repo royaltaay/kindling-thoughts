@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Kindling Thoughts</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<style>
+  html, body { height: 100%; margin: 0; }
+  body { display: grid; place-content: center; gap: 14px; padding: 0 36px; background: #0e1013; color: #e6e8ec;
+    font: 500 14px/1.45 -apple-system, BlinkMacSystemFont, sans-serif; -webkit-app-region: drag; user-select: none; cursor: default; }
+  h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+  p { margin: 0; color: #9aa0aa; }
+  .bar { height: 4px; border-radius: 4px; background: #23272e; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; border-radius: 4px; background: #ff4a5a; transition: width .25s linear; }
+  small { color: #6f7682; font-size: 12px; font-variant-numeric: tabular-nums; }
+</style></head><body>
+<h1>Getting speech-to-text ready</h1>
+<p>Kindling is downloading the model that turns your voice into text on this Mac. This happens once.</p>
+<div class="bar"><i id="fill"></i></div>
+<small id="note">Starting…</small>
+</body></html>

@@ -1,14 +1,15 @@
 // Speech-to-text for one short piece of recorded speech. GET says which kind of speech-to-text this
-// deployment uses ("browser" or "server"), so the page knows whether to record or let the browser listen.
+// deployment uses ("browser" or "server"), so the page knows whether to record or let the browser listen,
+// and whether the service needs WAV ("format").
 import { allowed, unlocked } from '../lib/guard.js';
-import { sttMode, transcribe } from '../lib/speech.js';
+import { sttMode, sttFormat, transcribe } from '../lib/speech.js';
 import { ModelError } from '../lib/model.js';
 
 const MAX_BYTES = 4_000_000;   // under the host's 4.5MB request limit; a 20s piece is far smaller
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
-  if (req.method === 'GET') return res.status(200).json({ mode: sttMode() });
+  if (req.method === 'GET') return res.status(200).json({ mode: sttMode(), ...(sttFormat() ? { format: sttFormat() } : {}) });
   if (req.method !== 'POST') return res.status(405).json({ error: 'GET or POST' });
   if (!allowed(req)) return res.status(403).json({ error: 'forbidden' });
   if (!unlocked(req)) return res.status(401).json({ error: 'locked' });

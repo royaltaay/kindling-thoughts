@@ -27,6 +27,7 @@ The first page offers all three, in this order of weight:
 | Accounts | Not started (sign-in is on hold) |
 | Payments | Not started |
 | Notes synced across devices | Not started |
+| Mac app with on-device speech-to-text (`desktop/`) | Done; not notarized |
 
 ## Steps
 
@@ -65,9 +66,14 @@ can't be drained.
 - The three-note limit could lift for subscribers.
 - This is the largest piece of work and can follow the first paid version.
 
-### 5. A Mac app (optional, after the above)
-- Wrap the same web app with Tauri: a small native app running the local server, with a local model (Ollama)
-  and local speech-to-text (whisper.cpp). Same code as the web version, no rewrite.
+### 5. A Mac app (done, 2026-12-04)
+- The same web app wrapped with Electron (`desktop/`): it runs the local server in its own window, with
+  speech-to-text on the Mac (a bundled whisper.cpp server, model downloaded on first open). Electron rather
+  than Tauri because the server is Node and Electron carries Node; no rewrite, no second runtime to bundle.
+- Downloaded from a GitHub release, linked from the first page on a Mac. Ad-hoc signed: people click
+  Open Anyway once. An Apple Developer ID ($99 a year) and notarization would remove that step. **Decision needed.**
+- Still to do: choosing the speech and kindling models in the Settings panel (today a settings file), an
+  Intel build, and updates (today you download the new version).
 
 ## Costs to watch
 - The hosted model and speech-to-text are paid per use, so the free allowance is a cost to set deliberately.

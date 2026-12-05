@@ -1,0 +1,39 @@
+{
+  "name": "kindling-thoughts-desktop",
+  "productName": "Kindling Thoughts",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Kindling Thoughts as a Mac app: the same page and server, with speech-to-text running on the Mac.",
+  "author": "Kindling Thoughts",
+  "license": "MIT",
+  "scripts": {
+    "whisper": "./build-whisper.sh",
+    "icon": "python3 make-icon.py",
+    "stage": "node stage.mjs",
+    "start": "node stage.mjs && electron stage",
+    "dist": "node stage.mjs && electron-builder --mac dmg --arm64"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.kindlingthoughts.app",
+    "productName": "Kindling Thoughts",
+    "directories": { "app": "stage", "output": "dist" },
+    "asar": true,
+    "extraResources": [{ "from": "bin", "to": "bin" }],
+    "mac": {
+      "category": "public.app-category.productivity",
+      "icon": "icon.png",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "Kindling Thoughts listens while you talk and turns it into text on this Mac."
+      }
+    },
+    "dmg": { "artifactName": "Kindling-Thoughts-mac-arm64.dmg", "title": "Kindling Thoughts" }
+  }
+}

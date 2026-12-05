@@ -894,7 +894,7 @@ function setListening(on) {
 /* Who transcribes. "browser": the browser's own recognition (Chrome, Safari). "server": this app records
    short pieces of speech and sends them to the speech-to-text service it's configured with (see
    lib/speech.js), which may be running on your own machine. The page asks once at load. */
-let voice = SR ? 'browser' : 'none';
+let voice = SR ? 'browser' : 'none', wavOnly = false;
 const canRecord = !!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
 function showVoice() {
   const ok = voice !== 'none';
@@ -905,7 +905,7 @@ function showVoice() {
 }
 showVoice();
 fetch('/api/transcribe').then((r) => (r.ok ? r.json() : null)).then((c) => {
-  if (c?.mode === 'server' && canRecord) { voice = 'server'; showVoice(); }
+  if (c?.mode === 'server' && canRecord) { voice = 'server'; wavOnly = c.format === 'wav'; showVoice(); }
 }).catch(() => {});
 
 // The first page's one button starts the mic straight away and the working view opens around it;
@@ -970,6 +970,17 @@ function startBrowserVoice() {
    each piece is a whole phrase and text arrives as you go. Pieces are sent as they're cut and written
    in the order they were spoken, whatever order the answers come back in. Silence is never sent. */
 let recorder = null, recStarting = false;
+// For a service that only reads WAV (whisper.cpp): one recorded piece as 16 kHz mono 16-bit WAV.
+async function toWav(blob) {
+  const audio = await new OfflineAudioContext(1, 1, 16000).decodeAudioData(await blob.arrayBuffer());   // resampled as it's decoded
+  const n = audio.length, chans = audio.numberOfChannels, out = new DataView(new ArrayBuffer(44 + n * 2));
+  const text = (at, s) => { for (let i = 0; i < s.length; i++) out.setUint8(at + i, s.charCodeAt(i)); };
+  text(0, 'RIFF'); out.setUint32(4, 36 + n * 2, true); text(8, 'WAVEfmt '); out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true);
+  out.setUint32(24, 16000, true); out.setUint32(28, 32000, true); out.setUint16(32, 2, true); out.setUint16(34, 16, true); text(36, 'data'); out.setUint32(40, n * 2, true);
+  const data = Array.from({ length: chans }, (_, c) => audio.getChannelData(c));
+  for (let i = 0; i < n; i++) { let v = 0; for (const d of data) v += d[i]; v = Math.max(-1, Math.min(1, v / chans)); out.setInt16(44 + i * 2, v < 0 ? v * 0x8000 : v * 0x7fff, true); }
+  return new Blob([out], { type: 'audio/wav' });
+}
 async function startRecording() {
   if (recorder || recStarting) return;              // one recorder at a time
   recStarting = true;
@@ -986,7 +997,8 @@ async function startRecording() {
   const results = new Map(), pending = new Set(), paras = new Map();   // piece -> starts a paragraph
   const write = () => { while (results.has(next)) { const t = results.get(next); results.delete(next); next++; if (t?.text && state === note) say(t.text, t.para); } el.interim.textContent = pending.size ? '…' : ''; showPeek(); };
   const send = (blob, n) => {
-    const job = fetch('/api/transcribe', { method: 'POST', headers: { 'content-type': blob.type || 'audio/webm', 'x-access-code': pref('spill.access', '') }, body: blob })
+    const job = (wavOnly ? toWav(blob).catch(() => blob) : Promise.resolve(blob))
+      .then((blob) => fetch('/api/transcribe', { method: 'POST', headers: { 'content-type': blob.type || 'audio/webm', 'x-access-code': pref('spill.access', '') }, body: blob }))
       .then(async (r) => {
         if (r.ok) return (await r.json()).text || '';
         if (!failed) {
@@ -1674,6 +1686,9 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListe
    The first page's one quiet footer: a pill for coding agents. Copy prompt puts a short setup prompt on
    the clipboard for Claude Code, Codex or Cursor, which clones the code and follows AGENTS.md; the GitHub
    mark goes to the code. */
+// On a Mac, a second pill downloads the Mac app (Apple silicon). Inside that app, the row is hidden.
+if (/Electron/.test(navigator.userAgent)) document.body.classList.add('in-app');
+else if (/Mac/.test(navigator.platform) && !navigator.maxTouchPoints) $('macPill').hidden = false;   // an iPad says Mac too, but has touch
 const openKey = () => { settingsOpen(true); setTimeout(() => { $('keyForm').scrollIntoView({ block: 'center' }); $('keyInput').focus({ preventScroll: true }); }, 320); };
 {
   const AGENT = 'Set up Kindling Thoughts to run locally on this machine. Clone https://github.com/royaltaay/kindling-thoughts and follow its AGENTS.md: it needs Node 22 or newer, installs its two dependencies, and asks me which model to use (my Anthropic key, a free local model with Ollama, or none for now). When it\u2019s running, open it in my browser.';

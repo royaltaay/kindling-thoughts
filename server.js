@@ -20,7 +20,7 @@ const REWRITES = new Map((config.rewrites || []).map((r) => [r.source, r.destina
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json' };
 // Only the page and its assets are served: never source folders, secrets or dotfiles.
-const PRIVATE = /^(?:\.|node_modules|api|lib|src|docs|server\.js|package(?:-lock)?\.json|vercel\.json|README|CLAUDE)/i;   // any case: macOS disks ignore it
+const PRIVATE = /^(?:\.|node_modules|api|lib|src|docs|desktop|server\.js|package(?:-lock)?\.json|vercel\.json|README|CLAUDE)/i;   // any case: macOS disks ignore it
 // Only answer to this machine's own names (or HOST), so another website can't reach it by pointing its
 // domain at 127.0.0.1 and spend your keys (DNS rebinding).
 const NAMES = new Set(['localhost', '127.0.0.1', '[::1]', HOST]);

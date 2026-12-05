@@ -21,4 +21,8 @@ show up there automatically. Shared data tokens (the accent palette) live in `to
   (see `.env.example`, `lib/model.js`); the default is Claude via `ANTHROPIC_API_KEY` or `ant auth login`.
 - `api/` holds only routes (Vercel turns every file there into a function); shared server code lives in `lib/`.
 - The draft editor is bundled: edit `src/editor.js`, then `npm run build:editor` and commit `vendor/editor.js`.
+- The Mac app lives in `desktop/` (Electron around the same page and `server.js`, plus a bundled whisper.cpp
+  server; never deployed to Vercel). Build: `cd desktop && npm run whisper` once, then `npm run dist`; upload
+  `desktop/dist/Kindling-Thoughts-mac-arm64.dmg` to a GitHub release under that exact name, which the site's
+  "Download for Mac" pill links to (`releases/latest/download/…`). It is ad-hoc signed, not notarized.
 - `index.html` has one inline script; after changing it, update its sha256 in `vercel.json`'s CSP.

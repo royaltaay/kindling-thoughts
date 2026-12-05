@@ -3,3 +3,8 @@ node_modules
 .vercel
 .env*
 !.env.example
+desktop/node_modules
+desktop/stage
+desktop/dist
+desktop/bin
+desktop/.cache

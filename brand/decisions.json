@@ -2,6 +2,14 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "mac-download-pill",
+      "date": "2026-12-04",
+      "area": "interaction",
+      "title": "Download for Mac sits beside Run it yourself",
+      "decision": "On a Mac, the first page shows a second small pill to the left of Run it yourself: a download arrow and \"Download for Mac\", linking straight to the latest disk image. Same height, border and type as the agent pill; it darkens on hover. It only appears on a Mac (not iPad, not phones), and inside the Mac app the whole row is hidden. The app's icon is the web icon's dot flame on the dark ground, inset in the rounded square Mac icons use.",
+      "why": "The Mac app is another way to run it yourself, so it belongs with that pill and stays as quiet. Showing it only where it can be used keeps the first page to one clear start everywhere else."
+    },
+    {
       "id": "focus-tinted",
       "date": "2026-12-01",
       "area": "visual",

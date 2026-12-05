@@ -11,7 +11,7 @@ I think best by talking: voice-to-text, rambling, circling back. But I want what
 
 The model only ever gathers notes. It never writes your prose.
 
-## Three ways to use it
+## Four ways to use it
 
 **1. Add it to your Dock or Home Screen.** Kindling is a web app: your browser turns [kindlingthoughts.com](https://kindlingthoughts.com) into an app with its own icon and window, and it opens offline. There's nothing to download:
 
@@ -26,7 +26,9 @@ The model only ever gathers notes. It never writes your prose.
 
 Then add your own [Anthropic](https://console.anthropic.com) or [OpenRouter](https://openrouter.ai) key in Settings: it stays on your device and goes straight from your browser to that provider, never through Kindling. Without a key, a simple built-in picker still pulls out key phrases.
 
-**2. Run it on your own machine.** Free, unlimited, and with a local model completely private. The quickest way is to hand it to a coding agent (Claude Code, Codex, Cursor) with this; it follows [AGENTS.md](AGENTS.md):
+**2. Download the Mac app.** [Kindling-Thoughts-mac-arm64.dmg](https://github.com/royaltaay/kindling-thoughts/releases/latest/download/Kindling-Thoughts-mac-arm64.dmg) (Apple silicon). The same app in its own window, with speech-to-text running on your Mac: Whisper, downloaded once (181 MB) the first time it opens, so your voice never leaves the machine. See [The Mac app](#the-mac-app) for the one-time step to open it.
+
+**3. Run it on your own machine.** Free, unlimited, and with a local model completely private. The quickest way is to hand it to a coding agent (Claude Code, Codex, Cursor) with this; it follows [AGENTS.md](AGENTS.md):
 
 ```text
 Set up Kindling Thoughts to run locally on this machine. Clone https://github.com/royaltaay/kindling-thoughts and follow its AGENTS.md: it needs Node 22 or newer, installs its two dependencies, and asks me which model to use (my Anthropic key, a free local model with Ollama, or none for now). When it's running, open it in my browser.
@@ -34,9 +36,19 @@ Set up Kindling Thoughts to run locally on this machine. Clone https://github.co
 
 Or do it by hand, below.
 
-**3. Deploy your own copy.** One click makes your own hosted Kindling on [Vercel](https://vercel.com), on your account and your key:
+**4. Deploy your own copy.** One click makes your own hosted Kindling on [Vercel](https://vercel.com), on your account and your key:
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Froyaltaay%2Fkindling-thoughts&env=ANTHROPIC_API_KEY&envDescription=Your%20Anthropic%20key%2C%20or%20see%20.env.example%20for%20other%20models&envLink=https%3A%2F%2Fgithub.com%2Froyaltaay%2Fkindling-thoughts%2Fblob%2Fmain%2F.env.example)
+
+## The Mac app
+
+Open the downloaded disk image and drag Kindling Thoughts to Applications. The app isn't signed with an Apple developer certificate yet, so the first time, macOS says it can't check it: open **System Settings → Privacy & Security**, scroll to the message about Kindling Thoughts and click **Open Anyway**. After that it opens like any other app.
+
+- **Speech** is transcribed on the Mac by [whisper.cpp](https://github.com/ggml-org/whisper.cpp). Nothing is sent anywhere.
+- **Ideas** are gathered by your own Anthropic or OpenRouter key (Settings, in the app), by a local model, or by the built-in picker.
+- **Kindling Thoughts → Settings File…** opens a small text file where you point it at a local model (Ollama, LM Studio, llama.cpp) or pick a different Whisper model. Save, then quit and reopen.
+
+To build it yourself: `cd desktop && npm install && npm run whisper && npm run dist` (needs Xcode's command line tools). The app is the same page and `server.js`, wrapped with Electron; see `desktop/app/main.js`.
 
 ## Run it on your own machine
 
