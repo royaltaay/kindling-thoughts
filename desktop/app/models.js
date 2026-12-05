@@ -159,7 +159,9 @@ async function describe() {
   if (choice.use.startsWith('server:') && !options.some((o) => o.value === choice.use)) {
     options.push({ value: choice.use, label: `${choice.use.split('|')[1]} (not running)`, kind: 'server', state: 'gone' });
   }
-  return { locked, use: choice.use, ready, starting, problem, options,
+  // a model in someone else's server is ready only while that server answers
+  const live = !choice.use.startsWith('server:') || options.some((o) => o.value === choice.use && o.state === 'ready');
+  return { locked, use: choice.use, ready: ready && live, starting, problem, options,
     download: download ? { value: `builtin:${download.id}`, got: download.got, total: download.total } : null };
 }
 

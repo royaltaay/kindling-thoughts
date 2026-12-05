@@ -1849,7 +1849,7 @@ if (IN_APP) {
     const s = JSON.stringify(opts.map((o) => [o.value, o.label, o.state === 'ready']));
     if (s !== sig) {                                // rebuilt only when the list itself changes, so an open menu isn't disturbed
       sig = s;
-      const line = (o) => `<option value="${esc(o.value)}">${esc(o.label)}${o.kind === 'builtin' && o.state !== 'ready' ? ` (${gb(o.size)} GB download)` : ''}</option>`;
+      const line = (o) => `<option value="${esc(o.value).replace(/"/g, '&quot;')}">${esc(o.label)}${o.kind === 'builtin' && o.state !== 'ready' ? ` (${gb(o.size)} GB download)` : ''}</option>`;
       pick.innerHTML = `<optgroup label="On this Mac">${opts.map(line).join('')}</optgroup><optgroup label="Your account"><option value="${KEY}">Your own key (Anthropic, OpenRouter)</option></optgroup>`;
     }
     const sel = wanted ?? (using() === KEY ? KEY : d.use || first);
