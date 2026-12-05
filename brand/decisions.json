@@ -2,6 +2,33 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "app-model-menu",
+      "date": "2026-12-05",
+      "area": "interaction",
+      "title": "In the Mac app, the model is one menu, and it isn't optional",
+      "decision": "Settings in the app has one row, \"Ideas are gathered by\": a model the app downloads and runs itself (Gemma 4, sized to the Mac's memory, marked by its download size), any model already running in Ollama, LM Studio or llama.cpp, or your own key. The key field appears only when the key is chosen; the access code is hidden. Until a model is ready a pill above the bar says \"Kindling needs a model to gather your ideas.\" with \"Choose a model\"; it can't be dismissed, and it shows the download's progress. A download runs in the background, survives quitting, and the model reads the note on the page the moment it's ready.",
+      "why": "The built-in picker only lifts phrases; it doesn't gather. In the app a model is always possible, so the app asks for one plainly instead of quietly staying basic. One menu covers local, already-running and provider models without a settings file.",
+      "alternatives": "Shipping the model inside the download (a 5 GB app). Leaving local models to the settings file (nobody finds it). A separate onboarding window (another surface to keep in step with Settings)."
+    },
+    {
+      "id": "gather-at-pauses",
+      "date": "2026-12-05",
+      "area": "interaction",
+      "title": "While you talk, ideas are gathered at real pauses",
+      "decision": "With the mic on, the model reads only after 2.5 seconds of quiet, and at once when you stop. Words still appear as you say them.",
+      "why": "Asking after every phrase made ideas shuffle while you were mid-thought and kept a model on your own machine busy alongside speech recognition. A pause is when you'd look up anyway.",
+      "alternatives": "Gathering only at stop: simplest, but a ten-minute session would show nothing until the end."
+    },
+    {
+      "id": "app-update-prompt",
+      "date": "2026-12-05",
+      "area": "interaction",
+      "title": "The Mac app says when there's a newer one",
+      "decision": "On opening, the app checks the latest release; if it's newer it offers \"Download\" or \"Later\", once per version. \"Check for Updates…\" is in the app menu.",
+      "why": "The app isn't signed with an Apple developer certificate, so it can't replace itself. Asking once and opening the download is the honest version of an update.",
+      "alternatives": "Silent auto-update (needs Developer ID signing). No check at all (people stay on old builds without knowing)."
+    },
+    {
       "id": "talk-gather-write-beats",
       "date": "2026-12-05",
       "area": "interaction",

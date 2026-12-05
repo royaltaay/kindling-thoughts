@@ -13,19 +13,23 @@ import { isAbsolute, join } from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
+import * as models from './models.js';
 
 // The page's notes are kept per address (host and port), so the port never changes between launches.
 const PORT = 51907, ORIGIN = `http://127.0.0.1:${PORT}`;
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 const MODELS = 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/';
+const PINNED = { 'ggml-small.en-q5_1.bin': 'https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-small.en-q5_1.bin' };   // the default, at a fixed revision
+const RELEASES = 'https://api.github.com/repos/royaltaay/kindling-thoughts/releases/latest';
+const DOWNLOAD = 'https://github.com/royaltaay/kindling-thoughts/releases/latest/download/Kindling-Thoughts-mac-arm64.dmg';
 const DEFAULT_MODEL = 'ggml-small.en-q5_1.bin';   // 181 MB: accurate for English, a fraction of a second a phrase on Apple silicon
 const SHA256 = { 'ggml-small.en-q5_1.bin': 'bfdff4894dcb76bbf647d56263ea2a96645423f1669176f4844a1bf8e478ad30' };
 
 const SETTINGS = `# Kindling Thoughts settings. Remove the # from the lines you want, save, then quit and reopen the app.
 
 # ===== Kindling: the model that gathers your ideas =====
-# With nothing set here, add your own Anthropic or OpenRouter key in the app's Settings, or use the
-# built-in phrase picker.
+# With nothing set here, choose the model in the app's Settings: one that runs on this Mac, or your own
+# Anthropic or OpenRouter key. Setting a provider below overrides that choice.
 
 # --- A local model with Ollama (https://ollama.com) ---
 # KINDLING_PROVIDER=openai
@@ -60,7 +64,7 @@ let win = null, whisper = null, quitting = false, opened = false, settingsFile =
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
-  app.on('before-quit', () => { quitting = true; whisper?.kill(); });
+  app.on('before-quit', () => { quitting = true; whisper?.kill(); models.quit(); });
   app.on('window-all-closed', () => { if (opened) app.quit(); });   // not when the download window closes before the app's own opens
   app.whenReady().then(start).catch((err) => { dialog.showErrorBox('Kindling Thoughts couldn’t start', String(err?.message || err)); app.quit(); });
 }
@@ -70,7 +74,8 @@ async function start() {
   settingsFile = join(data, 'settings.env');
   mkdirSync(data, { recursive: true });
   if (!existsSync(settingsFile)) writeFileSync(settingsFile, SETTINGS);
-  readSettings(settingsFile);
+  const fromFile = readSettings(settingsFile);
+  models.setup({ userData: data, resources: app.isPackaged ? process.resourcesPath : join(HERE, '..', '..'), appOrigin: ORIGIN, settingsLocked: fromFile });
   menu();
 
   if (!(await portFree(PORT))) {
@@ -103,6 +108,25 @@ async function start() {
   win.once('ready-to-show', () => win.show());
   win.on('closed', () => { win = null; });
   await win.loadURL(`${ORIGIN}/`);
+  models.resume();                                  // load the chosen model now the window is up
+  setTimeout(checkForUpdate, 4000);
+}
+
+// There is no silent updater (macOS only allows that for signed apps), so the app asks GitHub once a launch
+// whether a newer release exists and offers the download. Each version is offered once.
+async function checkForUpdate() {
+  try {
+    const r = await fetch(RELEASES, { headers: { accept: 'application/vnd.github+json' }, signal: AbortSignal.timeout(8000) });
+    const latest = String((await r.json()).tag_name || '').replace(/^mac-v/, '');
+    const newer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
+    const seen = join(app.getPath('userData'), 'update-offered');
+    if (!/^\d+\.\d+\.\d+$/.test(latest) || !newer(latest, app.getVersion()) || !win) return;
+    if (existsSync(seen) && readFileSync(seen, 'utf8') === latest) return;
+    writeFileSync(seen, latest);
+    const { response } = await dialog.showMessageBox(win, { type: 'info', buttons: ['Download', 'Later'], defaultId: 0, cancelId: 1,
+      message: `Kindling Thoughts ${latest} is available`, detail: `You have ${app.getVersion()}. Download the new version, then drag it to Applications to replace this one. Your notes and models stay.` });
+    if (response === 0) shell.openExternal(DOWNLOAD);
+  } catch {}
 }
 
 // KEY=value lines; # starts a comment. Only what this file sets is used, never the shell's own variables.
@@ -112,7 +136,9 @@ function readSettings(file) {
     const m = /^\s*([A-Z][A-Z0-9_]*)\s*=\s*(.*?)\s*$/.exec(line);
     if (m && /^(KINDLING_|ANTHROPIC_API_KEY$)/.test(m[1]) && m[2]) process.env[m[1]] = m[2].replace(/^(['"])(.*)\1$/, '$2');
   }
-  process.env.KINDLING_PROVIDER ||= 'none';         // no model chosen: the page uses your own key from Settings, or its picker
+  const set = !!process.env.KINDLING_PROVIDER;      // the file names a model: it wins over the choice in Settings
+  process.env.KINDLING_PROVIDER ||= 'none';         // until a model is chosen in Settings: your own key, or the picker
+  return set;
 }
 
 /* ---------- speech-to-text on this Mac ---------- */
@@ -149,7 +175,7 @@ async function download(name, to) {
   const tell = (part, text) => { if (!closed) splash.webContents.executeJavaScript(`document.getElementById('fill').style.width=${JSON.stringify(`${(part * 100).toFixed(1)}%`)};document.getElementById('note').textContent=${JSON.stringify(text)}`).catch(() => {}); };
   const part = `${to}.part`, mb = (n) => Math.round(n / 1e6);
   try {
-    const r = await fetch(MODELS + encodeURIComponent(name), { signal: stop.signal });
+    const r = await fetch(PINNED[name] || MODELS + encodeURIComponent(name), { signal: stop.signal });
     if (!r.ok || !r.body) throw new Error(r.status === 404 ? `There is no Whisper model called ${name}.` : `The speech model couldn’t be downloaded (${r.status}).`);
     const total = +r.headers.get('content-length') || 0, hash = createHash('sha256');
     let got = 0, shown = 0;
@@ -203,7 +229,8 @@ function menu() {
     { label: app.name, submenu: [
       { role: 'about' }, { type: 'separator' },
       { label: 'Settings File…', click: () => shell.openPath(settingsFile) },
-      { label: 'Show Speech Models', click: () => { const d = join(app.getPath('userData'), 'models'); mkdirSync(d, { recursive: true }); shell.openPath(d); } },
+      { label: 'Check for Updates…', click: () => { rmSync(join(app.getPath('userData'), 'update-offered'), { force: true }); checkForUpdate(); } },
+      { label: 'Show Models', click: () => { const d = join(app.getPath('userData'), 'models'); mkdirSync(d, { recursive: true }); shell.openPath(d); } },
       { type: 'separator' }, { role: 'hide' }, { role: 'hideOthers' }, { role: 'unhide' }, { type: 'separator' }, { role: 'quit' },
     ] },
     { role: 'editMenu' },

@@ -1,7 +1,7 @@
 {
   "name": "kindling-thoughts-desktop",
   "productName": "Kindling Thoughts",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Kindling Thoughts as a Mac app: the same page and server, with speech-to-text running on the Mac.",
@@ -9,6 +9,7 @@
   "license": "MIT",
   "scripts": {
     "whisper": "./build-whisper.sh",
+    "llama": "./build-llama.sh",
     "icon": "python3 make-icon.py",
     "stage": "node stage.mjs",
     "start": "node stage.mjs && electron stage",
@@ -23,6 +24,7 @@
     "productName": "Kindling Thoughts",
     "directories": { "app": "stage", "output": "dist" },
     "asar": true,
+    "electronLanguages": ["en"],
     "extraResources": [{ "from": "bin", "to": "bin" }],
     "mac": {
       "category": "public.app-category.productivity",

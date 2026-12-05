@@ -34,6 +34,7 @@ async function handle(req, res) {
   if (HOST !== '0.0.0.0' && !NAMES.has(name)) return send(res, 421, 'Unknown host');
   const url = new URL(req.url, 'http://local');
 
+  if (url.pathname.startsWith('/api/app/')) return globalThis.kindlingApp ? globalThis.kindlingApp(req, res, url) : send(res, 404, 'Not found');   // the Mac app's own routes (desktop/app/models.js)
   if (url.pathname === '/api/extract') return api(req, res);
   if (url.pathname === '/api/transcribe') return api(req, res, transcribeHandler, false);
 

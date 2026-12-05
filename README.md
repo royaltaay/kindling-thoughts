@@ -26,7 +26,7 @@ The model only ever gathers notes. It never writes your prose.
 
 Then add your own [Anthropic](https://console.anthropic.com) or [OpenRouter](https://openrouter.ai) key in Settings: it stays on your device and goes straight from your browser to that provider, never through Kindling. Without a key, a simple built-in picker still pulls out key phrases.
 
-**2. Download the Mac app.** [Kindling-Thoughts-mac-arm64.dmg](https://github.com/royaltaay/kindling-thoughts/releases/latest/download/Kindling-Thoughts-mac-arm64.dmg) (Apple silicon). The same app in its own window, with speech-to-text running on your Mac: Whisper, downloaded once (181 MB) the first time it opens, so your voice never leaves the machine. See [The Mac app](#the-mac-app) for the one-time step to open it.
+**2. Download the Mac app.** [Kindling-Thoughts-mac-arm64.dmg](https://github.com/royaltaay/kindling-thoughts/releases/latest/download/Kindling-Thoughts-mac-arm64.dmg) (Apple silicon). The same app in its own window, with speech-to-text running on your Mac: Whisper, downloaded once (181 MB) the first time it opens, so your voice never leaves the machine, and a model on your Mac to gather the ideas if you want one. See [The Mac app](#the-mac-app) for the one-time step to open it.
 
 **3. Run it on your own machine.** Free, unlimited, and with a local model completely private. The quickest way is to hand it to a coding agent (Claude Code, Codex, Cursor) with this; it follows [AGENTS.md](AGENTS.md):
 
@@ -45,10 +45,11 @@ Or do it by hand, below.
 Open the downloaded disk image and drag Kindling Thoughts to Applications. The app isn't signed with an Apple developer certificate yet, so the first time, macOS says it can't check it: open **System Settings → Privacy & Security**, scroll to the message about Kindling Thoughts and click **Open Anyway**. After that it opens like any other app.
 
 - **Speech** is transcribed on the Mac by [whisper.cpp](https://github.com/ggml-org/whisper.cpp). Nothing is sent anywhere.
-- **Ideas** are gathered by your own Anthropic or OpenRouter key (Settings, in the app), by a local model, or by the built-in picker.
-- **Kindling Thoughts → Settings File…** opens a small text file where you point it at a local model (Ollama, LM Studio, llama.cpp) or pick a different Whisper model. Save, then quit and reopen.
+- **Ideas** are gathered by a model you choose in Settings, in one menu. The app can download one and run it itself (Gemma 4, 3 to 5 GB depending on your Mac's memory, run by [llama.cpp](https://github.com/ggml-org/llama.cpp)), so nothing you say leaves the Mac. It also lists any model already running in Ollama, LM Studio or llama.cpp, or you can use your own Anthropic or OpenRouter key. While you talk, the model reads at real pauses and when you stop, not after every phrase.
+- **Updates**: the app checks for a newer release when it opens and offers the download (also **Kindling Thoughts → Check for Updates…**). Drag the new one over the old; your notes and models stay.
+- **Kindling Thoughts → Settings File…** opens a small text file for anything the menu doesn't cover (another provider, a different Whisper model). A provider set there overrides the menu. Save, then quit and reopen.
 
-To build it yourself: `cd desktop && npm install && npm run whisper && npm run dist` (needs Xcode's command line tools). The app is the same page and `server.js`, wrapped with Electron; see `desktop/app/main.js`.
+To build it yourself: `cd desktop && npm install && npm run whisper && npm run llama && npm run dist` (needs Xcode's command line tools). The app is the same page and `server.js`, wrapped with Electron; see `desktop/app/main.js`.
 
 ## Run it on your own machine
 

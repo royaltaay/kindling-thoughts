@@ -3,6 +3,11 @@ import { ACCENTS, DEFAULT_ACCENT } from './tokens.js';
 import { askWithKey, providerOf, PROVIDERS } from './byok.js';
 import { tidyPage } from './notes.js';
 
+// Inside the Mac app (desktop/), where the model is chosen in Settings and can run on the Mac itself.
+const IN_APP = /Electron/.test(navigator.userAgent);
+// Your own key, when it's the one to use: always on the web; in the app, only when that's what Settings says.
+function keyNow() { const k = pref('spill.key', ''); return IN_APP && pref('spill.use', k ? 'key' : 'mac') !== 'key' ? '' : k; }
+
 // Phrase colours live in style.css as --p0..--p5, so each look can restate them.
 const hue = (p) => `var(--p${parseInt(p.id.slice(1), 10) % 6})`;
 const STORE = 'spill.v1';
@@ -284,7 +289,7 @@ async function pullModel() {
   inFlight = true; asked = text; status('picker', ''); thinking(true);
   try {
     let themes;
-    const key = pref('spill.key', '');
+    const key = keyNow();
     if (key) {
       // your own key: the browser asks the provider itself, and Kindling's server is never involved
       try { themes = await askWithKey({ key, model: pref('spill.keyModel', ''), text: text.slice(-12000), page: tidyPage(pageNow()) }); }
@@ -316,7 +321,7 @@ async function pullModel() {
   } catch (e) {
     if (e.refused) { model = 'off'; status('picker', 'Your key was refused. Check it in Settings.'); }
     else if (e.locked) { model = 'off'; status('picker', 'No model here yet. Add your own key in Settings.'); nudgeKey(); }
-    else if (e.off || model === 'unknown') { model = 'off'; status('picker', pref('spill.key', '') ? 'No model connected. Using the basic picker.' : ''); if (!pref('spill.key', '')) nudgeKey(); }   // without a key, the pill says it once
+    else if (e.off || model === 'unknown') { model = 'off'; status('picker', keyNow() ? 'No model connected. Using the basic picker.' : ''); if (!keyNow()) nudgeKey(); }   // without a key, the pill says it once
     else status('picker', 'Model didn’t answer. Used the basic picker.');
     pullLocal(true);
   } finally {
@@ -328,7 +333,17 @@ function pull(includeTail, wait = 900) {
   if (stillSample()) return;                    // the sample's ideas are already known
   if (model === 'off') return busy.has('beat') ? undefined : pullLocal(includeTail);   // after talking, the last ideas wait for the gathering beat (afterTalk)
   if (!includeTail) return;                    // wait for a finished thought before spending a call
-  clearTimeout(pullT); pullT = setTimeout(pullModel, wait); save();
+  clearTimeout(pullT); pullT = setTimeout(pullWhenQuiet, listening ? PAUSE_TO_GATHER : wait); save();
+}
+// While you're talking, the model reads only at a real pause (2.5s of quiet), not after every phrase:
+// talking stays talking, a long session still gathers as it goes, and a model on your own machine keeps up.
+// Stopping the mic gathers at once (afterTalk).
+const PAUSE_TO_GATHER = 2500;
+let spokeLast = 0;
+function pullWhenQuiet() {
+  const quiet = performance.now() - spokeLast;
+  if (listening && quiet < PAUSE_TO_GATHER) { pullT = setTimeout(pullWhenQuiet, PAUSE_TO_GATHER - quiet + 50); return; }
+  pullModel();
 }
 
 const rendered = new Set();
@@ -976,7 +991,7 @@ function startBrowserVoice() {
     hearing.level(.55 + Math.random() * .45);       // caught a word: the flame flares, never quite the same
     const now = performance.now();
     if (heardAt && now - heardAt > PARA_PAUSE) paraNext = true;   // a real pause before these words
-    heardAt = now;
+    heardAt = now; spokeLast = now;
     let live = '';
     for (let i = e.resultIndex; i < e.results.length; i++) {
       if (e.results[i].isFinal) say(e.results[i][0].transcript); else live += e.results[i][0].transcript;
@@ -1079,7 +1094,7 @@ async function startRecording() {
     const speaking = level > Math.max(0.012, floor * 3);
     if (!speaking) floor = floor * 0.95 + level * 0.05;   // learn the room's quiet
     hearing.level((20 * Math.log10(level / Math.max(floor, 0.002)) - 6) / 22);   // 6dB over the room is dark, 28dB fully lit
-    if (speaking) { if (!piece.heard) piece.para = spokeAt > 0 && now - spokeAt > PARA_PAUSE; piece.heard = true; quietSince = 0; spokeAt = now; }
+    if (speaking) { if (!piece.heard) piece.para = spokeAt > 0 && now - spokeAt > PARA_PAUSE; piece.heard = true; spokeLast = now; quietSince = 0; spokeAt = now; }
     else if (piece.heard) quietSince ||= now;
     const long = now - piece.start;
     if (liveWords && piece.heard && !drafting && long > 1200 && now - draftAt > 900 && piece.chunks.length) draft(piece);
@@ -1733,7 +1748,7 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListe
    the clipboard for Claude Code, Codex or Cursor, which clones the code and follows AGENTS.md; the GitHub
    mark goes to the code. */
 // On a Mac, a second pill downloads the Mac app (Apple silicon). Inside that app, the row is hidden.
-if (/Electron/.test(navigator.userAgent)) document.body.classList.add('in-app');
+if (IN_APP) document.body.classList.add('in-app');
 else if (/Mac/.test(navigator.platform) && !navigator.maxTouchPoints) {   // an iPad says Mac too, but has touch
   $('macPill').hidden = false;
   // the app is built for Apple silicon: where the browser can say it's an Intel Mac, don't offer it
@@ -1761,14 +1776,16 @@ const openKey = () => { settingsOpen(true); setTimeout(() => { $('keyForm').scro
    stay basic and offers your own key. Only then: a server with its own model never shows it. Once per visit. */
 let nudged = false;
 function nudgeKey() {
-  if (nudged || pref('spill.key', '')) return;
+  if (nudged || IN_APP || pref('spill.key', '')) return;   // the app has its own, standing pill (below)
   nudged = true; $('keyNudge').hidden = false;
 }
 {
   const show = (on) => { $('keyNudge').hidden = !on; };
-  $('nudgeKey').addEventListener('click', () => { show(false); openKey(); });
+  if (!IN_APP) {
+    $('nudgeKey').addEventListener('click', () => { show(false); openKey(); });
+    $('keyForm').addEventListener('submit', () => show(false));
+  }
   $('nudgeClose').addEventListener('click', () => show(false));
-  $('keyForm').addEventListener('submit', () => show(false));
 }
 
 $('nextClose').addEventListener('click', () => nextUp(false));
@@ -1811,4 +1828,70 @@ document.addEventListener('input', () => nextUp(false), true);
   });
   document.addEventListener('pointerout', (e) => { if (on && !on.contains(e.relatedTarget)) hide(); });
   ['pointerdown', 'keydown', 'scroll'].forEach((t) => addEventListener(t, () => { if (on) { warmUntil = 0; clearTimeout(wait); on = null; tip.hidden = true; } }, true));
+}
+
+/* ---------- the Mac app: which model gathers ----------
+   One row in Settings: a model on this Mac (one the app downloads and runs itself, or one already running
+   in Ollama, LM Studio or llama.cpp), or your own key. Until one is ready, a standing pill says so: in the
+   app a model isn't optional. The app's side is desktop/app/models.js. */
+if (IN_APP) {
+  const row = $('modelRow'), pick = $('modelPick'), go = $('modelGo'), bar = $('modelBar'), note = $('modelState'), pill = $('keyNudge');
+  const KEY = 'key', gb = (n) => (n / 1e9).toFixed(1);
+  let info = null, wanted = null, sig = '', pollT = 0, wasReady = false;
+  row.hidden = false;
+  const using = () => pref('spill.use', pref('spill.key', '') ? KEY : 'mac');
+  const api = (body) => fetch('/api/app/model', body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : undefined)
+    .then((r) => r.json()).then(show).catch(() => {});
+  function show(d) {
+    if (!d || !d.options) return;
+    info = d;
+    const opts = d.options, first = (opts.find((o) => o.recommended) || opts[0])?.value || KEY;
+    const s = JSON.stringify(opts.map((o) => [o.value, o.label, o.state === 'ready']));
+    if (s !== sig) {                                // rebuilt only when the list itself changes, so an open menu isn't disturbed
+      sig = s;
+      const line = (o) => `<option value="${esc(o.value)}">${esc(o.label)}${o.kind === 'builtin' && o.state !== 'ready' ? ` (${gb(o.size)} GB download)` : ''}</option>`;
+      pick.innerHTML = `<optgroup label="On this Mac">${opts.map(line).join('')}</optgroup><optgroup label="Your account"><option value="${KEY}">Your own key (Anthropic, OpenRouter)</option></optgroup>`;
+    }
+    const sel = wanted ?? (using() === KEY ? KEY : d.use || first);
+    pick.value = sel; if (pick.value !== sel) pick.value = first;
+    const o = opts.find((x) => x.value === pick.value), mine = d.use === pick.value, dl = d.download?.value === pick.value ? d.download : null;
+    pick.disabled = d.locked;
+    $('keyForm').hidden = pick.value !== KEY;
+    bar.hidden = !dl; if (dl) bar.firstElementChild.style.width = `${(dl.got / dl.total * 100).toFixed(1)}%`;
+    go.hidden = d.locked || !o || o.kind !== 'builtin' || (o.state === 'ready' && mine);
+    go.textContent = dl ? 'Cancel' : o?.state === 'partial' ? 'Resume' : o?.state === 'ready' ? 'Use' : 'Download';
+    note.textContent = d.locked ? 'Set in the settings file (Kindling Thoughts → Settings File…).'
+      : pick.value === KEY ? ''
+      : dl ? `Downloading… ${gb(dl.got)} of ${gb(dl.total)} GB. You can keep using Kindling.`
+      : mine && d.problem ? d.problem
+      : mine && d.starting ? 'Loading the model…'
+      : mine && d.ready ? 'Ready. Ideas are gathered on this Mac; nothing you say leaves it.'
+      : o?.state === 'gone' ? 'That model isn’t running right now. Start it, or choose another.'
+      : o?.kind === 'builtin' && o.state !== 'ready' ? `Downloads once (${gb(o.size)} GB), then runs on this Mac. Nothing you say leaves it.`
+      : d.problem || '';
+    // the standing pill: what's missing, or how the download is going
+    const keyed = using() === KEY, ok = keyed ? !!pref('spill.key', '') : d.ready || d.locked;
+    pill.hidden = ok || !settings.hidden;
+    pill.querySelector('span').textContent = d.download ? `Getting your model… ${Math.round(d.download.got / d.download.total * 100)}%` : !keyed && d.starting ? 'Loading your model…' : 'Kindling needs a model to gather your ideas.';
+    $('nudgeKey').textContent = d.download || (!keyed && d.starting) ? 'Show' : 'Choose a model';
+    // a model that has just come up reads what's already on the page
+    const ready = keyed ? ok : !!d.ready;
+    if (ready && !wasReady && !keyed) regather();
+    wasReady = ready;
+    clearTimeout(pollT);
+    if (d.download || d.starting || !settings.hidden || (!ok && d.use)) pollT = setTimeout(api, 1000);   // also while a chosen model is still on its way up
+  }
+  pick.addEventListener('change', () => {
+    const v = pick.value, o = info?.options.find((x) => x.value === v);
+    wanted = v; keep('spill.use', v === KEY ? KEY : 'mac');
+    if (v === KEY) api({ use: '' }).then(() => { if (pref('spill.key', '')) regather(); });            // the Mac's model steps down, and its memory is freed
+    else if (o && (o.state === 'ready' || o.kind === 'server')) api({ use: v });
+    else show(info);                                            // a download waits for its button
+  });
+  go.addEventListener('click', () => api(info?.download?.value === pick.value ? { cancel: true } : { use: pick.value }));
+  $('nudgeKey').addEventListener('click', () => { settingsOpen(true); setTimeout(() => row.scrollIntoView({ block: 'center' }), 320); });
+  keyForm.addEventListener('submit', () => setTimeout(() => show(info), 0));
+  keyDrop.addEventListener('click', () => setTimeout(() => show(info), 0));
+  new MutationObserver(() => { if (!settings.hidden) api(); else if (info) show(info); }).observe(settings, { attributes: true, attributeFilter: ['hidden'] });
+  api();
 }

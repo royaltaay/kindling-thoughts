@@ -75,6 +75,12 @@
         <button type="button" data-size="s">Small</button><button type="button" data-size="m">Medium</button><button type="button" data-size="l">Large</button>
       </div>
     </div>
+    <div id="modelRow" class="set-row set-stack" hidden>
+      <label for="modelPick" class="set-label">Ideas are gathered by</label>
+      <span class="set-field set-pick"><select id="modelPick"></select><button type="button" id="modelGo" hidden>Download</button></span>
+      <div id="modelBar" class="set-bar" hidden><i></i></div>
+      <p id="modelState" class="set-help" role="status"></p>
+    </div>
     <form id="keyForm" class="set-row set-stack">
       <label for="keyInput" class="set-label">Your own key</label>
       <span class="set-field"><input id="keyInput" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-… or sk-or-…"><button>Save</button></span>

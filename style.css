@@ -1175,6 +1175,15 @@ body[data-mode="write"] .phrase.placed { animation: placed var(--t) var(--ease);
 .set-field { display: flex; align-items: center; gap: 8px; padding: 0 4px 0 12px; border-radius: 10px; background: color-mix(in srgb, var(--ink) 6%, transparent);
   box-shadow: inset 0 0 0 1.5px transparent; transition: box-shadow 200ms var(--ease); }
 .set-field:focus-within { box-shadow: inset 0 0 0 1.5px var(--accent); }
+/* The Mac app's model row: a menu in the same field as the key, a thin bar while a model downloads. */
+.set-pick select { flex: 1; min-width: 0; border: 0; background: none; padding: 11px 0; font: inherit; font-size: var(--s16); color: var(--ink); outline: none; appearance: none; cursor: pointer; text-overflow: ellipsis; }
+.set-pick:has(#modelGo[hidden]) { padding-right: 12px; }
+.set-pick:has(#modelGo[hidden])::after { content: ""; flex: none; width: 7px; height: 7px; margin: -4px 4px 0 0; border: solid var(--soft); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); pointer-events: none; }
+.set-bar { height: 4px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 10%, transparent); overflow: hidden; }
+.set-bar[hidden], #modelRow[hidden], #keyForm[hidden] { display: none; }
+.set-bar i { display: block; height: 100%; width: 0; border-radius: 4px; background: var(--accent); transition: width 600ms linear; }
+.set-help:empty { display: none; }
+body.in-app #nudgeClose, body.in-app #accessForm { display: none; }   /* the access code is for the hosted site */
 .set-field input { flex: 1; min-width: 0; border: 0; background: none; padding: 11px 0; font-size: var(--s16); color: var(--ink); outline: none; }
 .set-field button { padding: 7px 12px; border-radius: 7px; font-size: var(--s14); font-weight: 700; color: var(--paper); background: var(--ink); transition: transform 260ms var(--spring); }
 .set-field button:active { transform: scale(.94); transition-duration: 90ms; }
