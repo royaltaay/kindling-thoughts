@@ -1,7 +1,7 @@
 {
   "name": "kindling-thoughts-desktop",
   "productName": "Kindling Thoughts",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "type": "module",
   "description": "Kindling Thoughts as a Mac app: the same page and server, with speech-to-text running on the Mac.",

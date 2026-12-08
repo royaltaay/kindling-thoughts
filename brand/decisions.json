@@ -2,6 +2,15 @@
   "about": "Every brand and design decision for Kindling Thoughts, newest first. Add an entry whenever a visual, naming, interaction or voice decision is made; mark the entry it replaces as superseded rather than deleting it.",
   "decisions": [
     {
+      "id": "new-note-starts-talking",
+      "date": "2026-12-08",
+      "area": "interaction",
+      "title": "A new note starts talking",
+      "decision": "\"New note\" (and the N key) closes the notes page and turns the mic on straight away, or opens the typing box where there is no voice. Once you have made a note yourself, the big button on a blank note reads \"Start talking\" rather than \"See how it works\". At the three-note limit, \"New note\" still shows the notes page.",
+      "why": "A new note used to land on the welcome page, where the big button offered the sample and talking was only the small link. Someone who asks for a new note has already decided to talk.",
+      "alternatives": "Opening the blank note and waiting for a tap (one more step for no reason). Dropping the sample button for everyone (first-time visitors still need it)."
+    },
+    {
       "id": "app-model-menu",
       "date": "2026-12-05",
       "area": "interaction",

@@ -955,7 +955,7 @@ fetch('/api/transcribe').then((r) => (r.ok ? r.json() : null)).then((c) => {
 // twenty seconds, where talking without a key only gets the basic picker. After that, talking leads.
 function talkNow() { return voice !== 'none' ? el.mic.click() : startTyping(); }
 // ?first shows the first-visit page whatever this browser holds, for checking it
-function isFresh() { if (new URLSearchParams(location.search).has('first')) return true; let key = ''; try { key = localStorage.getItem('spill.key') || ''; } catch {} return !key && !book.notes.some((n) => n.transcript.trim() && !SAMPLE.startsWith(n.transcript.trim())); }
+function isFresh() { if (new URLSearchParams(location.search).has('first')) return true; let key = ''; try { key = localStorage.getItem('spill.key') || ''; } catch {} return !key && !book.notes.some((n) => n.made || (n.transcript.trim() && !SAMPLE.startsWith(n.transcript.trim()))); }
 function showStart() {
   const fresh = isFresh();
   document.body.classList.toggle('fresh', fresh);
@@ -1603,7 +1603,7 @@ editable($('noteTitle'), () => state);
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('in-library') && !openBand) showLibrary(false); });
 function newNote() {
   if (book.notes.length >= MAX_NOTES) { showLibrary(true); return; }   // the notes page says why
-  const n = blankNote(); book.notes.push(n); openNote(n);
+  const n = blankNote(); n.made = true; book.notes.push(n); openNote(n);   // made by hand: the welcome page leads with talking from here on
   // a new note starts: once the notes page is out of the way the mic comes on (or the typing box opens),
   // not the welcome page again
   Promise.resolve(showLibrary(false)).then(talkNow, talkNow);
