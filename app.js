@@ -1561,8 +1561,10 @@ function showLibrary(on) {
   if (on) { armedId = null; renderNotes(); if (listening) el.mic.click(); if (openBand) band(openBand.el, openBand.btn, false); }
   const apply = () => { document.body.classList.toggle('in-library', on); library.hidden = !on; queueLines(); };
   if (on) ovOpen('library'); else ovClose('library');
-  if (document.startViewTransition && !document.hidden) quiet(document.startViewTransition(apply)); else apply();   // a crossfade: reduced motion keeps it
+  let swap = null;
+  if (document.startViewTransition && !document.hidden) quiet(swap = document.startViewTransition(apply)); else apply();   // a crossfade: reduced motion keeps it
   if (on) setTimeout(() => library.querySelector('.current .lib-open')?.focus({ preventScroll: true, focusVisible: false }), 50);   // ready for the keyboard, no ring after a click
+  return swap?.updateCallbackDone;
 }
 function openNote(n) {
   if (scratch && book.notes.includes(n)) scratch = false;   // a real note opened from /home saves as usual
@@ -1601,7 +1603,10 @@ editable($('noteTitle'), () => state);
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('in-library') && !openBand) showLibrary(false); });
 function newNote() {
   if (book.notes.length >= MAX_NOTES) { showLibrary(true); return; }   // the notes page says why
-  const n = blankNote(); book.notes.push(n); openNote(n); showLibrary(false);
+  const n = blankNote(); book.notes.push(n); openNote(n);
+  // a new note starts: once the notes page is out of the way the mic comes on (or the typing box opens),
+  // not the welcome page again
+  Promise.resolve(showLibrary(false)).then(talkNow, talkNow);
 }
 
 /* ---------- keyboard ----------
